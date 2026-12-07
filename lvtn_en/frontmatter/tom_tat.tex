@@ -5,7 +5,7 @@
 
 \vspace{0.5cm}
 
-\noindent\textbf{Project title:} An LMS for Automatically Generating
+\noindent\textbf{Thesis title:} An LMS for Automatically Generating
 Micro-Content \& Quizzes Using Generative AI
 
 \smallskip
@@ -13,46 +13,50 @@ Micro-Content \& Quizzes Using Generative AI
 \noindent\begin{tabular}{@{}p{2.4cm}@{}l@{}}
   \textbf{Advisors:} & Dr. Nguyễn Quang Hùng \\
                      & Assoc. Prof. Dr. Thoại Nam \\[4pt]
-  \textbf{Students:} & Phùng Xương Cận -- 2210348 \\
-                     & Nguyễn Thanh Bình -- 2252082 \\
-                     & Trần Ngọc Thiện -- 2134140 \\
-                     & Nguyễn Ngọc Thành Đạt -- 2111013 \\
+  \textbf{Student:}  & Nguyễn Thanh Bình -- 2252082 \\
 \end{tabular}
 
 \vspace{0.7cm}
 
-Converting textbooks, slides, and academic materials into concise learning
-content, assessment questions, and review resources often requires significant
-instructor effort. Popular AI tools can summarize content or generate
-questions, but they often lack academic review workflows, LMS integration, and
-mechanisms for aligning questions with course learning outcomes.
+Converting textbooks, lecture slides, and external educational videos into
+concise, accurate learning units and assessments demands substantial instructor
+effort. While text-based summaries and Large Language Models (LLMs) reduce
+drafting time, static text cards are insufficient for teaching dynamic
+procedural concepts in STEM courses such as Data Structures and Algorithms
+(DSA) or Big Data. Conversely, naive LLM-driven video or quiz generation suffers
+from algorithmic hallucinations, code syntax failures, audio--visual
+desynchronization, and ungrounded questions.
 
-This project proposes, designs, and prototypes a Generative-AI-extended LMS
-system that allows instructors to ingest materials, automatically analyze and
-chunk them, generate Micro-Content and quizzes, and then review the generated
-content before publishing it to learners. The system follows Hexagonal
-Architecture/DDD and is organized as a multi-runtime stack consisting of a
-Next.js frontend/BFF, NestJS and FastAPI backend services, asynchronous
-workers, PostgreSQL, MinIO, Qdrant Vector Database, and Neo4j Knowledge
-Graph. The Curriculum-Aware layer is designed to analyze the course syllabus,
-extract learning outcomes, and link content chunks to Learning Outcomes in
-order to support learning-objective-aligned question generation.
+Building on the Phase-1 team foundation, this solo Phase-2 graduation thesis
+designs, implements, and empirically evaluates an end-to-end pedagogical
+\textbf{Micro-Content Video and Interactive Quiz} subsystem. First, the
+document-ingestion pipeline integrates a memory-bounded \texttt{RapidOCR}
+fallback (\texttt{RapidOcrPdfParser}), enabling reliable PDF parsing and
+Qdrant vector indexing on 8\,GB WSL2 environments without out-of-memory
+failures. Second, the authoring pipeline transforms retrieved chunks into
+conversational, role-structured scripts (\texttt{pedagogical\_role}) rendered by
+a \textbf{Two-Tier Hybrid Manim Engine}: seven deterministic algorithm templates
+(five sorting algorithms plus \texttt{reservoir\_sampling} and
+\texttt{mapreduce\_flow}) paired with \texttt{MANIM\_AUTO} iterative LLM
+self-repair guarded by Python AST static verification, \texttt{MANIM\_CUSTOM},
+a consistent \texttt{/manim-preview} cache, warm visual hierarchy,
+focus/fast-forward pacing, and step-synced \texttt{Edge-TTS} narration. Third,
+the interactive player pauses at predicted timestamps for active-recall
+in-video checkpoints (\texttt{/suggest-checkpoint}) alongside WebVTT subtitles
+and learner accuracy tracking. Fourth, \texttt{micro\_quiz} generation grounds
+questions in segment-filtered YouTube transcripts retrieved via
+\texttt{video-mcp} (\texttt{get\_youtube\_transcript}).
 
-The core AI components include document parsing, heading-based chunking,
-multilingual embeddings, vector retrieval, RAG, design-oriented GraphRAG, and
-Bloom-taxonomy-aware quiz generation. The system targets LMS integration
-through LTI 1.3/OIDC; Canvas LMS is used as the primary learning platform,
-while the AI system operates as an independent External Tool. Because the
-system follows the IMS LTI standard, the architecture is technically
-compatible with other LTI 1.3-enabled LMS platforms, although that extension is
-outside the scope of this project. The evaluation chapter defines functional,
-Canvas/LTI integration, retrieval-quality, generated-content-quality,
-performance, and limitations-evaluation criteria. Metrics that have not yet
-been measured experimentally are explicitly marked for collection during the
-pilot phase.
+Empirical evaluation confirms that all 6 fault-injection stress scenarios pass
+(100.0\% crash-free), live Gemini \texttt{MANIM\_AUTO} achieves
+\texttt{Pass@1 = 100.0\%} across 8 DSA topics (0.0\% fallback), code-verified
+checks across all 7 templates attain \texttt{mean\_af\_code = 1.0} with
+\texttt{57.14\,ms} mean maximum A/V drift, and a before/after Reservoir Sampling
+case study improves pedagogical rubric scores from \texttt{15.0} to
+\texttt{81.0} (+66.0 points).
 
 \vspace{0.5cm}
 
-% \noindent\textbf{\large Keywords:} Micro-learning, Large Language Model,
-% Retrieval-Augmented Generation, Knowledge Graph, Bloom Taxonomy, Vector
-% Database, LTI, Learning Management System.
+\noindent\textbf{Keywords:} Micro-learning, Pedagogical Micro-Video, Hybrid
+Manim, Large Language Model, AST Code Safety, Step-Synced TTS, In-Video
+Checkpoints, Transcript Grounding.

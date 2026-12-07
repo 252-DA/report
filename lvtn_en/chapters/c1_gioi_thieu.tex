@@ -1,508 +1,392 @@
 % !TeX root = ../main.tex
 \chapter{Topic Overview}
+\label{chap:gioi-thieu}
 
 \section{Research Context and Motivation}
 
-\subsection{Limitations of Traditional E-learning}
+\subsection{Limitations of Traditional E-learning and Text-Only Micro-Content}
 
-In recent years, online Learning Management Systems (LMS) have become a
-familiar infrastructure for higher education and online training. These
-platforms help instructors organize courses, distribute materials, assign
-homework, create quizzes, and monitor learner progress. As a result, teaching
-and learning are no longer completely limited by the traditional classroom
-space, while learning resources can be stored, updated, and accessed more
-flexibly.
+In recent years, online Learning Management Systems (LMS) have become standard
+infrastructure in higher education and technical training. Platforms allow
+instructors to organize courses, distribute materials, assign quizzes, and
+monitor learner activity. However, most existing LMS deployments continue to
+treat digital learning primarily as document distribution rather than
+active knowledge restructuring. In computing and STEM courses, materials are
+typically uploaded as long PDF textbooks, slide decks, or recorded lectures.
+Learners must read dense passages on their own, isolate core steps, and
+verify comprehension manually.
 
-However, most current E-learning models still emphasize document distribution
-more than knowledge restructuring. In many technical courses, learning
-materials are uploaded to the LMS as PDF textbooks, lecture slides, reference
-documents, or recorded videos. Learners must read long materials, identify key
-sections, and self-check their understanding by themselves. The LMS may provide
-quizzes or assignments, but these items are usually created manually by
-instructors and rarely change with each document version.
+Although text-based micro-learning (short summaries, definitions, and static
+flashcards) helps mitigate cognitive overload for declarative concepts, static
+text cards remain limited when teaching dynamic, procedural subjects such as
+Data Structures and Algorithms (DSA) or Big Data processing. Explaining sorting
+passes, array swaps, pointer movements, reservoir sampling probabilities, or
+MapReduce shuffle flows solely through prose forces learners to mentally
+simulate multi-step state transitions without synchronized visual feedback or
+timed comprehension checks.
 
-This approach leads to several limitations. First, long learning materials
-cause cognitive overload, especially for learners who need quick review or
-study by small knowledge units. Second, learning feedback is often slow because
-learners must wait for grading results or compare answers manually. Third,
-learning content, assessment questions, and course learning outcomes are not
-always tightly connected. Fourth, when materials change, instructors must
-manually update short lessons, questions, and answers, which increases the
-maintenance cost of a course.
+\subsection{Difficulties in Authoring Pedagogical Visual Materials and Assessments}
 
-\subsection{Difficulties in Creating Digital Learning Materials}
+Producing high-quality visual micro-lessons and source-grounded assessments
+requires substantial manual effort from instructors. Beyond summarizing
+slides or textbooks into focused learning units, instructors must handle
+heterogeneous input files---including image-heavy PDF slides or scanned pages
+that require Optical Character Recognition (OCR) on modest local hardware---before
+designing step-by-step animations, recording coherent voiceovers, aligning
+visuals with narration timing, and drafting verification questions tied to
+course content.
 
-Creating high-quality digital learning materials is not simply converting
-paper documents or slides into electronic files. Instructors need to understand
-the source material, select key ideas, divide content into smaller units,
-rewrite it in language suitable for learners, create assessment questions,
-construct answers, and provide explanations. For courses with many chapters or
-frequently updated materials, this process is time-consuming and difficult to
-keep consistent.
+When source materials or external video references are updated, maintaining
+consistency across slides, narration, animation timing, and quiz questions
+becomes a bottleneck. Without an automated, retrieval-first authoring pipeline,
+course updates remain slow and material quality varies across offerings.
 
-The difficulty also comes from heterogeneous input data. Academic materials may
-appear as PDF, DOCX, PPTX, tables, images, or lecture videos. Some documents
-have clear heading structures, while others are long text blocks or scanned
-files that require OCR. Lecture videos require additional steps such as audio
-extraction, speech recognition, time-based segmentation, and linking
-transcripts with learning content. Without a suitable processing pipeline, it
-is difficult for the system to produce concise content with clear and
-verifiable sources.
+\subsection{The Need for Interactive Video Micro-learning in STEM Education}
 
-In addition, digital learning materials in higher education should be connected
-to the course syllabus, Learning Outcomes (LOs), Bloom taxonomy levels, and
-assessment activities. A good quiz question must not only be correct in terms
-of content, but also measure the competence expected by the course. This is a
-point that simple automatic content-generation tools usually do not address
-adequately.
+Micro-learning organizes instruction into compact units targeting a single
+concept, procedure, or skill. In technical courses, micro-learning is most
+effective when delivered as concise instructional micro-videos paired with
+active-recall triggers rather than passive video playback or static text cards.
+By segmenting an explanation into short pedagogical steps---introducing the
+intuition, explaining the mechanism, pausing for a learner prediction before
+revealing the next state transition, and recapping key takeaways---interactive
+micro-videos reduce extraneous cognitive load while immediately diagnosing
+misconceptions.
 
-\subsection{The Need for Micro-learning in Modern Education}
+However, concise micro-videos are pedagogically valuable only if every
+visualized state transition faithfully matches the underlying algorithm and
+links cleanly back to retrieved course sources or timestamped reference clips.
 
-Micro-learning organizes learning content into small units, each focusing on a
-specific idea or skill. Each unit may be presented as a lesson card,
-flashcard, short explanation, multiple-choice question, or short exercise. This
-characteristic fits modern learning habits: learners need quick access,
-section-by-section review, repeated study of weak areas, and immediate
-feedback.
+\subsection{Generative AI and Programmatic Animation in EdTech}
 
-In higher education, Micro-learning does not replace complete textbooks or
-lectures. Instead, it acts as a support layer that helps learners approach
-knowledge through smaller steps. When designed well, Micro-learning reduces
-the feeling of overload when reading long materials, increases the frequency
-of self-assessment, and supports review before exams or major assignments.
+The emergence of Large Language Models (LLMs) has enabled automated drafting of
+lesson outlines, conversational scripts, multiple-choice questions, and
+explanatory code. Nevertheless, applying LLMs directly in STEM education poses
+well-known failure modes:
 
-Nevertheless, Micro-learning is valuable only when short content still
-preserves academic context. If materials are merely split by word count, the
-system may lose relationships among concepts, examples, formulas, and learning
-objectives. Therefore, this project treats Micro-learning as a knowledge
-processing problem: chunking, semantic retrieval, learning outcomes, and
-instructor review must be combined to create small but accurate and
-pedagogically meaningful learning units.
+\begin{itemize}
+    \item \textbf{Visual and algorithmic hallucination:} general text-to-video
+          diffusion or talking-head generators lack deterministic state control,
+          frequently producing physically plausible visuals with mathematically
+          wrong array states or sorting steps.
+    \item \textbf{Unverified code execution:} prompting an LLM to generate
+          programmatic animation scripts (e.g., Python/Manim) can produce syntax
+          errors, deprecated API calls, LaTeX dependency failures, or unsafe
+          system imports.
+    \item \textbf{Audio--visual desynchronization:} generating narration audio
+          independently from animation durations causes voiceovers to drift
+          ahead of or behind visual transitions.
+    \item \textbf{Ungrounded quizzes:} generating assessment items without
+          strict grounding in course chunks or video transcripts leads to
+          off-syllabus or factually unsupported questions.
+\end{itemize}
 
-\subsection{The Development of Generative AI in EdTech}
-
-The development of Large Language Models (LLMs) and Generative AI opens the
-possibility of partially automating the learning-material creation process.
-Generative AI can summarize content, explain concepts, generate multiple-choice
-questions, explain answers, and support conversational question answering for
-learners. In EdTech, these capabilities are especially useful because many
-learning activities revolve around text, questions, feedback, and explanation.
-
-However, applying Generative AI to education cannot simply mean sending an
-entire document to a model and accepting the generated output. LLMs may produce
-content that is not grounded in the source, explain concepts incorrectly,
-create ambiguous questions, or provide unsupported answers. The problem becomes
-clearer when the input material is long, contains many chapters, uses
-specialized terminology, or must satisfy constraints from course learning
-outcomes.
-
-Therefore, AI systems in education need a controlled architecture. Rather than
-treating the generative model as the only component, the system should combine
-document preprocessing, segmentation, embedding, semantic retrieval, source
-traceability, context-grounded generation, and human review. This is the
-motivation for adopting Retrieval-Augmented Generation (RAG), curriculum-aware
-GraphRAG, and Human-in-the-Loop Review.
+Addressing these issues requires a controlled, retrieval-first architecture that
+combines deterministic templates for canonical algorithms, LLM self-repair
+with static code safety checks for general topics, step-level audio--visual
+synchronization, and Human-in-the-Loop instructor review before publishing.
 
 \subsection{Research Problem}
 
-From the contexts above, this project defines the research problem as follows:
-to build an AI system integrated with an LMS that can transform academic
-documents and lecture videos into Micro-content, quizzes, and an AI tutor using
-Generative AI, while ensuring that generated content is source-grounded,
-reviewable by instructors, and connectable to course learning outcomes.
+Based on the context above, this thesis investigates how to design, implement,
+and empirically evaluate an automated \textbf{Pedagogical Micro-Content Video
+and Interactive Quiz} subsystem that transforms academic documents and curated
+YouTube segments into verified micro-learning units. Specifically, this Phase-2
+work addresses four central research questions:
 
-Within this project, Canvas LMS is selected as the experimental platform because
-it supports LTI 1.3/OIDC, Developer Keys, and External Tools. This choice fits
-the model in which Canvas acts as the learning platform and the project system
-acts as an AI extension tool. It allows the project to focus on practical
-integration without modifying Canvas source code or installing a custom Canvas
-plugin.
-
-The problem includes the following main questions:
-\begin{itemize}
-    \item How can heterogeneous academic documents and lecture videos be
-          processed into structured, metadata-rich, and retrievable knowledge
-          units?
-    \item How can Micro-content and quizzes be generated so that they stay
-          grounded in the source material and align with Learning Outcomes and
-          desired cognitive levels?
-    \item How can an AI Tutor Chatbot answer within the scope of course
-          materials, reduce unsupported answers, and support source citation?
-    \item How can the system be integrated as an extension tool for Canvas LMS
-          through LTI 1.3/OIDC instead of requiring changes to the LMS core?
-    \item How can the system be evaluated not only by functional correctness,
-          but also by retrieval quality, generated-content quality,
-          performance, and user experience?
-\end{itemize}
+\begin{enumerate}
+    \item How can heterogeneous PDF lecture materials, including image-based or
+          scanned slides, be parsed and indexed into retrievable chunks reliably
+          on memory-constrained local hardware (8\,GB WSL2 environments) without
+          out-of-memory failures?
+    \item How can a programmatic animation pipeline generate educational STEM
+          micro-videos that balance high algorithmic fidelity with topic
+          flexibility, enforce execution safety on AI-generated code, and keep
+          voiceover narration synchronized with visual steps?
+    \item How can passive micro-videos be upgraded into active-learning units
+          through automated pedagogical pacing, in-video prediction checkpoints,
+          and reliable progress tracking?
+    \item How can external YouTube educational clips be linked by time range
+          and grounded via segment transcripts so generated micro-quizzes
+          remain faithful to the referenced video segment?
+\end{enumerate}
 
 \section{Project Objectives}
 
 \subsection{General Objective}
 
-The general objective of this project is to design and prototype a Generative
-AI system integrated with Canvas LMS to automatically create Micro-content and
-quizzes from academic materials, support lecture-video processing, provide an
-AI Tutor Chatbot, and allow instructors to review content before publishing it
-to learners. The project also defines an evaluation framework for later pilot
-measurement instead of presenting unverified experimental results. The system
-is intended to serve as an AI extension layer for Canvas, where Canvas is the
-LTI platform and the DA/Next.js application is the LTI tool launched from a
-course or assignment.
+The general objective of this Phase-2 graduation thesis is to refine, implement,
+and empirically evaluate an end-to-end generative AI pipeline for
+\textbf{pedagogical micro-content videos and interactive quizzes}. Building on
+the shared LMS software foundation prototyped in Phase~1, Phase~2 delivers a
+complete production-oriented authoring and learning subsystem---covering
+lightweight document ingestion, Two-Tier Hybrid Manim video synthesis,
+step-synced narration, interactive prediction checkpoints, and
+transcript-grounded micro-quizzes---validated through automated tests and
+quantitative benchmarks rather than conceptual plans alone.
 
 \subsection{Technical Objectives}
 
-Technically, the project targets the following objectives:
+Specifically, this thesis targets five technical objectives:
+
 \begin{enumerate}
-    \item Design a system architecture consisting of a frontend/BFF, backend
-          services, asynchronous workers, relational database, vector
-          database, graph database, object storage, and task queue.
-    \item Prototype a document-processing pipeline that includes upload, content
-          extraction, text normalization, chunking, embedding, metadata
-          storage, and semantic retrieval.
-    \item Design a lecture-video processing pipeline at the level of transcript
-          extraction, time-based segmentation, and linking transcripts with
-          learning materials or generated content.
-    \item Prototype mechanisms to generate Micro-content, flashcards/lesson
-          cards, multiple-choice questions, answers, and explanations from
-          retrieved context.
-    \item Design a Curriculum-Aware Layer to represent Course, Chapter,
-          Learning Outcome, Assessment, and their relationships with content
-          chunks.
-    \item Integrate RAG and a GraphRAG direction to retrieve content by
-          semantics, chapter structure, and learning outcomes.
-    \item Design and prototype Canvas LMS integration through LTI 1.3/OIDC,
-          including launch-request verification, Canvas user mapping, and
-          secure learning sessions.
-    \item Propose evaluation methods for functionality, integration, retrieval,
-          generated-content quality, performance, and user experience.
+    \item \textbf{Memory-Bounded Document Ingestion:} Integrate PyMuPDF,
+          Docling, and a lightweight \texttt{RapidOCR} fallback
+          (\texttt{RapidOcrPdfParser}) into the asynchronous worker pipeline to
+          extract text, chunk content, compute BGE-M3 embeddings, and index
+          vectors in Qdrant without exhausting an 8\,GB RAM host.
+    \item \textbf{Two-Tier Hybrid Manim Engine with Pedagogical Upgrades:}
+          Implement a hybrid rendering engine combining seven deterministic
+          algorithm templates (five DSA sorting algorithms plus
+          \texttt{reservoir\_sampling} and \texttt{mapreduce\_flow}) with an
+          LLM iterative self-repair mode (\texttt{MANIM\_AUTO}) and manual
+          customization (\texttt{MANIM\_CUSTOM}), incorporating conversational
+          role-based scripts, a warm visual palette, focus/fast-forward pacing,
+          cached \texttt{/manim-preview} consistency, and step-synced
+          \texttt{Edge-TTS} narration.
+    \item \textbf{Code Execution Safety:} Enforce static security verification
+          on all LLM-generated Python animation scripts via an Abstract Syntax
+          Tree (\texttt{AST}) Guard combined with isolated subprocess execution
+          and strict render timeouts.
+    \item \textbf{Interactive In-Video Checkpoints and Transcript-Grounded Quizzes:}
+          Implement automated/AI checkpoint suggestion (\texttt{/suggest-checkpoint}),
+          interactive Web Player pausing with progress and accuracy persistence,
+          and segment-filtered YouTube transcript retrieval via Go
+          \texttt{video-mcp} (\texttt{get\_youtube\_transcript}) for
+          \texttt{micro\_quiz} generation with CoVe/Reflexion verification.
+    \item \textbf{Quantitative Empirical Evaluation:} Measure system behavior on
+          real execution runs covering fault-injection resilience, live LLM
+          \texttt{Pass@k} repair rates, code-verified algorithmic fidelity
+          (\texttt{AF\_code}), step-level audio--visual drift, before/after
+          pedagogical scoring, and automated regression suites.
 \end{enumerate}
 
 \subsection{Product Objectives}
 
-From a product perspective, the system targets two main user groups:
-instructors and learners. For instructors, the system should provide workflows
-to upload materials, monitor processing status, view AI-generated content,
-edit, approve, and publish Micro-content/quizzes. For learners, the system
-should provide card-based learning, quiz-taking, answer explanations, and AI
-Tutor Q\&A within the scope of course content.
-
-The product must also satisfy practical deployment requirements. It operates as
-an External Tool for Canvas, registered through an LTI Developer Key, and can
-be attached to a course or assignment. This approach does not require
-installing plugins into Canvas or changing Canvas source code. Docker Compose
-packaging supports local or staging deployment and provides a foundation for
-future production deployment.
-
-\section{System Scope}
-
-\subsection{Academic Document Processing}
-
-The first scope of the system is processing academic documents as the knowledge
-source for Micro-learning. The prioritized formats include PDF, DOCX, PPTX,
-and course syllabi in text or reasonably structured PDF form. The document
-pipeline includes storing the raw file, extracting text, identifying basic
-structure, splitting content into chunks, creating embeddings, storing
-metadata, and creating retrieval indexes.
-
-Each chunk must retain source information such as document, page, heading,
-position, or related passage for traceability. This information is important
-because AI-generated content must be traceable back to the original document
-when instructors review it or learners need verification.
-
-Within the scope of this project, the system focuses on digital documents with
-readable quality. OCR for low-quality scanned documents is treated as a future
-extension rather than the main evaluation focus.
-
-\subsection{Lecture Video Processing}
-
-Besides text documents, the system is oriented toward supporting lecture videos
-as a common learning resource in LMS environments. Videos may contain
-instructor explanations, illustrative examples, or slide presentations that are
-not fully captured by text documents. Therefore, video processing expands the
-knowledge source for both Micro-content and the AI Tutor Chatbot.
-
-The video pipeline focuses on receiving video or audio input, extracting
-audio, applying speech-to-text to create transcripts, splitting transcripts by
-time markers, and linking these segments with lesson content. Once transcripts
-are available, the system can embed and retrieve them similarly to text
-documents while retaining timestamps so learners can return to the relevant
-video segment.
-
-In the current scope, the system does not aim to become a complete video
-editing tool. Features such as advanced subtitle editing, production-quality
-automatic clipping, or visual analysis inside videos are considered future
-development directions.
-
-\subsection{Micro-content and Quiz Generation}
-
-The central function of the system is generating Micro-content and quizzes from
-processed knowledge sources. Micro-content refers to short learning units that
-can be read quickly and focus on a concept, definition, process, example, or
-important relationship in the lesson. These units may be displayed as lesson
-cards or flashcards.
-
-Quizzes in the system focus on multiple-choice questions, correct answers,
-distractors, and explanations. When Learning Outcomes are available, questions
-should be linked to the corresponding LO and cognitive level. The goal is not
-only to generate many questions, but to generate questions that correctly test
-learning content and help learners understand why an answer is right or wrong.
-
-Generated content is not published directly to learners. Before publishing,
-instructors must be able to view, edit, remove, or approve it. This approach
-uses the speed of AI while keeping academic control with humans.
-
-\subsection{AI Tutor Chatbot}
-
-The AI Tutor Chatbot supports learners in asking questions during learning.
-Unlike a general chatbot, the system's AI Tutor is restricted to the course
-context, uploaded materials, video transcripts, and approved content. When it
-receives a question, the chatbot retrieves relevant chunks, produces an answer
-grounded in the sources, and prioritizes concise and understandable
-explanations.
-
-The role of the AI Tutor is to support learning, not replace the instructor.
-The chatbot can re-explain concepts, suggest topics to review, link to related
-cards or document passages, and support self-checking. For questions outside
-the scope of available materials, the system should avoid speculation and
-respond that there is insufficient source evidence.
-
-\subsection{Curriculum-aware Learning}
-
-Curriculum-aware Learning in this project refers to organizing and retrieving
-content based on the course structure. Instead of storing isolated text
-passages, the system represents entities such as Course, Chapter, Learning
-Outcome, Assessment, Document, Chunk, Card, and Quiz. Relationships among these
-entities help the system understand which LO a chunk supports, which objective
-a quiz assesses, and which chapter a card belongs to.
-
-The curriculum-aware layer has two main roles. First, it helps instructors
-control content coverage by chapter and learning outcome. Second, it helps AI
-generate content with clearer pedagogical constraints, such as generating
-questions for a specific LO or retrieving chunks related to a topic in a
-chapter. This layer also provides the foundation for future directions such as
-adaptive learning, recommendation, and advanced GraphRAG.
-
-\subsection{Human-in-the-loop Review}
-
-In education, quality and academic responsibility are mandatory requirements.
-Therefore, the system applies Human-in-the-Loop Review: AI creates drafts, and
-instructors decide which content is officially used. The review workflow should
-allow instructors to view content sources, inspect cards/quizzes, edit wording,
-change answers, remove unsuitable questions, and publish content after it
-meets requirements.
-
-Human-in-the-Loop is not only a final approval step but also a feedback
-mechanism for improving the pipeline. States such as draft, reviewed,
-published, or rejected help the system manage the content lifecycle and clearly
-distinguish automatically generated AI content from instructor-confirmed
-content.
-
-\section{System Direction and Design Philosophy}
-
-\subsection{AI Extension Layer for LMS}
-
-This project does not aim to build a new LMS to replace Canvas. Instead, the
-system is designed as an AI Extension Layer for Canvas LMS. This layer has
-three main characteristics:
+From a user-facing perspective, the subsystem serves two core roles:
 
 \begin{itemize}
-    \item \textbf{Separation and replaceability:} modules for PDF
-          processing, video processing, Micro-content generation, and quiz
-          generation are designed as independent components that communicate
-          through standard APIs. This makes it possible to upgrade or replace
-          AI models, for example moving from GPT-3.5 to GPT-4 or to an
-          open-source model, without changing the rest of the system.
-    \item \textbf{Connectivity with different LMS platforms:} the AI
-          extension layer is designed as a web service / microservice that
-          can connect to common LMS platforms through REST APIs or LTI
-          Advantage. Therefore, although Canvas is the selected experimental
-          platform in this project, the same direction can later be adapted as
-          a plugin-like extension for Moodle, Canvas, or other learning
-          platforms.
-    \item \textbf{Prompt and context management:} the layer includes a Prompt
-          Engine direction that allows administrators to customize prompt
-          templates, temperature, response length, and text-chunking strategy
-          without rewriting application code. This separates pedagogical and
-          operational configuration from the implementation of the processing
-          pipeline.
+    \item \textbf{Instructor Authoring Studio:} Enables instructors to upload
+          source PDFs, monitor indexing status, trigger micro-content outline
+          and conversational script drafts, choose between deterministic
+          templates or \texttt{MANIM\_AUTO}, verify identical logic through
+          cached previews, tune in-video checkpoints, attach curated YouTube
+          video segments, and approve units for publication.
+    \item \textbf{Learner Interactive Player:} Enables learners to watch concise
+          animated micro-videos with synchronized WebVTT subtitles, answer
+          prediction checkpoints triggered automatically at key visual states,
+          receive immediate explanatory feedback, track completion and accuracy
+          metrics, and complete transcript-grounded micro-quizzes.
 \end{itemize}
 
-Canvas continues to handle core functions such as course management, learner
-rosters, authorization, assignments, gradebook, and classroom context. The AI
-system acts as an external tool that provides document processing,
-Micro-content generation, quiz generation, and Q\&A support.
+\section{System Scope and Phase-2 Delimitation}
 
-This direction reduces deployment risk in real environments. An institution
-can keep Canvas as the main learning platform while adding AI capabilities
-through the LTI 1.3/OIDC standard. In this architecture, Canvas initiates login
-and launch requests, while the DA/Next.js system verifies the id token, creates
-a learning session, and renders the corresponding experience. Other LMS
-platforms supporting LTI 1.3 are considered future extensions after the Canvas
-flow becomes stable.
+\subsection{Inheritance from Phase 1 and Solo Phase-2 Scope Delimitation}
 
-\subsection{AI-assisted Learning}
+Phase~1 of this project was proposed by a four-member team as a broad AI-extended
+LMS architecture comprising nine functional subsystems, ranging from Canvas LTI
+1.3 integration and an AI Tutor RAG chatbot to lecture-video Speech-to-Text
+processing and Knowledge Graph retrieval. Because Phase~2 is continued
+independently by a single student, attempting to evaluate all nine conceptual
+subsystems superficially would dilute technical depth and weaken empirical
+rigor.
 
-The system philosophy is AI-assisted Learning, meaning that AI supports
-teaching and learning rather than replacing instructors. AI is used to reduce
-repetitive work such as summarizing documents, drafting cards, generating
-initial questions, or explaining answers. Instructors still design the course,
-define learning outcomes, review content, and adjust learning activities based
-on educational objectives.
+Accordingly, this thesis establishes an explicit boundary between the inherited
+Phase-1 platform shell and the solo Phase-2 engineering and research scope.
+Rather than documenting modules developed or proposed for separate team tracks,
+Chapters~2 through~7 focus deeply on the four core capabilities implemented,
+verified, and benchmarked in Phase~2, as summarized in
+Table~\ref{tab:scope-delimitation}.
 
-For learners, AI should not only provide quick answers but also encourage
-active learning. AI Tutor responses should guide learners back to source
-content, explain reasoning, support self-checking, and reveal weak areas.
-Therefore, the system prioritizes grounded explanations over long answers that
-are difficult to verify.
+\begin{table}[H]
+    \centering
+    \caption{Phase-2 solo scope delimitation relative to the Phase-1 team proposal}
+    \label{tab:scope-delimitation}
+    \begin{tabular}{p{3.2cm}p{5.0cm}p{5.5cm}}
+        \toprule
+        \textbf{Status} & \textbf{Subsystem / Capability} & \textbf{Treatment in This Thesis} \\
+        \midrule
+        \textbf{In Scope (Core 1)} & Document Ingestion \& Lightweight RapidOCR Fallback & Fully designed, implemented, and verified on 8\,GB WSL2 without OOM. \\
+        \midrule
+        \textbf{In Scope (Core 2)} & Pedagogical Micro-Content Video \& Two-Tier Hybrid Manim & Primary research contribution; full pipeline, 7 pedagogical upgrades, and live benchmarks. \\
+        \midrule
+        \textbf{In Scope (Core 3)} & In-Video Prediction Checkpoints \& Progress Tracking & Implemented end-to-end across worker, NestJS API, and Web Player. \\
+        \midrule
+        \textbf{In Scope (Core 4)} & YouTube Segment Library \& Transcript Grounding (\texttt{micro\_quiz}) & Implemented via \texttt{video-asset} and Go \texttt{video-mcp} with safe fallback. \\
+        \midrule
+        \textbf{In Scope (Safety \& Eval)} & AST Guard Code Safety \& Quantitative Benchmarks & Evaluated with fault-injection stress tests and automated verification scripts. \\
+        \midrule
+        \textbf{Out of Scope (Phase-1 Team Modules)} & AI Tutor RAG Chatbot, Canvas LTI 1.3/OIDC/AGS, CDIO Curriculum/GraphRAG, Essay Processor, Go Whisper \texttt{video-worker}, Full Observability Stack & Excluded from detailed Chapters~3--6; briefly noted here and in Chapter~\ref{chap:phan-tich-thiet-ke} as inherited background or future re-integration work. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-\subsection{Hybrid Deployment Model and Data Sovereignty}
+\subsection{Academic Document Ingestion with Lightweight OCR Fallback}
 
-In education, learning data, internal materials, and user information must be
-managed carefully. Therefore, the self-hosted direction of this project refers
-to the system infrastructure and processing pipeline, not necessarily to
-self-hosting every large language model. Services such as the backend, workers,
-relational database, vector database, graph database, object storage, and
-cache/queue can be deployed in infrastructure controlled by the institution or
-operations team.
+Phase~1 treated OCR for scanned or image-based PDFs as a deferred future
+direction. In Phase~2, document ingestion is brought directly into operational
+scope for PDF and slide decks: raw files are stored in MinIO, inspected for text
+density, processed through \texttt{RapidOcrPdfParser} when native text extraction
+is insufficient, segmented into source-traceable chunks, embedded via BGE-M3
+through the dedicated gRPC \texttt{embedding-service}, and indexed into Qdrant.
+This design ensures that typical university slide exports can be ingested
+without out-of-memory crashes on an 8\,GB WSL2 host.
 
-At the model layer, the system is designed for hybrid AI integration. Depending
-on cost, security, and operational capability, the system can call external
-model APIs or later switch to local models. Separating data processing,
-retrieval, and generation helps the system keep control over data, metadata,
-and knowledge sources while remaining flexible in model selection.
+\subsection{Pedagogical Micro-Content Video Generation via Hybrid Manim}
 
-API keys, LTI keypairs, Canvas client IDs, deployment IDs, database passwords,
-and sensitive information must be managed through environment variables or a
-secret-management mechanism in production deployments.
+Instead of cutting pre-recorded long lecture videos via Speech-to-Text
+(originally envisioned in Phase~1 as a Go \texttt{video-worker}), Phase~2 pivots
+the video subsystem toward \textbf{automated synthesis of pedagogical
+micro-videos directly from course materials}. Given retrieved document chunks,
+the pipeline drafts a structured outline (\texttt{micro\_outline}) and a
+conversational script tagged with \texttt{pedagogical\_role} labels, then
+renders Manim animations under three explicit modes: deterministic parameterized
+templates (\texttt{MANIM\_TEMPLATE}), LLM self-repair code generation
+(\texttt{MANIM\_AUTO}), or instructor-supplied custom scripts
+(\texttt{MANIM\_CUSTOM}). Audio narration is generated via \texttt{Edge-TTS}
+(with deterministic fallback) and synchronized step-by-step with visual scenes
+alongside WebVTT captions.
 
-\subsection{Retrieval-first AI Architecture}
+\subsection{Interactive In-Video Checkpoints and Learning Progress Tracking}
 
-An important principle of this project is retrieval-first. Before asking an LLM
-to generate an answer, the system must retrieve relevant sources from
-documents, transcripts, cards, or the knowledge graph. The prompt sent to the
-model should contain selected context, metadata, and constraints such as
-Learning Outcome or Bloom level when available. This approach reduces the risk
-of ungrounded generation and improves verifiability.
+To prevent passive watching, the system detects conceptual transition points
+(between \texttt{predict} and \texttt{reveal} scenes) via deterministic
+heuristics or LLM checkpoint suggestion (\texttt{/suggest-checkpoint}). During
+playback, the Web Player pauses automatically at checkpoint timestamps, prompts
+the learner with a prediction question, evaluates the response immediately, and
+persists watch progress and answer accuracy in PostgreSQL.
 
-Retrieval-first also separates two responsibilities: the course knowledge base
-is managed by the system, while the LLM interprets and generates content based
-on that knowledge base. By combining vector search with relationships in the
-Knowledge Graph, the system can retrieve by both semantics and curriculum
-structure, forming the basis for GraphRAG and curriculum-aware retrieval.
+\subsection{YouTube Segment Grounding for Micro-Quiz Generation}
+
+Complementing locally synthesized animations, instructors can search and attach
+curated YouTube segments defined by exact \texttt{[startSec, endSec]}
+boundaries via the Media Library (\texttt{video-asset}) and the Go
+\texttt{video-mcp} server. During \texttt{micro\_quiz} generation, segment
+transcripts retrieved via \texttt{get\_youtube\_transcript} are merged with
+document chunks and validated through CoVe and Reflexion prompts; if a video
+lacks captions, the pipeline degrades gracefully to document context without
+failing.
+
+\subsection{Human-in-the-Loop Preview and Review Workflow}
+
+All AI-generated outlines, scripts, animation previews, checkpoints, and quiz
+items remain in reviewable draft states before publication. Instructors verify
+rendered clips via cached \texttt{/manim-preview} outputs that execute the exact
+same rendering logic as the final production job, edit narration or checkpoints
+if needed, and publish finalized units to learners.
+
+\section{Design Philosophy}
+
+\subsection{Hybrid Deterministic-plus-Generative Architecture}
+
+Purely template-based tools cannot generalize beyond fixed topics, whereas pure
+LLM animation generation risks factual drift on canonical algorithms. This
+system adopts a two-tier hybrid philosophy: deterministic, code-verified
+templates guarantee 100\% algorithmic fidelity for core DSA and Big Data topics,
+while a guarded LLM self-repair loop extends coverage to arbitrary STEM
+concepts under static \texttt{AST} verification and deterministic fallback
+protection.
+
+\subsection{Retrieval-First and Source-Grounded Content Generation}
+
+Every micro-content script and assessment item follows a retrieval-first
+workflow. Language models receive source chunks from Qdrant and time-bounded
+transcript passages from YouTube rather than relying purely on parametric
+memory, preserving traceability back to course documents and video timestamps.
+
+\subsection{Human-in-the-Loop Pedagogy and Preview--Render Consistency}
+
+Pedagogical quality cannot be left uninspected. The authoring studio exposes
+intermediate outlines, scene roles, and preview clips before publication,
+while sharing identical rendering code paths between fast
+\texttt{/manim-preview} previews and full worker renders so instructors observe
+the exact animation behavior learners will experience.
 
 \section{Target Users}
 
 \subsection{Instructors}
 
-Instructors are responsible for creating, reviewing, and managing learning
-materials. In the system, instructors can upload documents or lecture videos,
-link materials to courses, inspect extracted or manually entered Learning
-Outcomes, monitor processing status, view AI-generated Micro-content and
-quizzes, edit content, and publish it to learners.
-
-The main benefit for instructors is reducing the time required to prepare short
-learning materials and initial assessment questions. Instead of starting from a
-blank page, instructors receive a source-grounded draft for review. This is
-especially useful for courses with many documents, many chapters, or frequent
-updates.
+Instructors use the Authoring Studio to upload academic documents, monitor
+chunking and OCR status, trigger AI drafting for micro-content videos and
+quizzes, inspect animation previews, refine in-video checkpoints, curate
+YouTube clip segments, and publish verified learning units. The primary goal
+is cutting preparation effort while retaining full academic authority over
+visuals and assessments.
 
 \subsection{Learners}
 
-Learners receive content that has been published by instructors. Through
-Canvas, learners can open the learning tool, view lesson cards, review small
-knowledge units, take quizzes, and receive answer explanations. When they face
-difficulties, learners can ask the AI Tutor for explanations based on course
-materials.
-
-The learner experience should be simple, focused, and fast. The system does not
-require learners to understand the AI pipeline behind it. Instead, it should
-help them know which content they are studying, which part a question relates
-to, and which concept needs review when they answer incorrectly.
+Learners access published micro-content units and micro-quizzes through a
+focused, responsive interface. They watch short narrated animations with
+WebVTT captions, answer embedded prediction questions at conceptual pause
+points, view immediate explanations and personal accuracy/progress indicators,
+and reinforce understanding via transcript-grounded quizzes.
 
 \section{Practical and Academic Significance}
 
-Practically, the system reduces the effort instructors spend preparing
-digital materials: PDFs, slides, and lecture videos are converted into
-draft micro-content and quizzes that the instructor reviews, edits, and
-aligns with intended learning outcomes before publishing. Learners gain
-material that has been broken into smaller, focused units suited to
-limited study time, with quizzes that check understanding and
-explanations linked back to the original sources. For institutions, the
-hybrid deployment (external LLM API or locally hosted open-source
-model) lets cost, latency, and data-privacy trade-offs be tuned per
-deployment, including on-premise operation for sensitive content.
+Practically, the system provides an accessible, self-hostable authoring toolkit
+capable of converting static university PDFs and slide decks into narrated,
+interactive algorithmic micro-videos on commodity developer hardware (8\,GB
+RAM WSL2 via \texttt{RapidOCR}), reducing the barrier to creating active
+learning materials for computing courses.
 
-Academically, the project is notable for combining Micro-learning, Bloom
-taxonomy, RAG, Knowledge Graph, curriculum-aware GraphRAG, and
-human-in-the-loop review into a single end-to-end pipeline -- ingestion,
-source-grounded retrieval, generation, review, LMS integration, and
-evaluation -- rather than studying each technique in isolation.
+Academically, this work demonstrates how multimedia pedagogy (Mayer's
+segmenting, signaling, and Predict--Observe--Explain active recall), static
+\texttt{AST} security analysis, iterative LLM code self-repair, step-level
+audio--visual synchronization, and MCP-based YouTube transcript grounding can
+be integrated into a cohesive pipeline and evaluated using code-verified
+metrics rather than qualitative claims alone.
 
-% \section{System Evaluation Criteria}
+\section{Report Structure}
 
-% To evaluate the system comprehensively, the project considers the following
-% groups of criteria:
-% \begin{itemize}
-%     \item \textbf{Functional evaluation:} test the main flows such as document
-%           upload, pipeline processing, card generation, quiz generation,
-%           review/publish, card-based learning, quiz-taking, and AI Tutor Q\&A.
-%     \item \textbf{Canvas integration evaluation:} test the LTI 1.3/OIDC flow,
-%           launch-request verification, Canvas user mapping, course/assignment
-%           context transfer, and learning-session creation.
-%     \item \textbf{Retrieval evaluation:} evaluate the accuracy and relevance
-%           of retrieved context based on user questions; use LLM-as-a-judge
-%           automated evaluation frameworks to measure Context Recall and Context
-%           Precision without depending on a large manually labeled dataset.
-%     \item \textbf{Generated-content evaluation:} examine correctness, source
-%           grounding, clarity, Learning Outcome alignment, distractor quality,
-%           and answer explanations.
-%     \item \textbf{Curriculum-aware evaluation:} check the ability to map
-%           chunks, cards, and quizzes to Course, Chapter, and Learning Outcome;
-%           also evaluate content coverage by learning outcome.
-%     \item \textbf{Performance evaluation:} measure document-processing time,
-%           content-generation time, retrieval latency, chatbot latency, and
-%           asynchronous task throughput.
-%     \item \textbf{User-experience evaluation:} examine the usability of the
-%           instructor and learner interfaces, clarity of processing status,
-%           review operations, and the learning/quiz-taking experience.
-%     \item \textbf{Safety and operations evaluation:} check session management,
-%           secret configuration, access control, error logging, and Docker
-%           Compose deployment in local/staging environments.
-% \end{itemize}
+The remainder of this thesis is organized into six subsequent chapters:
 
-% Within the project scope, criteria with experimental data are presented clearly
-% in the evaluation chapter. Criteria that cannot yet be measured at large scale
-% are recorded as evaluation plans or future work, avoiding conclusions that
-% exceed the collected evidence.
+\begin{itemize}
+    \item \textbf{Chapter~\ref{chap:khao-sat-phan-tich-he-thong} -- Survey and
+          System Analysis:} examines micro-content authoring bottlenecks,
+          compares commercial/AI educational video approaches against
+          programmatic Manim, and specifies the actors, user stories, use cases,
+          and requirements for the scoped Phase-2 modules.
+    \item \textbf{Chapter~\ref{chap:co-so-ly-thuyet-cong-nghe} -- Theoretical
+          and Technological Foundations:} presents the pedagogical principles of
+          instructional micro-videos, Bloom taxonomy, LLM self-repair and
+          CoVe/Reflexion, RAG with lightweight \texttt{RapidOCR}, Manim synthesis,
+          Python \texttt{AST} safety, step-synced TTS, and MCP grounding.
+    \item \textbf{Chapter~\ref{chap:phan-tich-thiet-ke} -- System Analysis and
+          Design:} details the Phase-2 scope delimitation, actual multi-runtime
+          architecture, AI pipelines, focused PostgreSQL/Qdrant/Redis/MinIO
+          schemas, REST/MCP/BullMQ communication, \texttt{AST} execution safety,
+          Studio/Player UI workflows, and behavioral/deployment diagrams.
+    \item \textbf{Chapter~\ref{chap:hien-thuc-trien-khai} -- Implementation and
+          Deployment:} documents the concrete implementation of
+          \texttt{RapidOcrPdfParser}, the Two-Tier Hybrid Manim Engine, seven
+          pedagogical upgrades, step-synced narration, interactive checkpoints,
+          YouTube transcript grounding via \texttt{video-mcp}, and Docker
+          Compose packaging.
+    \item \textbf{Chapter~\ref{chap:system-evaluation} -- System Evaluation and
+          Empirical Results:} reports measured findings from automated unit and
+          integration suites, PDF ingestion tests, fault-injection stress
+          scenarios, live Gemini \texttt{MANIM\_AUTO} benchmarks, code-verified
+          template fidelity and A/V drift measurements, and a before/after
+          pedagogical study, alongside honest threats to validity.
+    \item \textbf{Chapter~\ref{chap:ket-luan-huong-phat-trien} -- Conclusion
+          and Future Development:} summarizes verified achievements against the
+          Phase-2 objectives, states current limitations, and outlines concrete
+          directions for container sandboxing, classroom A/B evaluation, and
+          broader LMS re-integration.
+\end{itemize}
 
-\section{Project Report Structure}
-
-The project is organized into seven chapters: Topic Overview (this
-chapter), Survey and System Analysis
-(Chapter~\ref{chap:khao-sat-phan-tich-he-thong}), Theoretical and
-Technological Foundations
-(Chapter~\ref{chap:co-so-ly-thuyet-cong-nghe}), System Analysis and
-Design (Chapter~\ref{chap:phan-tich-thiet-ke}), Implementation and
-Deployment (Chapter~\ref{chap:hien-thuc-trien-khai}), System
-Evaluation Framework (Chapter~\ref{chap:system-evaluation}), and
-Conclusion and Future Development
-(Chapter~\ref{chap:ket-luan-huong-phat-trien}). Supporting material --
-detailed use case specifications, sequence/activity/class diagrams,
-OWASP risk analysis, UI breakdowns, and operational configuration --
-is collected in Appendices A--H.
+Supporting specifications---focused database/API references, prompt and
+\texttt{AST} Guard rules, complete quantitative benchmark tables, and rendered
+frame/UI galleries---are provided in Appendices~A--D.
 
 \section{Chapter Summary}
 
-This chapter presented the context that motivates the project, starting from
-limitations of traditional E-learning, difficulties in creating digital
-learning materials, the need for Micro-learning, and the potential of
-Generative AI in education. From this context, the chapter defined the research
-problem: building an AI system integrated with Canvas LMS that can process
-documents and lecture videos, generate Micro-content/quizzes, support an AI
-Tutor Chatbot, connect to Learning Outcomes, and maintain instructor review.
-
-The chapter also defined the system objectives, scope, design philosophy,
-target users, significance, and evaluation criteria. These points provide the
-foundation for the following chapters, which present the theoretical
-background, requirement analysis, system design, implementation, and evaluation
-in a systematic manner.
+This chapter established the motivation, objectives, and clear solo Phase-2
+scope for an automated pedagogical Micro-Content Video and Interactive Quiz
+subsystem. Starting from the limitations of static text micro-content and
+unconstrained LLM video generation in STEM education, the chapter defined four
+focused research questions spanning lightweight \texttt{RapidOCR} ingestion,
+Two-Tier Hybrid Manim rendering with \texttt{AST} safety and step-synced TTS,
+active-recall in-video prediction checkpoints, and MCP-based YouTube transcript
+grounding. The next chapter surveys existing solutions and formalizes the
+actors, use cases, and system requirements within this well-defined scope.
