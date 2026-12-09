@@ -2,1478 +2,754 @@
 \chapter{Survey and System Analysis}
 \label{chap:khao-sat-phan-tich-he-thong}
 
-\section{Survey of Current E-learning Practices and AI Needs in Modern LMS}
+\section{Survey of E-learning Authoring Bottlenecks and Micro-Content Needs}
 \label{sec:khao-sat-thuc-trang-elearning}
 
-For many years, Learning Management Systems (LMS) have played a central role
-in organizing digital classrooms. An LMS helps instructors distribute
-materials, assign tasks, create quizzes, manage grades, monitor learning
-progress, and communicate with learners. However, most traditional LMSs were
-designed primarily around \textbf{course administration} rather than
-\textbf{adaptive learning support}. Learning content is still usually created
-manually, the learning experience remains mostly linear, and personalization
-based on each learner's competence is still limited.
-
-The rapid development of Generative AI opens the possibility of transforming an
-LMS from a content storage and distribution system into an intelligent support
-layer that can analyze documents, create micro-learning materials, generate
-questions, support context-aware Q\&A, and provide learning signals for
-instructors. Therefore, before designing the proposed system, this project
-surveys current E-learning workflows, bottlenecks in learning-material
-creation, and core AI needs in modern LMSs.
-
-\subsection{Learning Organization Workflow in Traditional LMS}
-
-A course in a traditional LMS is usually organized into courses,
-modules/topics, materials, assignments, quizzes, forums, announcements, and a
-gradebook. The instructor is the main designer: preparing materials, dividing
-content by week or chapter, uploading files, creating assessments, configuring
-deadlines, and monitoring learner results.
-
-A common workflow can be described as follows:
-
-\begin{enumerate}
-    \item \textbf{Course initialization.} The instructor or administrator
-          creates a course shell in the LMS and configures course information,
-          enrollment, schedule, and access rights.
-    \item \textbf{Content organization.} The instructor uploads slides, PDF
-          files, additional readings, lecture videos, or external links into
-          each learning module.
-    \item \textbf{Learning activity design.} The instructor creates
-          assignments, quizzes, discussions, or other interactive activities.
-    \item \textbf{Assessment and feedback.} Learners submit work, the system
-          records scores, and instructors grade, give feedback, and update the
-          gradebook.
-    \item \textbf{Progress monitoring.} The instructor uses basic LMS reports
-          such as access count, completion rate, and average score to assess
-          the class situation.
-\end{enumerate}
-
-This workflow is suitable for online classroom management, but it does not
-fully solve automated course-authoring, personalized learning, or real-time
-learner-support problems. Traditional LMSs store a large amount of learning
-data, but often do not use it deeply to adapt content, detect knowledge gaps,
-or recommend suitable learning activities.
-
-\subsection{Current Workflow for Creating Learning Materials and Assessments}
-
-In practice, creating digital learning materials still depends heavily on
-instructor effort. Given an input such as a textbook, slide deck, academic PDF,
-or lecture video, the instructor must read, summarize, select key ideas,
-convert them into short lessons, write questions, prepare answers and
-explanations, check errors, and then enter the result back into the LMS.
-
-\begin{longtable}{|p{3cm}|p{3cm}|p{4cm}|p{4cm}|}
-\caption{Current workflow for creating learning materials and assessments}
-\label{tab:quy-trinh-tao-hoc-lieu-hien-tai}\\
-\hline
-\textbf{Activity} & \textbf{Common input} & \textbf{Manual operation} & \textbf{Risk / limitation} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Activity} & \textbf{Common input} & \textbf{Manual operation} & \textbf{Risk / limitation} \\
-\hline
-\endhead
-Prepare lesson content & Textbook, PDF, slides, DOCX & Read materials, select key ideas, rewrite as lessons & Time-consuming and easy to miss important content \\
-\hline
-Create micro-content & Chapter / lesson content & Split content, write summaries, key concepts, and flashcards & Uneven quality across lessons and dependent on instructor experience \\
-\hline
-Create quizzes & Learning Outcome, lesson content & Write questions, answers, distractors, and explanations & Difficult to ensure sufficient knowledge coverage and Bloom levels \\
-\hline
-Map content to outcomes & Course syllabus, learning outcomes & Read the syllabus and map each content item to LOs & Inconsistent and hard to update when materials change \\
-\hline
-Upload to LMS & Materials, quizzes, rubrics & Perform multi-step data entry in the LMS & Time-consuming and prone to formatting errors \\
-\hline
-Monitor results & Quiz scores, learning logs & Inspect reports manually & Hard to detect weak learners by individual competence early \\
-\hline
-\end{longtable}
-
-For large classes or courses with many materials, manual work becomes a major
-bottleneck. Even when instructors have strong expertise, converting knowledge
-into short, interactive, frequently assessed learning units still takes
-substantial time. This reduces the ability to update learning materials quickly,
-especially in technology courses whose content changes rapidly.
-
-\subsection{Limitations of Traditional LMS}
-
-\subsubsection*{a. Heavy dependence on manual instructor operations}
-
-Traditional LMSs provide tools to enter, manage, and distribute content, but
-most of them do not understand the learning materials themselves. The system
-does not automatically know which concepts a PDF contains, how many short
-lessons it should be divided into, whether questions should target recognition
-or application, or which part should be emphasized for weaker learners.
-Therefore, instructors still perform the whole conversion from raw material to
-learning activity.
-
-This dependence increases course operation costs. With the same input material,
-different instructors may create content with different levels of detail and
-styles, causing inconsistent material quality across classes or semesters.
-
-\subsubsection*{b. Limited personalization for learners}
-
-Many LMSs organize content along a single common path for the whole class.
-Learners usually study the same module order, take the same quiz set, and
-receive the same type of feedback. This approach does not fully reflect
-differences in background knowledge, learning speed, and personal goals.
-
-Learning data such as quiz history, time spent on content, retake count,
-frequently missed questions, and chatbot topics can provide important signals
-about learner competence. Without an intelligent analysis layer, these signals
-are often displayed only as static reports and are not transformed into
-specific learning recommendations.
-
-\subsubsection*{c. Lack of course-context-aware learning assistants}
-
-In online learning, learners often struggle when studying outside class hours.
-If they do not understand a concept, they may email the instructor, ask peers,
-search the Internet, or use public LLMs. These approaches have limitations:
-responses may be slow, information may not align with course materials, or
-answers may not match the interpretation intended by the instructor.
-
-A modern LMS needs a learning assistant that can retrieve course materials,
-answer within the provided content, and cite sources clearly. This allows
-learners to receive 24/7 support while maintaining consistency with official
-lectures and documents.
-
-\subsubsection*{d. Limited competence analysis and early intervention}
-
-Traditional reports often focus on aggregate scores such as quiz scores,
-assignment scores, completion rates, or access counts. These metrics are useful
-but insufficient for deeper questions: which Learning Outcome a learner is weak
-in, which group risks falling behind, which content causes the most confusion,
-or which question has poor quality.
-
-Without competence-level analysis, instructors have difficulty intervening at
-the right time. For example, two learners with the same 6/10 quiz score may be
-weak in completely different knowledge groups. An effective learning-support
-system should connect assessment results with a skill map or Learning Outcomes
-to produce actionable signals.
-
-\subsection{Core AI Features in Modern LMS}
-
-\subsubsection*{a. Content generation and Micro-learning}
-
-Content generation is one of the most practically valuable AI applications in
-an LMS. A system can receive raw materials such as PDF, DOCX, slides, or video
-transcripts, extract key knowledge, and convert it into short learning units
-such as lesson summaries, key concept cards, flashcards, or quiz questions.
-
-When combined with micro-learning, AI does not merely summarize content; it
-helps divide knowledge into digestible units. Each card can focus on a concept,
-example, self-check question, or common misconception. This matches short,
-repetitive, mobile-friendly learning habits.
-
-However, in education, AI-generated content should not be published directly.
-The system needs instructor review, source traceability, and editability before
-learners access the content.
-
-\subsubsection*{b. Personalized learning paths}
-
-Adaptive Learning adjusts content, difficulty, and learning activities based on
-each learner's actual competence. AI can analyze learning history, quiz
-results, interaction time, Learning Outcome mastery, and learner questions to
-recommend the next module.
-
-For example, if a learner frequently misses ``application'' questions in a
-topic, the system can recommend revisiting key concept cards, practicing
-flashcards, or taking an easier exercise set before returning to the main
-quiz. In this approach, the LMS is no longer a static content list but a
-learning environment that responds to individual progress.
-
-Within this project, Adaptive Learning is positioned at a curriculum-aware
-level: the system links micro-content and quizzes to Learning Outcomes, making
-it possible to monitor mastery and recommend suitable review content.
-
-\subsubsection*{c. Virtual tutor and learning assistant}
-
-An AI Tutor or learning chatbot can act as an assistant that answers questions
-according to course context. The difference between an educational chatbot and
-a general chatbot lies in its ability to stay aligned with official materials,
-cite sources, and limit answers to the course scope.
-
-In modern architecture, this function is usually built with
-Retrieval-Augmented Generation (RAG). When a learner asks a question, the
-system finds relevant passages in the course knowledge base, passes them into
-the LLM prompt, and asks the model to answer based on those sources. This helps
-reduce hallucination, increase verifiability, and better fit educational
-contexts.
-
-\subsubsection*{d. Learning analytics and Skill Mapping}
-
-AI can help summarize learning data into competence maps. Instead of displaying
-only final scores, the system can analyze quiz results by Learning Outcome,
-topic group, Bloom level, or skill. This helps instructors know where the class
-is weak and which learners need early support.
-
-Skill Mapping is especially useful when a course has explicit outcomes. Each
-quiz question can be linked to one or more Learning Outcomes; each correct or
-incorrect answer updates the corresponding mastery level. The system can then
-display learning analytics by competence rather than aggregate score only.
-
-\subsubsection*{e. Intelligent exam monitoring}
-
-AI Proctoring uses computer vision, face recognition, behavior analysis, and
-anomaly detection to support online exam monitoring. This feature group is
-often mentioned in modern LMSs, especially for remote assessment.
-
-However, AI Proctoring raises privacy, accuracy, model bias, and learner
-experience issues. Therefore, in this project, AI Proctoring is considered a
-market reference capability rather than a core implemented feature. The
-proposed system focuses on learning-material generation, quizzes, RAG tutor,
-review workflow, curriculum-aware learning, and LMS integration.
-
-\subsection{Limitations of Using LLMs Directly in Education}
-
-\subsubsection*{a. Hallucination}
-
-LLMs can generate natural text but cannot guarantee that every answer is
-correct. In education, a wrong answer written confidently can seriously mislead
-learners. This risk is especially important when AI explains technical
-knowledge or creates assessment questions.
-
-Therefore, directly using an LLM as a free-form ``ask anything, answer
-anything'' service is unsuitable for LMS use. The system must reduce risk by
-retrieving source materials, requiring citations, limiting answer scope, using
-structured output, and routing generated content through instructor review.
-
-\subsubsection*{b. Poor alignment with course materials}
-
-A general LLM can answer based on broad training knowledge, but the answer may
-not match the materials, learning outcomes, or explanation style of a specific
-course. Two courses on the same topic may have different scopes, terms, and
-expected levels.
-
-Therefore, the system must treat course materials as the primary source of
-truth. With a retrieval-first architecture, AI answers or generates content
-based on passages that have been processed, chunked, embedded, and stored in
-the course retrieval repository.
-
-\subsubsection*{c. Lack of pedagogical control}
-
-An LLM can quickly generate questions or summaries, but it does not
-automatically guarantee alignment with learning objectives, Bloom level,
-difficulty, learning duration, or the instructor's pedagogical strategy.
-Without constraints, generated content may be too easy, too difficult,
-duplicated, or off-topic.
-
-An educational AI system needs pedagogical metadata: Learning Outcome, Bloom
-level, question type, source material, difficulty, review status, and content
-version. These metadata make generated content reviewable, editable,
-publishable, and evaluable.
-
-\subsubsection*{d. Lack of LMS and learning-data integration}
-
-When instructors or learners use LLMs outside the LMS, generated data is often
-fragmented: prompts in one place, learning content in another, quizzes
-elsewhere, and scores still entered manually into the LMS. This breaks the
-continuity of the learning workflow.
-
-An AI system should integrate with the LMS to receive user identity, course
-context, roles, roster, gradebook, and learning-activity links. AI then becomes
-an extension layer in the teaching and learning process rather than a separate
-text-generation tool.
-
-\subsection{Research Problem Synthesis}
-
-The analysis above shows that the research problem is not merely ``using AI to
-generate quizzes'', but designing a controlled, contextual, and extensible AI
-system for LMS support. The system must address the following requirements
-simultaneously:
-
-\begin{itemize}
-    \item Automatically process multi-format academic documents and lecture
-          videos.
-    \item Convert raw materials into structured micro-content, flashcards, and
-          quizzes.
-    \item Link generated content with Learning Outcomes and pedagogical
-          metadata.
-    \item Provide an RAG-based AI Tutor Chatbot that answers according to
-          course materials.
-    \item Allow instructors to review, edit, and publish content before
-          learners can access it.
-    \item Integrate with Canvas LMS through LTI 1.3 to use identity, course
-          context, and gradebook.
-    \item Satisfy requirements for security, cost control, logging, monitoring,
-          and AI quality evaluation.
-\end{itemize}
-
-Therefore, the proposed system is designed as an \textbf{AI Extension Layer for
-LMS}: it does not replace the whole LMS, but adds an AI processing layer for
-document-to-micro-content, quiz generation, RAG tutoring, curriculum-aware
-learning, and human-in-the-loop review.
-
-\section{Survey of AI Systems and Solutions in Education}
-\label{sec:khao-sat-giai-phap-ai-giao-duc}
-
-Current AI solutions in education can be grouped into three main categories:
-commercial LMSs with built-in AI, learning platforms or EdTech tools using
-Generative AI, and open-source LMSs that can be extended through plugins or
-integration standards. Each group has strengths and limitations when compared
-with the problem targeted by this project.
-
-\subsection{Commercial LMSs with Built-in AI}
-
-\subsubsection*{a. Canvas LMS / Instructure IgniteAI}
-
-Canvas LMS is one of the popular LMS platforms in higher education.
-Instructure's AI capabilities are positioned under IgniteAI, including support
-for course-content search, quiz-question generation, discussion summarization,
-translation, rubric generation, grading support, and administrative agent tasks
-in newer product packages \cite{instructure-ai}.
-
-Canvas is strong because it provides a complete LMS ecosystem: course
-management, assignments, quizzes, gradebook, roles, APIs, and LTI support. For
-this project, Canvas is suitable as the base LMS, while the proposed AI system
-operates as an external tool integrated through LTI 1.3.
-
-However, Canvas commercial AI capabilities depend on Instructure's service
-packages and deployment environment. For a research objective that needs AI
-architecture autonomy, building a separate AI Extension Layer provides more
-control over document processing, model selection, RAG design, data control,
-and review-interface customization.
-
-\subsubsection*{b. Blackboard Learn AI Design Assistant}
-
-Blackboard Learn provides AI Design Assistant to help instructors build course
-structures, create modules, suggest content, and support assessment, rubric,
-and image creation based on course context \cite{blackboard-ai}. This is a
-representative example of bringing Generative AI into LMS authoring workflows.
-
-Its strength is that AI is embedded directly into the instructor experience,
-reducing the effort required to draft a course. However, the feature remains
-inside a closed commercial ecosystem and is difficult to customize deeply for a
-research pipeline such as document parsing, vector search, curriculum graph, or
-review state machine.
-
-\subsubsection*{c. Docebo}
-
-Docebo is an LMS/Learning Platform oriented toward enterprise training, with a
-strong focus on learning-administration automation, content tagging, skill
-mapping, content search, and AI-assisted administration \cite{docebo-ai}.
-Docebo suits organizations that need large-scale training, learner grouping by
-job role, and skill management in business contexts.
-
-Docebo's value lies in content intelligence and skill-based learning. However,
-for this project, Docebo is not the optimal base because the system must focus
-on academic-course environments, course materials, micro-content, quizzes by
-Learning Outcome, and self-hosted or deeply Canvas-integrated deployment.
-
-\subsubsection*{d. TalentLMS}
-
-TalentLMS emphasizes simplicity in course creation and internal training.
-AI features such as TalentCraft, course-description generation, image
-generation, content generation, and question generation from prompts or
-existing content help instructors/trainers shorten course design time
-\cite{talentlms-ai}.
-
-TalentLMS is easy to approach and suitable for corporate training or short
-courses. However, from the research requirements of this project, it is not an
-open platform for implementing customized AI pipelines such as
-document-grounded RAG, dedicated vector databases, curriculum graphs, and Canvas
-gradebook integration through LTI.
-
-\subsubsection*{e. CYPHER Learning AI 360}
-
-CYPHER Learning develops AI 360 / CYPHER Agent to support course creation,
-learning-content creation, assessment, rubrics, and personalized learning
-\cite{cypher-ai}. The platform reflects the ``AI-first'' LMS trend, where AI
-participates from course design to learner-experience operation.
-
-CYPHER is strong in authoring automation. Similar to other commercial LMSs,
-however, it is bounded by vendor architecture and customization options. For a
-specialized project that must demonstrate technical design, building an AI Extension Layer
-makes the architectural decisions clearer: chunking, embedding, RAG,
-asynchronous pipelines, human review, and observability.
-
-\subsection{Learning Platforms and EdTech Tools Using Generative AI}
-
-\subsubsection*{a. Coursera AI-assisted Course Builder}
-
-Coursera provides Course Builder as an AI-assisted authoring tool that helps
-instructors create customized courses and receive relevant content suggestions
-from the Coursera ecosystem \cite{coursera-builder}. This approach leverages a
-large existing content repository to support faster course creation.
-
-However, Coursera is a learning/MOOC platform rather than an internally
-deployed LMS based on open integration standards. It is suitable for course
-distribution on Coursera, but it does not directly solve integration with
-Canvas, processing instructor-owned materials, or publishing quiz results into
-an institution's LMS gradebook.
-
-\subsubsection*{b. Quizlet AI Study Tools}
-
-Quizlet focuses on personal study tools such as flashcards, practice tests,
-study guides, PDF summarizers, and flashcard creation from notes, slides, or
-documents \cite{quizlet-ai}. It is a representative example of using AI to
-convert documents into concise review materials.
-
-Quizlet is strong in fast, focused, personal learning experiences. However, it
-is not a full LMS: it does not manage the complete course lifecycle, replace an
-official gradebook, support formal instructor/learner review workflows, or
-align tightly with the Learning Outcomes of a specific course.
-
-\subsubsection*{c. Khanmigo}
-
-Khanmigo is Khan Academy's AI assistant, positioned as a personal tutor for
-learners and a teaching assistant for teachers \cite{khanmigo}. Its approach is
-notable because it does not simply provide direct answers; it guides, prompts,
-and helps learners reason.
-
-Khanmigo demonstrates the strong potential of AI Tutors in education. However,
-it mainly operates within Khan Academy's content ecosystem. In this project, an
-important requirement is that the chatbot must retrieve each LMS course's own
-materials and connect with instructor-provided micro-content, quizzes, and
-Learning Outcomes.
-
-\subsubsection*{d. Tools for generating quizzes / flashcards from documents}
-
-In addition to major platforms, the market has many specialized tools that
-allow users to upload PDFs, slides, or notes to automatically create
-flashcards, quizzes, summaries, or study guides. These tools are useful for
-personal study and reduce review-material preparation time.
-
-However, standalone tools usually have several limitations:
-
-\begin{itemize}
-    \item They do not integrate deeply with LMSs, rosters, gradebooks, and
-          access control.
-    \item They do not ensure that learning data is managed according to an
-          institution's policy.
-    \item They lack formal instructor review workflows.
-    \item They lack links with Learning Outcomes, Bloom Taxonomy, and learning
-          analytics.
-    \item They make it difficult to control source materials, content versions,
-          and question quality.
-\end{itemize}
-
-Thus, they are useful local support tools, but they are not sufficient as the
-architectural foundation for a controlled LMS system that automatically creates
-micro-content and quizzes.
-
-\subsection{Open-source LMSs and AI Extensibility}
-
-\subsubsection*{a. Moodle and AI Subsystem / AI Plugins}
-
-Moodle is a popular open-source LMS with a large plugin community and an AI
-direction through its AI Subsystem. Moodle describes the AI Subsystem as a
-foundation for integrating AI tools into the LMS without locking into one
-provider \cite{moodle-ai}.
-
-Moodle's strengths are openness, community, and customizability. However, the
-plugin model can also lead to fragmented experiences if AI features are added
-separately. For this project, Moodle is a feasible AI integration option, but
-the system prioritizes Canvas because it needs to exploit LTI 1.3, APIs,
-gradebook, and the project's concrete deployment context.
-
-\subsubsection*{b. Canvas LMS Open Source}
-
-Canvas LMS has an open-source codebase maintained on GitHub by Instructure
-\cite{canvas-oss}. This allows LMS architecture study, self-deployment, and
-external-service integration. Canvas also provides APIs and LTI support, which
-fits the external-tool approach.
-
-Nevertheless, modifying Canvas core directly to add AI would create high
-maintenance costs, especially when LMS versions need to be upgraded. Therefore,
-a better approach is to build the AI system as an independent service,
-integrated through LTI and APIs, with minimal intervention in the LMS core.
-
-\subsubsection*{c. Open edX}
-
-Open edX is a powerful open-source platform for MOOCs and large-scale online
-learning. It supports learning-experience extensions through XBlock and LTI
-1.3 / LTI Advantage integration \cite{openedx-lti}. Open edX suits
-organizations that need to deliver online courses at scale with complex content
-structures and interactive components.
-
-However, Open edX has high deployment and operation complexity. If the main
-goal is to build an AI Extension Layer for document processing, micro-content
-generation, quizzes, and chatbots, starting with Canvas/LTI keeps the system
-scope clearer and more focused on AI.
-
-\subsubsection*{d. Sakai}
-
-Sakai is a long-standing open-source LMS used in higher education and supports
-the LTI standard \cite{sakai-lms}. Its strengths are community orientation,
-extensibility, and academic use cases.
-
-Compared with Moodle, Canvas, or Open edX, the popular AI ecosystem around
-Sakai is less prominent. AI integration usually requires custom tools or
-external services. Therefore, Sakai is considered a reference platform for LMS
-extensibility comparison, but not the main choice in this project.
-
-\subsection{Comparison of Solution Groups}
+While modern Learning Management Systems (LMSs) streamline course storage,
+distribution, and basic grading, creating concise visual learning units and
+source-grounded assessments for technical courses remains heavily manual.
+In domains such as Data Structures and Algorithms (DSA) and Big Data
+processing, static slides or text-only flashcards fail to convey dynamic state
+transitions, whereas naive automation with generative AI introduces accuracy
+and synchronization risks. Before designing the Phase-2 subsystem, this chapter
+examines authoring bottlenecks, compares existing AI educational and video
+authoring approaches, and formalizes the actors, use cases, and requirements
+for the scoped modules.
+
+\subsection{Current Workflow for Creating Micro-Content and Video Lessons}
+
+In typical university STEM courses, converting existing textbooks, lecture
+slides, or external educational videos into structured micro-videos and checks
+of understanding involves five manual stages, summarized in
+Table~\ref{tab:c2-manual-workflow}.
 
 \begingroup
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{2.4cm}|p{2.9cm}|p{3cm}|p{2.8cm}|p{3cm}|}
-\caption{Comparison of AI solution groups in education}
-\label{tab:so-sanh-giai-phap-ai-giao-duc}\\
+\small
+\begin{longtable}{|p{3.0cm}|p{3.0cm}|p{4.3cm}|p{4.2cm}|}
+\caption{Manual authoring workflow for STEM micro-content videos and quizzes}
+\label{tab:c2-manual-workflow}\\
 \hline
-\textbf{Criterion} & \textbf{Commercial LMS with AI} & \textbf{EdTech / AI learning tools} & \textbf{Open-source LMS} & \textbf{Proposed system} \\
+\textbf{Stage} & \textbf{Input} & \textbf{Manual Operation} & \textbf{Bottleneck / Risk} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Criterion} & \textbf{Commercial LMS with AI} & \textbf{EdTech / AI learning tools} & \textbf{Open-source LMS} & \textbf{Proposed system} \\
+\textbf{Stage} & \textbf{Input} & \textbf{Manual Operation} & \textbf{Bottleneck / Risk} \\
 \hline
 \endhead
-Learning-material generation & Available and increasingly strong in authoring & Strong in flashcards, quizzes, summaries & Depends on plugins / custom work & Main focus: document/video to micro-content \\
+Document digestion & Textbook, PDF slides, scanned handouts & Extract passages, transcribe figures or scanned pages manually & High time cost; heavy OCR pipelines fail on low-RAM hosts \\
 \hline
-LMS integration & Very strong inside the vendor ecosystem & Usually weak or indirect & Can integrate through plugins/LTI & Canvas integration through LTI 1.3 \\
+Pedagogical scripting & Selected concepts or sections & Segment topic into hook, explanation, prediction prompt, and recap & Inconsistent pedagogical structure; passive lecturing style \\
 \hline
-Personalized learning & Available in some platforms & Mostly personal-study personalization & Depends on implementation & Curriculum-aware, based on LOs and learning results \\
+Visual animation & Algorithm rules or static diagrams & Draw step-by-step diagrams or write custom animation code & Steep engineering effort; visuals drift when updated \\
 \hline
-Retrieval over course materials & Available but platform-dependent & Inconsistent & Depends on integrated pipeline & RAG over each course's materials \\
+Narration \& A/V sync & Script and animation clips & Record voiceover, trim pauses, align transitions, write captions & Small text edits force re-recording and re-timing clips \\
 \hline
-Instructor review & Available at authoring level & Usually not an LMS workflow & Depends on plugins & Human-in-the-loop review before publish \\
-\hline
-Data and model control & Limited by vendor dependency & Limited & Higher if self-hosted & Custom services, vector DB, and storage \\
-\hline
-Observability and cost control & Vendor-dependent & Usually limited & Must be built & Explicit logging, metrics, and cost tracking \\
-\hline
-Fit for this project & Useful reference & Useful reference for learning UX & Useful reference for extensibility & Best fit for the research objective \\
+Assessment creation & Course slides or YouTube clips & Watch clip segments, write MCQs, distractors, and explanations & Hard to keep questions grounded in exact video timestamps \\
 \hline
 \end{longtable}
 \endgroup
 
-The comparison shows that no existing group fully satisfies the project
-requirements. Commercial LMSs are strong in administration and internal
-integration but difficult to customize deeply. EdTech tools are strong in
-learning experience and quick material generation but are not complete LMSs.
-Open-source LMSs are flexible but require substantial integration work and may
-lead to fragmented plugins.
+\subsection{Limitations of Manual Video Authoring and Pure Text Summaries}
 
-\subsection{Technology Gap Analysis}
-
-\subsubsection*{a. Traditional LMSs are strong in administration but AI remains fragmented}
-
-LMSs are well designed for course administration, but when AI is added, many
-systems introduce isolated features such as search, rubric generation, quiz
-assistants, or summaries. This improves part of the workflow but does not
-necessarily form a unified pipeline from input materials to micro-content,
-quizzes, review, publish, and analytics.
-
-\subsubsection*{b. AI learning tools are strong in generation but are not full LMSs}
-
-Tools such as Quizlet or flashcard generators can create learning content
-quickly, but they lack LMS functions such as course management, roles,
-enrollment, gradebook, LTI standards, learning analytics, and access control.
-When used separately, learning data is detached from the institution's official
-system.
-
-\subsubsection*{c. Plugin-based solutions can fragment the experience}
-
-Plugins are a quick extension mechanism, but they can produce inconsistent
-experiences if each AI function has its own interface, data, and workflow. For
-example, a quiz plugin, chatbot plugin, and analytics plugin may not share the
-same document source, Learning Outcome metadata, or review mechanism.
-
-The proposed system avoids this by designing a unified AI pipeline in which
-document processing, chunking, embedding, generation, RAG, review, and
-analytics share the same core data.
-
-\subsubsection*{d. Lack of systems designed around Micro-learning, RAG, review, and LMS integration}
-
-The most important gap is the lack of a system designed from the beginning for
-the workflow: \textbf{academic document / lecture video $\rightarrow$
-micro-content $\rightarrow$ quiz $\rightarrow$ review $\rightarrow$ publish
-$\rightarrow$ learning and assessment in LMS}.
-
-Such a system must combine several technical layers:
+Relying exclusively on either manual video production or automated text-only
+summaries creates two opposite limitations:
 
 \begin{itemize}
-    \item Document Intelligence for PDF, DOCX, PPTX, and video transcripts.
-    \item Chunking and embedding as a semantic retrieval foundation.
-    \item RAG so chatbot and generation stay grounded in course materials.
-    \item Structured output for quiz, flashcard, and metadata persistence.
-    \item Curriculum mapping to connect content with Learning Outcomes.
-    \item Human-in-the-loop review so instructors control content before
-          publishing.
-    \item LTI 1.3 / Advantage to integrate with LMSs without replacing them.
-    \item Observability to monitor jobs, errors, AI cost, and output quality.
+    \item \textbf{High maintenance cost of manual animation:} When an
+          instructor updates an input dataset, adds a step to an algorithm, or
+          revises wording, hand-crafted slides or recorded screencasts must be
+          re-edited and re-narrated manually.
+    \item \textbf{Inadequacy of static text cards for procedural concepts:}
+          Text-only summaries help learners review definitions, but explaining
+          index swaps in Quicksort, array shifts in Insertion Sort, probabilistic
+          replacement in Reservoir Sampling, or shuffle partitioning in
+          MapReduce solely through prose increases extraneous cognitive load
+          \cite{mayer2020multimedia}. Learners must mentally animate state
+          changes without immediate visual grounding or prediction prompts.
 \end{itemize}
 
-This is the space targeted by the proposed system.
+\subsection{Challenges of Using LLMs Directly for STEM Visualization and Quizzes}
 
-\subsection{Approach Analysis for the Proposed System}
+Large Language Models can draft lesson outlines, explanations, and Python
+animation code rapidly, yet prompting an LLM directly without guardrails causes
+four recurring failure modes in STEM instruction:
 
-Three approaches were considered before settling on the AI Extension
-Layer model.
+\begin{enumerate}
+    \item \textbf{Algorithmic and visual hallucination:} Unconstrained models
+          frequently misstate loop bounds, array indices, or swap invariants,
+          producing polished narration or animations that teach incorrect logic.
+    \item \textbf{Code compilation and execution hazards:} When generating
+          programmatic animations (such as Manim scripts), LLMs can emit Python
+          syntax errors, deprecated Manim API calls, LaTeX/MathTex dependencies
+          that crash headless containers, or unsafe system imports.
+    \item \textbf{Audio--visual desynchronization:} Generating Text-to-Speech
+          (TTS) audio and animation timelines independently results in voiceover
+          explanations lagging behind or overtaking the corresponding visual
+          highlight.
+    \item \textbf{Ungrounded quizzes:} Generating multiple-choice questions from
+          parametric model knowledge or generic video titles rather than
+          retrieved course chunks and segment transcripts yields off-topic or
+          unverifiable distractors.
+\end{enumerate}
 
-\subsubsection*{a. Building a complete LMS from scratch}
+\section{Survey of AI Educational Systems and AI Video Authoring Tools}
+\label{sec:khao-sat-giai-phap-ai-giao-duc}
 
-This option offers full control over product design and data
-architecture but pulls a large share of the team's effort into
-re-implementing baseline LMS features (users, courses, gradebook,
-notifications, analytics), which are not the contribution of the
-project. Less effort would then remain for RAG, micro-content/quiz
-generation, curriculum mapping, and AI safety.
+To position the proposed Phase-2 design, this section surveys two complementary
+categories: commercial AI authoring features integrated into LMS ecosystems and
+modern AI-driven educational video generation tools.
 
-\subsubsection*{b. Integrating AI into an open-source LMS}
+\subsection{LMS-Integrated Authoring Tools}
 
-Modifying Moodle, Canvas Open Source, or Open edX reuses an existing
-LMS and allows deeper customization than closed platforms, but
-modifying core code raises maintenance cost across version upgrades,
-and standalone plugins tend to produce a fragmented experience.
-Plugin architectures also differ across LMSs, so a platform change
-later would require substantial rework.
+Major educational platforms increasingly embed generative AI into instructor
+workflows. Canvas LMS (Instructure IgniteAI) assists instructors with
+quiz-question drafting, content search, and rubric generation
+\cite{instructure-ai}. Blackboard Learn AI Design Assistant builds module
+structures, test questions, and illustrative assets from course context
+\cite{blackboard-ai}. Similarly, Coursera Course Builder and Quizlet AI
+support rapid drafting of outlines, study cards, and practice questions from
+uploaded text \cite{coursera-builder,quizlet-ai}.
 
-\subsubsection*{c. Building an AI Extension Layer for LMS (selected)}
+While these platforms lower text-drafting effort, they remain closed vendor
+ecosystems focused primarily on text cards and static MCQs. They do not expose
+customizable pipelines for programmatic step-by-step algorithm animation,
+static execution guards on generated visual code, step-level audio--visual
+synchronization, or segment-bounded YouTube transcript grounding.
 
-The selected approach is to build an independent AI layer integrated
-with the LMS through LTI 1.3 / LTI Advantage
-\cite{lti-advantage}. Canvas continues to own LMS responsibilities
-(courses, users, roles, assignments, gradebook); the proposed system
-owns AI responsibilities: document/video ingestion, micro-content and
-quiz generation, embedding and semantic retrieval, the RAG-based AI
-Tutor, the human-in-the-loop review pipeline, asynchronous progress
-tracking, and grade passback when required.
+\subsection{AI Educational Video Generation Approaches}
 
-This option keeps the LMS-core scope small, provides a clear
-responsibility boundary between LMS and AI extension, gives the team
-full control over AI data (documents, chunks, embeddings, generated
-content, review state), and remains portable across LMSs that follow
-LTI 1.3 -- letting the project focus on RAG, structured generation,
-review workflow, security, and observability rather than on
-reimplementing classroom administration. It therefore closes the gap
-between LMSs that are strong in administration but whose AI is
-fragmented and AI tools that are strong in generation but lack
-official LMS integration.
+Current AI tools for producing instructional videos fall into two main
+technical paradigms:
 
-\section{System Actor Analysis}
-\label{sec:phan-tich-tac-nhan-he-thong}
+\begin{itemize}
+    \item \textbf{Talking-head and generative diffusion video platforms:}
+          Commercial tools such as Synthesia \cite{synthesia2024} and HeyGen
+          \cite{heygen2024} synthesize realistic presenter avatars and voiceovers
+          from text scripts over static slide backgrounds. Although visually
+          engaging for conceptual overviews, avatar/diffusion generators lack
+          symbolic state tracking and cannot deterministically render
+          data-structure mutations (e.g., highlighting pivot partitions or
+          comparing array elements at exact frame boundaries).
+    \item \textbf{Programmatic code-driven animation with Manim:}
+          Mathematical animation engines such as Manim \cite{manim2024} define
+          every visual object (\texttt{Mobject}) and transition mathematically
+          in Python, guaranteeing crisp vector rendering and exact spatial
+          layout. Naive LLM-to-Manim pipelines prompt an LLM to write a full
+          scene script in one pass; however, single-pass LLM scripts suffer from
+          high failure rates on API usage, LaTeX dependency errors, unsafe
+          code generation, and unaligned voiceover timing.
+\end{itemize}
 
-The proposed system acts as an \textbf{AI Extension Layer} connected to Canvas
-LMS through LTI 1.3 / OIDC, so the actors include both human users and external
-systems. Table~\ref{tab:tac-nhan-he-thong} summarizes the five main actors.
+Table~\ref{tab:c2-video-comparison} compares these paradigms against the
+Two-Tier Hybrid approach designed in this thesis.
 
-\begin{longtable}{|p{1.5cm}|p{4cm}|p{2cm}|p{6cm}|}
-\caption{Main system actors}
-\label{tab:tac-nhan-he-thong}\\
+\begingroup
+\small
+\begin{longtable}{|p{3.0cm}|p{3.5cm}|p{3.7cm}|p{4.3cm}|}
+\caption{Comparison of AI educational video authoring approaches}
+\label{tab:c2-video-comparison}\\
 \hline
-\textbf{Code} & \textbf{Actor} & \textbf{Type} & \textbf{Role in the system} \\
+\textbf{Criterion} & \textbf{Talking-Head / Diffusion Video (Synthesia, HeyGen)} & \textbf{Naive Single-Pass LLM-to-Manim} & \textbf{Proposed Two-Tier Hybrid Manim} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Actor} & \textbf{Type} & \textbf{Role in the system} \\
+\textbf{Criterion} & \textbf{Talking-Head / Diffusion Video (Synthesia, HeyGen)} & \textbf{Naive Single-Pass LLM-to-Manim} & \textbf{Proposed Two-Tier Hybrid Manim} \\
 \hline
 \endhead
-AC-01 & Instructor & Human & Provides documents/videos, reviews, and publishes micro-content \& quizzes \\
+Algorithmic state fidelity & Low (no deterministic array/graph state) & Moderate to low (LLM logic \& API drift) & \textbf{High:} 100\% deterministic templates for core algorithms + self-repair loop \\
 \hline
-AC-02 & Learner & Human & Consumes micro-content, takes quizzes, asks the chatbot, and tracks progress \\
+Code execution safety & N/A (cloud avatar rendering) & Unsafe without static code inspection & \textbf{Enforced:} Python \texttt{AST} Guard + isolated subprocess + timeout \\
 \hline
-AC-03 & Canvas LMS & System & Provides identity, course context, and gradebook through LTI 1.3 / OIDC \\
+Step-level A/V sync & Slide-level avatar pacing only & Fixed delays; voiceover drifts across scenes & \textbf{Synchronized:} Step-level \texttt{Edge-TTS} duration matching + WebVTT \\
 \hline
-AC-04 & LLM Provider (Gemini, OpenAI) & System & Generates embeddings, micro-content, quizzes, and chatbot answers \\
+In-video checkpoints & Passive playback or external forms & Rarely embedded into scene timeline & \textbf{Built-in:} Automated/AI checkpoint suggestions tied to \texttt{scene\_timeline} \\
 \hline
-AC-05 & System Administrator & Human & Operates quotas, cost, observability, and LTI Tool registration \\
+Local 8\,GB feasibility & Cloud SaaS subscription required & Heavy OCR/model pipelines risk OOM & \textbf{Lightweight:} \texttt{RapidOCR} fallback + cached \texttt{/manim-preview} \\
+\hline
+Source grounding & Free-form script input & Prompt context only & \textbf{Grounded:} Qdrant PDF chunks + \texttt{video-mcp} YouTube transcripts \\
 \hline
 \end{longtable}
+\endgroup
+
+\subsection{Technology Gap Analysis and Proposed Hybrid Approach}
+
+Synthesizing Sections~2.1 and~2.2 reveals four specific technical gaps that
+guide the Phase-2 architecture:
+
+\begin{enumerate}
+    \item \textbf{Memory-safe multimodal PDF ingestion:} Local developer
+          deployments (such as 8\,GB RAM WSL2 environments) require lightweight
+          OCR fallback (\texttt{RapidOCR} \cite{rapidocr2024}) rather than heavy
+          layout-OCR pipelines that cause out-of-memory failures.
+    \item \textbf{Deterministic reliability vs. generative flexibility:} Pure
+          templates cannot cover new topics, while pure LLM animation risks
+          broken code or wrong algorithm traces. A Two-Tier Hybrid engine
+          resolves this trade-off cleanly.
+    \item \textbf{Pedagogical active recall and synchronization:} Instructional
+          micro-videos need conversational role structuring, visual focus
+          pacing, step-synced narration, and prediction checkpoints rather than
+          text-heavy slides read aloud.
+    \item \textbf{Segment-bounded external video assessment:} Attaching curated
+          YouTube clips requires retrieving captions strictly within
+          instructor-selected \texttt{[startSec, endSec]} ranges via Model
+          Context Protocol (\texttt{MCP}) \cite{modelcontextprotocol2025}, with
+          graceful fallback when transcripts are unavailable.
+\end{enumerate}
+
+\section{System Actor Analysis}
+\label{sec:phan-tich-tac-nhan}
+
+Consistent with the Phase-2 scope delimitation in Chapter~\ref{chap:gioi-thieu},
+this analysis models only the actors participating directly in the scoped
+Micro-Content Video and Interactive Quiz workflows. Cross-team modules such as
+Canvas LTI launch, AI Tutor RAG, and cluster administration are outside this
+actor boundary. Table~\ref{tab:c2-actors} summarizes the four scoped actors.
+
+\begin{table}[H]
+    \centering
+    \caption{Scoped system actors for Phase 2}
+    \label{tab:c2-actors}
+    \begin{tabular}{p{1.6cm}p{3.8cm}p{2.2cm}p{6.2cm}}
+        \toprule
+        \textbf{Code} & \textbf{Actor} & \textbf{Type} & \textbf{Primary Role} \\
+        \midrule
+        AC-01 & Instructor & Human (Primary) & Uploads PDFs, configures micro-content scripts/Manim modes, verifies previews, tunes checkpoints, attaches YouTube clips, and publishes units. \\
+        AC-02 & Learner & Human (Primary) & Watches published micro-videos with captions, answers in-video prediction checkpoints, tracks accuracy/progress, and takes micro-quizzes. \\
+        AC-03 & LLM Provider & External System & Generates outlines, conversational scripts, \texttt{MANIM\_AUTO} code + self-repairs, checkpoint suggestions, and CoVe/Reflexion quizzes. \\
+        AC-04 & YouTube / MCP Service & External System & Searches external educational videos and retrieves time-bounded captions via \texttt{video-mcp}. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \subsection{Instructor}
-
-\textbf{Role.} The instructor creates and reviews learning content. In the
-project's \textit{Human-in-the-loop Review} philosophy, the instructor is the
-final checkpoint that ensures content quality before learners access it. AI
-creates drafts, while the instructor approves and holds academic responsibility.
-
-\textbf{Access channel.} Instructors do not log directly into the AI system.
-They work inside Canvas LMS and click the registered External Tool in the
-course. Canvas initiates an LTI launch and redirects to the project AI
-interface, carrying instructor identity and course context. Protocol details
-are presented in the system design chapter.
-
-\textbf{Main responsibilities.}
-
-\begin{itemize}
-    \item Upload learning materials or course syllabi to the system.
-    \item Upload / embed lecture videos so the system can generate
-          timestamp-based micro-content.
-    \item Monitor the AI processing progress.
-    \item Review and edit generated micro-content / quizzes; add manual
-          questions if needed.
-    \item Publish the course, fully or by section, only after review.
-    \item View the class dashboard: completion rate, average quiz score, and
-          Learning Outcomes in which learners are weak.
-\end{itemize}
-
-\textbf{Technical familiarity.} Medium: able to upload files, use drag and
-drop, and edit text; no deep AI knowledge is required.
+The Instructor (\texttt{AC-01}) acts as the subject-matter authority and
+Human-in-the-Loop reviewer. Instructors upload source PDFs or slide decks,
+monitor ingestion and OCR completion, generate or refine micro-content
+outlines and scripts, choose between deterministic templates
+(\texttt{MANIM\_TEMPLATE}), AI-generated animation (\texttt{MANIM\_AUTO}), or
+custom scripts (\texttt{MANIM\_CUSTOM}), inspect cached previews via
+\texttt{/manim-preview}, adjust suggested in-video checkpoints, attach curated
+YouTube segments for quiz grounding, and explicitly publish approved units.
 
 \subsection{Learner}
+The Learner (\texttt{AC-02}) interacts with published micro-content videos and
+quizzes through the Interactive Player. Learners watch concise animated
+explanations with WebVTT subtitles, respond to prediction checkpoints paused at
+key algorithmic states, receive immediate explanatory feedback, monitor personal
+completion and checkpoint accuracy statistics, and complete transcript-grounded
+micro-quizzes.
 
-\textbf{Role.} Learners consume micro-learning content and are the target of
-personalized support.
-
-\textbf{Access channel.} Similar to instructors, learners access the system
-through Canvas without a separate login. Canvas authenticates the learner and
-redirects to the AI interface with identity and the \texttt{Learner} role in
-the course.
-
-\textbf{Main responsibilities.}
-
+\subsection{External AI and Media Services (LLM Provider \& YouTube MCP)}
+External services decouple model inference and video metadata retrieval from
+application logic:
 \begin{itemize}
-    \item Read Lesson Summaries and Key Concept Cards, and flip Flashcards in
-          the suggested order.
-    \item Watch lecture videos with timestamped micro-content annotations.
-    \item Take quizzes and receive immediate feedback and explanations.
-    \item Interact with the AI Tutor Chatbot by asking course-scoped questions
-          and receiving cited answers.
-    \item View personal learning progress, mastered LOs, and LOs that need
-          review.
+    \item \textbf{LLM Provider (\texttt{AC-03}):} Accessed through the
+          \texttt{ai-sdk} catalog and routing layer to perform text/code
+          generation tasks with structured JSON validation and retry-based code
+          repair.
+    \item \textbf{YouTube / MCP Service (\texttt{AC-04}):} Exposed through the
+          Go \texttt{video-mcp} server over MCP to search YouTube resources and
+          extract timestamped transcripts (\texttt{get\_youtube\_transcript})
+          for grounding \texttt{micro\_quiz} items within instructor-selected
+          segment bounds.
 \end{itemize}
-
-\textbf{Technical familiarity.} Basic web/app usage; no advanced technical
-knowledge is required.
-
-\subsection{LMS / External System}
-
-\textbf{Role.} The external system provides \textbf{identity, course context,
-and gradebook} for the AI system through LTI 1.3. Within this project, the main
-LMS is \textbf{Canvas LMS}; because the design follows LTI, the same
-communication model can technically be moved to other LTI 1.3-enabled LMSs
-such as Moodle 4.x, Open edX, or Sakai if needed.
-
-\textbf{Interaction responsibilities.}
-
-\begin{itemize}
-    \item \textbf{Authentication and authorization.} Canvas authenticates users
-          and passes identity and roles to the AI system. The AI system does
-          not manage passwords or accounts.
-    \item \textbf{Course context.} Canvas sends course ID, course name, and
-          course code so the AI system knows which course a document or quiz
-          belongs to.
-    \item \textbf{Deep Linking.} Canvas allows instructors to select specific
-          documents or quizzes from the AI system and embed them into the
-          course.
-    \item \textbf{Grade synchronization.} The AI system pushes quiz scores to
-          the Canvas gradebook through standard LTI services.
-    \item \textbf{Roster synchronization} (optional). The AI system can fetch
-          the course roster to support analytics.
-\end{itemize}
-
-\textbf{Characteristics.} This is a system actor, not a human actor. It is the
-identity data source and score destination. The AI system acts as an
-\textit{LTI Tool} with Canvas and as a \textit{client} when calling Canvas
-services. Protocol details are presented in the integration design chapter.
-
-\subsection{LLM Provider}
-
-\textbf{Role.} The external AI service provides content-generation and
-semantic-representation capabilities. In the proposed system, this component
-prioritizes the \textbf{Google Gemini API}; the design allows replacement with
-other providers such as OpenAI, Anthropic Claude, or self-hosted models without
-changing business logic. The rationale and architectural details are presented
-in the theoretical foundation and design chapters.
-
-\textbf{Interaction responsibilities.}
-
-\begin{itemize}
-    \item Generate Micro-content: Lesson Summary, Key Concept Card, Flashcard.
-    \item Generate structured quizzes classified by Bloom Taxonomy.
-    \item Generate semantic representations for search.
-    \item Answer AI Tutor Chatbot questions.
-    \item Return usage-cost information so the system can control budget.
-\end{itemize}
-
-\textbf{Characteristics.} This is an external system actor, billed by usage and
-\textbf{non-deterministic}: the same input may produce different outputs.
-Therefore, the system needs cost control, fallback, and rate limiting.
-
-\subsection{System Administrator}
-
-\textbf{Role.} The system administrator operates the AI system side and is not
-the LMS role. LMS admins are managed separately by the LMS.
-
-\textbf{Access channel.} The administrator logs directly into a dedicated AI
-system admin interface, not through Canvas.
-
-\textbf{Main responsibilities.}
-
-\begin{itemize}
-    \item Register the AI system as an LTI Tool with Canvas, including initial
-          configuration and key declaration.
-    \item Manage LLM usage limits by course / instructor, including call count
-          and cost budget.
-    \item Monitor system operation: logs, metrics, errors, and AI cost.
-    \item Configure rate limits and emergency kill switches for repeated
-          failures.
-    \item Handle operational incidents: rerun failed jobs, refresh caches, and
-          rotate API keys.
-\end{itemize}
-
-\textbf{Scope.} This is an operations actor and does not intervene in academic
-content owned by instructors.
 
 \section{User Stories}
 \label{sec:user-stories}
 
-The user stories follow the Connextra format: \textbf{As a \textless
-role\textgreater, I want \textless goal\textgreater, so that \textless
-value\textgreater}, with measurable Acceptance Criteria (AC). IDs use
-\texttt{US-IN-xx} for instructors, \texttt{US-LE-xx} for learners, and
-\texttt{US-AD-xx} for system administrators.
-
 \subsection{Instructor User Stories}
+Table~\ref{tab:c2-us-instructor} defines the core instructor user stories
+governing authoring, previewing, checkpoint curation, and quiz grounding.
 
 \begingroup
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.6cm}|p{5.6cm}|p{7cm}|}
+\small
+\begin{longtable}{|p{1.8cm}|p{5.8cm}|p{6.9cm}|}
 \caption{Instructor user stories}
-\label{tab:user-stories-giang-vien}\\
+\label{tab:c2-us-instructor}\\
 \hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
+\textbf{ID} & \textbf{User Story} & \textbf{Acceptance Criteria} \\
 \hline
 \endfirsthead
 \hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
+\textbf{ID} & \textbf{User Story} & \textbf{Acceptance Criteria} \\
 \hline
 \endhead
-US-IN-01 & As an instructor, I want to access the AI tool \textbf{inside the familiar Canvas interface}, so that I do not need to remember another account or system. & Access starts from Canvas; no re-login is required; identity is automatically provided by Canvas to the AI system. \\
+US-IN-01 & As an Instructor, I want to upload PDF textbooks or slide decks (even scanned/image PDFs) so they are chunked and indexed reliably without crashing local 8\,GB RAM hardware. & File is stored in MinIO; \texttt{document\_worker} extracts text (falling back to \texttt{RapidOcrPdfParser} when needed), indexes chunks in Qdrant, and marks status \texttt{INDEXED}. \\
 \hline
-US-IN-02 & As an instructor, I want to upload PDF/DOCX/PPTX materials so that AI automatically generates micro-content and quizzes, saving course-authoring time. & File size \(\leq 50\) MB; clear errors for invalid format / expiration; processing starts within \(\leq 5\) s after upload and immediately shows ``queued'' status; if AI generation fails or times out, the system shows a friendly retry action and keeps the uploaded material. \\
+US-IN-02 & As an Instructor, I want to generate a pedagogical outline and conversational script from indexed chunks so explanations feel structured and engaging. & Script contains valid scenes tagged with \texttt{pedagogical\_role} labels (deterministic fallback if LLM omits roles) and concise screen text. \\
 \hline
-US-IN-03 & As an instructor, I want to upload the course syllabus so the system extracts Learning Outcomes and links them to micro-content, supporting outcome-based teaching. & The system extracts \(\geq 80\%\) of LOs from the syllabus; each LO has code, description, and Bloom level; the LO list is shown for instructor confirmation before saving. \\
+US-IN-03 & As an Instructor, I want to choose \texttt{MANIM\_TEMPLATE}, \texttt{MANIM\_AUTO}, or \texttt{MANIM\_CUSTOM} so canonical algorithms remain 100\% accurate while new topics stay flexible. & Deterministic templates render exact algorithm traces; \texttt{MANIM\_AUTO} passes \texttt{AST} Guard and self-repair (up to 3 attempts) or flags safe fallback. \\
 \hline
-US-IN-04 & As an instructor, I want real-time processing progress so I know when review can begin. & Main states are displayed: queued \(\rightarrow\) parsing \(\rightarrow\) chunking \(\rightarrow\) generating \(\rightarrow\) completed; updates are automatic without refresh; errors show the reason. \\
+US-IN-04 & As an Instructor, I want to preview an animation before rendering the full unit so I can verify the exact visual logic quickly. & \texttt{/manim-preview} executes the exact shared rendering path, caches repeated requests, and returns playable preview video consistent with final render. \\
 \hline
-US-IN-05 & As an instructor, I want to preview AI-generated summaries, cards, flashcards, and quizzes in one screen for fast review. & Content is shown by section; preview supports up to three levels: lesson \(\rightarrow\) section \(\rightarrow\) card; a sticky panel supports scrolling review. \\
+US-IN-05 & As an Instructor, I want automatic checkpoint suggestions at key prediction moments so I do not have to hand-calculate pause timestamps. & \texttt{/suggest-checkpoint} proposes valid \texttt{question}, \texttt{options}, \texttt{correctAnswer}, and \texttt{timestampSec} aligned to \texttt{predict}/\texttt{reveal} transitions. \\
 \hline
-US-IN-06 & As an instructor, I want to edit AI content \textbf{inline} before publishing, ensuring academic correctness. & Text can be edited in place; changes are autosaved; edit history supports rollback; each card records reviewed status. \\
+US-IN-06 & As an Instructor, I want to attach a YouTube video segment (\texttt{[startSec, endSec]}) and generate a grounded \texttt{micro\_quiz} so questions match that exact clip. & \texttt{video-mcp} retrieves transcript lines inside \texttt{[startSec, endSec]}; \texttt{micro\_quiz} cites segment context or degrades safely to document context if captions are missing. \\
 \hline
-US-IN-07 & As an instructor, I want to add manual quiz questions into the AI-generated pool to cover missing points. & The add-question form supports four types: single-answer MCQ, multiple-answer MCQ, true/false, and fill-in-the-blank; manual questions are clearly marked by source. \\
-\hline
-US-IN-08 & As an instructor, I want to publish the course only after review, so learners do not see unreviewed content. & Publishing is allowed only when \(\geq 1\) section has been reviewed; warnings appear for unreviewed sections; after publishing, learners see the finalized version. \\
-\hline
-US-IN-09 & As an instructor, I want a class learning dashboard to know where learners are weak. & The dashboard shows active learners, completion rate, average quiz score, and top 5 weakest LOs; filtering by section is supported. \\
-\hline
-US-IN-10 & As an instructor, I want quiz scores to be pushed automatically to the Canvas gradebook, avoiding manual entry. & After quiz submission, the score appears in Canvas gradebook within \(\leq 5\) s with the correct scale and activity label. \\
-\hline
-US-IN-11 & As an instructor, I want to delete a document together with all generated micro-content / quizzes when cleanup is needed. & Deleting a document deletes derived chunks, cards, quizzes, and embeddings; two-step confirmation is required; repeated deletion is idempotent. \\
-\hline
-US-IN-12 & As an instructor, I want to upload lecture videos and have the system automatically split chapters with timestamped micro-content. & MP4 videos up to \(\leq 2\) GB are supported; each chapter is \(\leq 5\) minutes; cards have start/end times aligned with the video. \\
+US-IN-07 & As an Instructor, I want to review, edit, and publish/unpublish draft micro-contents so learners only see verified materials. & Draft items remain hidden from learners until status transitions to \texttt{PUBLISHED}; unpublishing hides them immediately. \\
 \hline
 \end{longtable}
 \endgroup
 
 \subsection{Learner User Stories}
+Table~\ref{tab:c2-us-learner} defines the learner user stories for interactive
+video study and assessment.
 
 \begingroup
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.6cm}|p{5.6cm}|p{7cm}|}
+\small
+\begin{longtable}{|p{1.8cm}|p{5.8cm}|p{6.9cm}|}
 \caption{Learner user stories}
-\label{tab:user-stories-hoc-vien}\\
+\label{tab:c2-us-learner}\\
 \hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
+\textbf{ID} & \textbf{User Story} & \textbf{Acceptance Criteria} \\
 \hline
 \endfirsthead
 \hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
+\textbf{ID} & \textbf{User Story} & \textbf{Acceptance Criteria} \\
 \hline
 \endhead
-US-LE-01 & As a learner, I want to access micro-learning content \textbf{inside the Canvas course} without logging into a separate AI system. & Access starts from Canvas; identity is provided by Canvas; no password prompt appears. \\
+US-LE-01 & As a Learner, I want to watch short narrated algorithmic micro-videos with WebVTT captions so I can follow steps clearly at my own pace. & Published MP4 and synchronized \texttt{.vtt} captions load cleanly inside the Interactive Player with timeline scene markers. \\
 \hline
-US-LE-02 & As a learner, I want to view concise card-based content on phone or laptop. & Each card is concise, \(\leq 200\) words; the interface is responsive; touch and keyboard operations are supported; card loading is under 1 second in normal conditions. \\
+US-LE-02 & As a Learner, I want the video to pause automatically at prediction checkpoints so I can test my intuition before seeing the algorithm reveal the result. & Player pauses at exact checkpoint timestamp, accepts my selection, displays immediate feedback/explanation, and resumes smoothly. \\
 \hline
-US-LE-03 & As a learner, I want to flip flashcards to self-check memory before taking quizzes. & Flashcards have two sides: question / answer; flip interaction exists; ``mastered'' / ``review again'' choices persist personal state. \\
+US-LE-03 & As a Learner, I want my watch progress and checkpoint accuracy tracked reliably so I know which concepts I have mastered. & Watch duration (\texttt{playedMs} bounded against scrubbing abuse), completion state, attempts, and accuracy percentages persist in PostgreSQL. \\
 \hline
-US-LE-04 & As a learner, I want to take quizzes with immediate feedback and explanations. & Correct/incorrect result and explanation are shown after selection; answers cannot be changed after confirmation; total score appears at the end; the score is pushed to Canvas gradebook. \\
-\hline
-US-LE-05 & As a learner, I want to search content using natural-language questions to review the needed part. & Vietnamese / English queries are supported; top-5 related cards return within \(\leq 2\) s; each result shows source and relevance; if AI does not respond in time, the system shows a clear retry message instead of freezing. \\
-\hline
-US-LE-06 & As a learner, I want lecture videos with micro-content cards attached to timestamps for active learning. & The video player shows timestamp markers; clicking a marker jumps to the correct segment and highlights the corresponding card; overlay can be toggled. \\
-\hline
-US-LE-07 & As a learner, I want to ask the AI Tutor about course content and receive answers \textbf{with citations}, reducing hallucination risk. & Each answer has \(\geq 1\) citation to a card / source document; if no suitable context is found, it answers ``not available in the course'' instead of fabricating; AI errors/timeouts show a friendly retry option without losing conversation context. \\
-\hline
-US-LE-08 & As a learner, I want to view personal progress and weak LOs so I know what to review. & The personal dashboard shows course completion percentage, quiz score over time, and top 3 weakest LOs based on quiz results. \\
-\hline
-US-LE-09 & As a learner, I want the system to save my last learning position so I can resume later. & The last card position is autosaved; reopening shows ``Continue from ...''; progress resets when the section is completed. \\
+US-LE-04 & As a Learner, I want to answer transcript-grounded micro-quizzes after watching a unit so I can consolidate my understanding. & Quiz items match the lesson/clip scope, display immediate correctness and explanations, and record submission scores. \\
 \hline
 \end{longtable}
 \endgroup
 
-\subsection{System Administrator User Stories}
-
-The administrator does not intervene in instructors' academic content, but is
-responsible for AI system setup and operation: tool registration, cost
-management, and incident monitoring. The following three stories match the
-responsibilities described in actor analysis.
-
-\begingroup
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.6cm}|p{5.6cm}|p{7cm}|}
-\caption{System administrator user stories}
-\label{tab:user-stories-admin}\\
-\hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
-\hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{User Story} & \textbf{Acceptance criteria} \\
-\hline
-\endhead
-US-AD-01 & As an administrator, I want to register the AI system as an integrated Canvas tool so instructors and learners can access it from the course. & Step-by-step configuration guidance exists; after successful registration, a test LTI launch confirms correct identity from Canvas; configuration errors show clear recovery suggestions. \\
-\hline
-US-AD-02 & As an administrator, I want to configure AI service usage limits by course or instructor to control cost. & Monthly call-count and cost limits can be configured per course or instructor; the system warns at 80\% of the limit and pauses requests at 100\%; limits can be adjusted at any time. \\
-\hline
-US-AD-03 & As an administrator, I want to monitor errors, performance, and AI cost on one dashboard for early incident detection. & The dashboard shows active jobs, error rate in the last 24h, accumulated AI cost, and average latency of main services; threshold-based alerts are supported. \\
-\hline
-\end{longtable}
-\endgroup
-
-\section{Use Case Diagram}
+\section{Use Case Diagrams and Main Specifications}
 \label{sec:use-case-diagram}
-
-From the analyzed actors and user stories, the system is organized into main
-use case groups rather than listing every interface action separately. This
-grouping clarifies responsibility boundaries among instructors, learners,
-Canvas LMS, LLM Provider, and system administrators.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{diagrams/usecase_diagram.png}
-    \caption{Use case diagram of the LMS Generative AI system.}
-    \label{fig:c2-usecase-diagram}
-\end{figure}
-
-Figure~\ref{fig:c2-usecase-diagram} shows the five actors of the system
-(Instructor AC-01, Learner AC-02, Canvas LMS AC-03, LLM Provider AC-04,
-and System Administrator AC-05) and the eighteen system-level use cases
-they participate in. To make the responsibility of each actor easier to
-inspect, the following subsections also provide actor-specific use case
-views. These views do not introduce new use cases; they isolate each actor's
-interactions from the system-level diagram. The remainder of this section
-first lists every use case in tables with coverage columns grouped by actor
-(Sections~\ref{subsec:use-case-tong-quan}--\ref{subsec:use-case-tich-hop-lms}),
-then provides detailed specifications for the use cases that are
-load-bearing for the project defense
-(Section~\ref{subsec:main-use-case-specs}). Detailed specifications for
-the remaining secondary use cases are gathered in
-Appendix~\ref{appendix:use-case-reference}.
 
 \subsection{System-level Use Case Overview}
 \label{subsec:use-case-tong-quan}
 
-At a high level, the proposed system operates as an AI extension tool for
-Canvas LMS. Instructors and learners access it through LTI launch; the AI
-system receives course context, processes learning resources, generates
-content, supports learning, and synchronizes results when needed.
-Table~\ref{tab:use-case-system-overview} summarizes the system-level grouping.
+Figure~\ref{fig:c2-usecase-diagram} illustrates the scoped system-level Use Case
+diagram containing four actors and nine core use cases across instructor
+authoring, learner interaction, and external AI/media services.
+Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.85cm,
+        uc/.style={draw, ellipse, align=center, font=\footnotesize, minimum width=3.9cm, minimum height=0.82cm, fill=blue!4},
+        sys/.style={draw, rectangle, rounded corners, dashed, inner sep=12pt},
+        actorlabel/.style={font=\footnotesize\bfseries, align=center},
+        rel/.style={->, >=stealth, thin},
+        extrel/.style={->, >=stealth, dashed, thin}
+    ]
+        % System boundary box
+        \draw[rounded corners=6pt, thick, fill=gray!3] (-3.2,-6.5) rectangle (3.2,4.3);
+        \node[font=\small\bfseries] at (0,3.95) {Phase-2 Micro-Content Video \& Quiz Subsystem};
+
+        % Instructor Use Cases (top 6)
+        \node[uc] (uc1) at (0,3.0) {\textbf{UC-IN-01:} Upload \& Ingest PDF (RapidOCR)};
+        \node[uc] (uc2) at (0,1.95) {\textbf{UC-IN-02:} Generate Script (\texttt{pedagogical\_role})};
+        \node[uc] (uc3) at (0,0.9) {\textbf{UC-IN-03:} Render \& Preview Hybrid Manim};
+        \node[uc] (uc4) at (0,-0.15) {\textbf{UC-IN-04:} Suggest \& Edit Checkpoints};
+        \node[uc] (uc5) at (0,-1.2) {\textbf{UC-IN-05:} Attach YouTube \& Gen Micro-Quiz};
+        \node[uc] (uc6) at (0,-2.25) {\textbf{UC-IN-06:} Review \& Publish Unit};
+
+        % Learner Use Cases (bottom 3)
+        \node[uc, fill=green!5] (ul1) at (0,-3.45) {\textbf{UC-LE-01:} Watch Video \& WebVTT};
+        \node[uc, fill=green!5] (ul2) at (0,-4.5) {\textbf{UC-LE-02:} Answer Checkpoints \& View Stats};
+        \node[uc, fill=green!5] (ul3) at (0,-5.55) {\textbf{UC-LE-03:} Take Grounded Micro-Quiz};
+
+        % Stick figure Instructor (top left)
+        \begin{scope}[shift={(-5.4,0.9)}]
+            \draw[thick] (0,0.65) circle (0.22);
+            \draw[thick] (0,0.43) -- (0,-0.15);
+            \draw[thick] (-0.3,0.22) -- (0.3,0.22);
+            \draw[thick] (0,-0.15) -- (-0.25,-0.55);
+            \draw[thick] (0,-0.15) -- (0.25,-0.55);
+            \node[actorlabel] at (0,-0.9) {Instructor\\(AC-01)};
+        \end{scope}
+
+        % Stick figure Learner (bottom left)
+        \begin{scope}[shift={(-5.4,-4.5)}]
+            \draw[thick] (0,0.65) circle (0.22);
+            \draw[thick] (0,0.43) -- (0,-0.15);
+            \draw[thick] (-0.3,0.22) -- (0.3,0.22);
+            \draw[thick] (0,-0.15) -- (-0.25,-0.55);
+            \draw[thick] (0,-0.15) -- (0.25,-0.55);
+            \node[actorlabel] at (0,-0.9) {Learner\\(AC-02)};
+        \end{scope}
+
+        % External LLM Provider (top right)
+        \node[draw, rectangle, rounded corners, fill=orange!8, align=center, font=\footnotesize\bfseries, minimum width=2.4cm, minimum height=1.1cm] (llm) at (5.3,1.2) {LLM Provider\\(AC-03)};
+
+        % External YouTube MCP (bottom right)
+        \node[draw, rectangle, rounded corners, fill=orange!8, align=center, font=\footnotesize\bfseries, minimum width=2.4cm, minimum height=1.1cm] (ymcp) at (5.3,-1.2) {YouTube MCP\\(AC-04)};
+
+        % Links from Instructor
+        \foreach \u in {uc1,uc2,uc3,uc4,uc5,uc6} {
+            \draw[rel] (-4.9,0.9) -- (\u.west);
+        }
+
+        % Links from Learner
+        \foreach \u in {ul1,ul2,ul3} {
+            \draw[rel] (-4.9,-4.5) -- (\u.west);
+        }
+
+        % Links to External Systems
+        \draw[extrel] (uc2.east) -- (llm.west);
+        \draw[extrel] (uc3.east) -- (llm.west);
+        \draw[extrel] (uc4.east) -- (llm.west);
+        \draw[extrel] (uc5.east) -- (llm.west);
+        \draw[extrel] (uc5.east) -- (ymcp.west);
+    \end{tikzpicture}
+    \caption{Scoped Phase-2 Use Case diagram for Micro-Content Video and Interactive Quiz.}
+    \label{fig:c2-usecase-diagram}
+\end{figure}
 
 \begingroup
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{3.4cm}|p{4.2cm}|p{6.4cm}|}
-\caption{System-level use case grouping}
+\begin{longtable}{|p{3.4cm}|p{3.6cm}|p{7.5cm}|}
+\caption{Phase-2 use case grouping}
 \label{tab:use-case-system-overview}\\
 \hline
-\textbf{Group} & \textbf{Use cases} & \textbf{Main coverage} \\
+\textbf{Group} & \textbf{Use Cases} & \textbf{Coverage} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Group} & \textbf{Use cases} & \textbf{Main coverage} \\
+\textbf{Group} & \textbf{Use Cases} & \textbf{Coverage} \\
 \hline
 \endhead
-Access and LMS integration & UC-LMS-01--UC-LMS-03 & LTI launch, Deep Linking placement, and Canvas grade synchronization. \\
+Instructor Authoring \& Preview & UC-IN-01--UC-IN-06 & Document upload with RapidOCR, pedagogical scripting, Two-Tier Hybrid Manim rendering \& preview, checkpoint suggestion, YouTube clip attachment \& micro-quiz generation, HITL publish. \\
 \hline
-AI-assisted authoring & UC-IN-01--UC-IN-06 & Resource upload/lifecycle, syllabus and video ingestion, processing status, AI review, publishing, and class analytics. \\
-\hline
-Learner experience & UC-LE-01--UC-LE-06 & Micro-content/video learning, flashcards, quizzes, AI Tutor, semantic search, and personal progress. \\
-\hline
-Governance and operations & UC-AD-01--UC-AD-03 & AI quota, monitoring, incident visibility, and LMS tool configuration. \\
+Learner Interactive Study & UC-LE-01--UC-LE-03 & Synchronized micro-video playback with WebVTT captions, in-video prediction checkpoint interaction \& accuracy tracking, and transcript-grounded micro-quiz completion. \\
 \hline
 \end{longtable}
 \endgroup
 
-\subsection{Instructor Use Case Group}
+\subsection{Instructor Authoring and Preview Use Cases}
 \label{subsec:use-case-giang-vien}
 
-Figure~\ref{fig:c2-usecase-instructor} isolates the instructor-facing
-responsibilities: launching the tool from Canvas, preparing learning
-resources, monitoring the AI pipeline, reviewing generated content,
-publishing reviewed materials, managing resource lifecycle, and viewing
-class-level analytics.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/usecase_instructor.png}
-    \caption{Instructor use case view.}
-    \label{fig:c2-usecase-instructor}
-\end{figure}
+Table~\ref{tab:use-case-giang-vien} details the six instructor-facing use
+cases.
 
 \begingroup
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.8cm}|p{3.4cm}|p{4.0cm}|p{5.2cm}|}
-\caption{Instructor use case group}
+\begin{longtable}{|p{1.7cm}|p{3.3cm}|p{3.4cm}|p{6.0cm}|}
+\caption{Instructor use case summary}
 \label{tab:use-case-giang-vien}\\
 \hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
+\textbf{Code} & \textbf{Use Case} & \textbf{Traceability} & \textbf{Main Scope} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
+\textbf{Code} & \textbf{Use Case} & \textbf{Traceability} & \textbf{Main Scope} \\
 \hline
 \endhead
-UC-IN-01 & Upload learning resources & US-IN-02, US-IN-03, US-IN-12; FR-LR-01--FR-LR-05, FR-SL-01 & Upload PDF, DOCX, PPTX, course syllabi, or lecture videos; start the asynchronous extraction, chunking, embedding, and generation pipeline. \\
+UC-IN-01 & Upload \& Ingest PDF (RapidOCR) & US-IN-01; FR-DOC-01--05 & Upload PDF/slides to MinIO; extract text via PyMuPDF/Docling with \texttt{RapidOcrPdfParser} fallback; embed via BGE-M3 and index Qdrant. \\
 \hline
-UC-IN-02 & Monitor processing & US-IN-04; FR-AD-03 & View pipeline states such as queued, parsing, chunking, embedding, generating, completed, failed, and retrying. \\
+UC-IN-02 & Generate Outline \& Script & US-IN-02; FR-VID-01--02 & Generate \texttt{micro\_outline} and conversational script with \texttt{pedagogical\_role} labels and deterministic role fallback. \\
 \hline
-UC-IN-03 & Review AI content & US-IN-05, US-IN-06, US-IN-07; FR-AI-01--FR-AI-04, FR-AI-06, FR-SL-03 & Preview, edit inline, add manual quiz questions, selectively regenerate, and approve / request changes / reject AI-generated content. \\
+UC-IN-03 & Render \& Preview Hybrid Manim & US-IN-03--04; FR-VID-03--06 & Render via 7 templates, \texttt{MANIM\_AUTO} (AST Guard + self-repair), or \texttt{MANIM\_CUSTOM}; verify via cached \texttt{/manim-preview}; sync \texttt{Edge-TTS} \& WebVTT. \\
 \hline
-UC-IN-04 & Publish learning resources & US-IN-08; FR-AI-05, FR-SL-06 & Publish reviewed lessons, cards, flashcards, and quizzes to learners; unpublish when correction is needed. \\
+UC-IN-04 & Suggest \& Edit Checkpoints & US-IN-05; FR-CHK-01--02 & Run \texttt{/suggest-checkpoint} or manually add/adjust prediction questions anchored to \texttt{scene\_timeline} timestamps. \\
 \hline
-UC-IN-05 & View class analytics & US-IN-09; FR-AD-01, FR-SL-05 & Track active learners, completion rate, average quiz score, weak Learning Outcomes, and content needing intervention. \\
+UC-IN-05 & Attach YouTube \& Gen Micro-Quiz & US-IN-06; FR-YTQ-01--05 & Search/attach YouTube clip with \texttt{[startSec, endSec]}; extract captions via \texttt{video-mcp}; generate CoVe/Reflexion \texttt{micro\_quiz}. \\
 \hline
-UC-IN-06 & Manage learning resources & US-IN-11; FR-LR-07, FR-AD-05 & View, rename, delete, and rerun processing for documents/videos while preserving audit history and idempotent cleanup. \\
+UC-IN-06 & Review \& Publish Unit & US-IN-07; FR-VID-06, FR-CHK-05 & Inspect final MP4/subtitles/quizzes, approve to \texttt{PUBLISHED}, or unpublish back to draft. \\
 \hline
 \end{longtable}
 \endgroup
 
-\subsection{Learner Use Case Group}
+\subsection{Learner Interactive Video and Micro-Quiz Use Cases}
 \label{subsec:use-case-hoc-vien}
 
-Figure~\ref{fig:c2-usecase-learner} shows the learner-facing use cases.
-Learners access the tool through Canvas, consume published micro-content,
-review flashcards, take quizzes, search course content, ask the AI Tutor,
-and inspect their own learning progress.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{diagrams/usecase_learner.png}
-    \caption{Learner use case view.}
-    \label{fig:c2-usecase-learner}
-\end{figure}
+Table~\ref{tab:use-case-hoc-vien} details the three learner-facing use cases.
 
 \begingroup
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.8cm}|p{3.4cm}|p{4.0cm}|p{5.2cm}|}
-\caption{Learner use case group}
+\begin{longtable}{|p{1.7cm}|p{3.3cm}|p{3.4cm}|p{6.0cm}|}
+\caption{Learner use case summary}
 \label{tab:use-case-hoc-vien}\\
 \hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
+\textbf{Code} & \textbf{Use Case} & \textbf{Traceability} & \textbf{Main Scope} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
+\textbf{Code} & \textbf{Use Case} & \textbf{Traceability} & \textbf{Main Scope} \\
 \hline
 \endhead
-UC-LE-01 & Learn micro-content and videos & US-LE-01, US-LE-02, US-LE-06, US-LE-09; FR-AI-05, FR-LR-02 & Read published summaries/cards, watch lecture video segments with timestamp cards, and resume from the last saved position. \\
+UC-LE-01 & Watch Video \& WebVTT & US-LE-01; FR-CHK-03 & Stream published MP4 micro-video with synchronized WebVTT subtitles and scene timeline indicators. \\
 \hline
-UC-LE-02 & Review with flashcards & US-LE-03; FR-SL-02 & Flip flashcards, mark mastered / review again, and persist personal review state. \\
+UC-LE-02 & Answer Checkpoints \& Track Progress & US-LE-02--03; FR-CHK-03--05 & Auto-pause at checkpoint timestamp, submit prediction, receive instant feedback, and persist bounded watch progress \& accuracy stats. \\
 \hline
-UC-LE-03 & Take quizzes & US-LE-04, US-IN-10; FR-SL-04, FR-SL-06 & Take quizzes, receive immediate feedback and explanations, and trigger grade synchronization when the activity is gradable. \\
-\hline
-UC-LE-04 & Ask AI Tutor & US-LE-07; FR-CHAT-01--FR-CHAT-05 & Ask natural-language questions and receive course-scoped, cited, retrieval-grounded answers. \\
-\hline
-UC-LE-05 & View personal progress & US-LE-08; FR-AD-02, FR-SL-05 & View completed sections, quiz score trends, and Learning Outcomes that need review. \\
-\hline
-UC-LE-06 & Search course content & US-LE-05; FR-LR-06 & Search published cards, chunks, and transcript segments in Vietnamese or English with source references. \\
+UC-LE-03 & Take Grounded Micro-Quiz & US-LE-04; FR-YTQ-04--05 & Complete MCQ items grounded in course chunks and YouTube clip transcripts; inspect score and per-item explanations. \\
 \hline
 \end{longtable}
 \endgroup
 
-\subsection{LMS Integration and Operations Use Case Group}
-\label{subsec:use-case-tich-hop-lms}
-
-The remaining actor-specific views clarify the supporting actors around the
-AI extension. Canvas LMS provides identity, course context, deep-link
-placement, and score synchronization
-(Figure~\ref{fig:c2-usecase-canvas-lms}). The LLM Provider is not a
-separate business user; it is a supporting external service invoked by AI
-generation and AI Tutor interactions
-(Figure~\ref{fig:c2-usecase-llm-provider}). The System Administrator manages
-Canvas tool configuration, operational limits, and system health
-(Figure~\ref{fig:c2-usecase-admin}).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth,height=0.42\textheight,keepaspectratio]{diagrams/usecase_canvas_lms.png}
-    \caption{Canvas LMS use case view.}
-    \label{fig:c2-usecase-canvas-lms}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth,height=0.42\textheight,keepaspectratio]{diagrams/usecase_llm_provider.png}
-    \caption{LLM Provider use case view.}
-    \label{fig:c2-usecase-llm-provider}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth,height=0.42\textheight,keepaspectratio]{diagrams/usecase_admin.png}
-    \caption{System Administrator use case view.}
-    \label{fig:c2-usecase-admin}
-\end{figure}
-
-\begingroup
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{longtable}{|p{1.8cm}|p{3.4cm}|p{4.0cm}|p{5.2cm}|}
-\caption{LMS integration and operations use case group}
-\label{tab:use-case-lms-van-hanh}\\
-\hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Code} & \textbf{Use case} & \textbf{Covered stories / requirements} & \textbf{Scope} \\
-\hline
-\endhead
-UC-LMS-01 & LTI launch & US-IN-01, US-LE-01; security NFRs & Canvas authenticates the user and passes course, role, and resource context to the AI system. \\
-\hline
-UC-LMS-02 & Deep Linking & US-IN-08; LTI Advantage integration & The instructor selects content or an activity from the AI system and attaches it to the Canvas course. \\
-\hline
-UC-LMS-03 & Score synchronization & US-IN-10, US-LE-04; FR-SL-06 & The system sends quiz scores or completion status to Canvas Gradebook when the activity is graded. \\
-\hline
-UC-AD-01 & Manage AI limits & US-AD-02; FR-AD-04 & The administrator configures quota, LLM call limits, and cost alert thresholds. \\
-\hline
-UC-AD-02 & Monitor system & US-AD-03; FR-AD-03, FR-AD-05 & The administrator monitors logs, errors, latency, job queues, audit events, and AI usage cost. \\
-\hline
-UC-AD-03 & Configure LMS integration & US-AD-01; LTI/OIDC configuration & The administrator registers and validates Canvas Developer Key, deployment, redirect URLs, JWKS, Deep Linking, and AGS settings. \\
-\hline
-\end{longtable}
-\endgroup
-
-\subsection{Detailed Specifications of Main Use Cases}
+\subsection{Key Use Case Specifications}
 \label{subsec:main-use-case-specs}
 
-The seven main use cases listed in Table~\ref{tab:main-uc-summary}
-exercise the load-bearing architectural decisions of the project: LTI
-integration, the document/AI pipeline, the human-in-the-loop review
-gate, the publish gate, and the RAG-grounded learner experience. Each
-specification uses the same template (Primary actor, Secondary actors,
-Preconditions, Main flow, Postconditions, Alternate flows); the full
-specifications are placed in
-Appendix~\ref{appendix:main-use-case-reference} to keep this chapter
-focused on requirement-level scope. Secondary use cases are listed in
-Appendix~\ref{appendix:use-case-reference}.
+Tables~\ref{tab:uc-spec-ingest}, \ref{tab:uc-spec-manim}, and
+\ref{tab:uc-spec-ytquiz} specify the three flagship Phase-2 use cases in
+detail.
 
-\begin{table}[H]
-    \centering
-    \caption{Main use cases referenced in
-    Appendix~\ref{appendix:main-use-case-reference}.}
-    \label{tab:main-uc-summary}
-    \begin{tabular}{|p{2.4cm}|p{4.4cm}|p{7.5cm}|}
-        \hline
-        \textbf{Code} & \textbf{Name} & \textbf{Architectural decision exercised} \\
-        \hline
-        UC-IN-01 & Upload Learning Resources
-            & Async ingestion handoff between BFF, core, and the AI
-              pipeline; presigned-URL upload to object storage. \\
-        \hline
-        UC-IN-03 & Review AI Content
-            & Human-in-the-loop gate before publishing; citation-backed
-              edit with audit log. \\
-        \hline
-        UC-IN-04 & Publish Learning Resources
-            & Publish transition with outbox-driven graph sync and
-              learner-visibility flip. \\
-        \hline
-        UC-LE-01 & Learn Micro-content and Videos
-            & Learner consumption of cards plus video-anchored timestamps;
-              progress event capture. \\
-        \hline
-        UC-LE-03 & Take Quizzes
-            & Quiz attempt, automatic grading, and LTI AGS score passback
-              to Canvas. \\
-        \hline
-        UC-LE-04 & Ask AI Tutor
-            & RAG-grounded streaming answer with hybrid retrieval and
-              refusal on insufficient sources. \\
-        \hline
-        UC-LMS-01 & LTI Launch
-            & OIDC + LTI 1.3 launch, JWT verification, and session +
-              user/course upsert. \\
-        \hline
-    \end{tabular}
-\end{table}
+\begingroup
+\small
+\begin{longtable}{|p{3.2cm}|p{11.3cm}|}
+\caption{Specification of UC-IN-01: Upload and Ingest PDF with RapidOCR Fallback}
+\label{tab:uc-spec-ingest}\\
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endhead
+Use Case ID & UC-IN-01: Upload and Ingest PDF (RapidOCR Fallback) \\
+\hline
+Actors & Instructor (AC-01) \\
+\hline
+Preconditions & Instructor is authenticated; MinIO, PostgreSQL, Redis, Qdrant, and \texttt{embedding-service} are running. \\
+\hline
+Main Flow & \begin{enumerate}[leftmargin=*,nosep]
+    \item Instructor uploads a PDF document via the Authoring Studio.
+    \item \texttt{core-api} stores the file in MinIO, creates a \texttt{documents} record, and enqueues an ingestion job via BullMQ.
+    \item \texttt{document\_worker} extracts text using PyMuPDF; if pages lack selectable text, \texttt{RapidOcrPdfParser} performs memory-bounded OCR.
+    \item Extracted text is segmented into source-traceable chunks, embedded via gRPC \texttt{embedding-service} (BGE-M3), and indexed in Qdrant.
+    \item Document status transitions to \texttt{INDEXED}.
+\end{enumerate} \\
+\hline
+Alternative / Fallback & If a page fails text extraction and RapidOCR is disabled or unsupported, the worker logs the issue cleanly without crashing the container and marks failed status with diagnostics. \\
+\hline
+Postconditions & Retrievable chunks are persisted in PostgreSQL and Qdrant for downstream script and quiz generation. \\
+\hline
+\end{longtable}
+\endgroup
 
+\begingroup
+\small
+\begin{longtable}{|p{3.2cm}|p{11.3cm}|}
+\caption{Specification of UC-IN-03: Hybrid Manim Video Rendering with AST Guard and Cached Preview}
+\label{tab:uc-spec-manim}\\
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endhead
+Use Case ID & UC-IN-03: Render and Preview Hybrid Manim Video \\
+\hline
+Actors & Instructor (AC-01), LLM Provider (AC-03) \\
+\hline
+Preconditions & A conversational script exists with scenes tagged by \texttt{pedagogical\_role} and target rendering mode. \\
+\hline
+Main Flow & \begin{enumerate}[leftmargin=*,nosep]
+    \item Instructor triggers \texttt{/manim-preview} or full video generation.
+    \item For canonical topics, \texttt{micro\_content\_video\_worker} selects the matching deterministic template among 7 built-in scenes.
+    \item For general topics (\texttt{MANIM\_AUTO}), the worker prompts the LLM, checks the code via \texttt{AST} Guard, and executes Manim inside an isolated subprocess with a 60\,s timeout.
+    \item If syntax/API errors occur, the error trace is fed back for iterative self-repair (up to 3 attempts).
+    \item \texttt{Edge-TTS} generates narration audio per step; \texttt{manim\_step\_sync} aligns animation timings, FFmpeg composes the final MP4 and WebVTT captions, and MinIO stores artifacts.
+\end{enumerate} \\
+\hline
+Alternative / Fallback & If \texttt{AST} Guard rejects unsafe code after retries or rendering fails 3 times, the pipeline falls back safely to visual slide rendering and marks the unit flagged without crashing. If \texttt{Edge-TTS} fails, deterministic silent/fallback audio preserves timeline integrity. \\
+\hline
+Postconditions & Consistent MP4, WebVTT, and \texttt{scene\_timeline} metadata are ready for review and checkpoint attachment. \\
+\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\small
+\begin{longtable}{|p{3.2cm}|p{11.3cm}|}
+\caption{Specification of UC-IN-05: YouTube Segment Attachment and Transcript-Grounded Micro-Quiz}
+\label{tab:uc-spec-ytquiz}\\
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Field} & \textbf{Specification} \\
+\hline
+\endhead
+Use Case ID & UC-IN-05: Attach YouTube Segment and Generate Micro-Quiz \\
+\hline
+Actors & Instructor (AC-01), LLM Provider (AC-03), YouTube MCP Service (AC-04) \\
+\hline
+Preconditions & Instructor is editing a micro-content unit; \texttt{video-mcp} is reachable. \\
+\hline
+Main Flow & \begin{enumerate}[leftmargin=*,nosep]
+    \item Instructor searches or supplies a YouTube URL and defines \texttt{[startSec, endSec]} clip bounds via \texttt{video-asset}.
+    \item \texttt{core-api} invokes \texttt{video-mcp} (\texttt{get\_youtube\_transcript}) and filters transcript entries overlapping \texttt{[startSec, endSec]}.
+    \item \texttt{content\_generation\_worker} merges segment transcript text with retrieved PDF chunks and runs \texttt{micro\_quiz} generation with CoVe/Reflexion verification.
+    \item Draft questions, distractors, and explanations are saved for instructor review.
+\end{enumerate} \\
+\hline
+Alternative / Fallback & If the YouTube video has disabled or unavailable captions, the worker logs the missing transcript and degrades gracefully to document-chunk context without failing the job. \\
+\hline
+Postconditions & Grounded \texttt{micro\_quiz} questions are stored in PostgreSQL and linked to the micro-content unit. \\
+\hline
+\end{longtable}
+\endgroup
 
 \section{Functional Requirements by Module}
-\label{sec:yeu-cau-chuc-nang-theo-module}
+\label{sec:functional-requirements}
 
-This section groups business requirements into major functional modules to
-avoid duplication among business descriptions, user stories, and use cases.
-Each requirement is assigned an \texttt{FR} code for traceability to design,
-implementation, and testing.
+Following the scope in Section~\ref{sec:khao-sat-thuc-trang-elearning} and
+Chapter~\ref{chap:gioi-thieu}, functional requirements are structured into four
+implemented modules.
 
-\subsection{Learning Resource Management \& Processing Module}
-\label{subsec:module-quan-ly-xu-ly-hoc-lieu}
+\subsection{Document Ingestion and Lightweight OCR Module}
 
-This module receives documents/videos, processes input content, creates source
-metadata, and provides semantic search for downstream AI modules.
-
-\begin{longtable}{|p{2.4cm}|p{5.1cm}|p{6.9cm}|}
-\caption{Functional requirements for the learning-resource management and processing module}
-\label{tab:fr-hoc-lieu}\\
+\begingroup
+\small
+\begin{longtable}{|p{2.2cm}|p{4.0cm}|p{8.3cm}|}
+\caption{Functional requirements for Document Ingestion and RapidOCR}
+\label{tab:fr-doc}\\
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endhead
-FR-LR-01 & Document upload & Support PDF, DOCX, PPTX and validate format, size, and access rights by course. \\
+FR-DOC-01 & Upload & Accept PDF/slide uploads, validate file size/MIME type, and persist raw objects in MinIO. \\
 \hline
-FR-LR-02 & Video / audio upload & Support lecture videos, extract audio, create transcripts, and store timestamps for time-based learning. \\
+FR-DOC-02 & Hybrid Parsing & Extract selectable text via PyMuPDF/Docling while inspecting per-page text density. \\
 \hline
-FR-LR-03 & Content extraction & Parse text, headings, simple tables, slide text, and transcripts into normalized data. \\
+FR-DOC-03 & RapidOCR Fallback & Trigger \texttt{RapidOcrPdfParser} automatically on low-text/image pages within 8\,GB RAM constraints. \\
 \hline
-FR-LR-04 & Chunking and metadata & Split content into chunks with \texttt{document\_id}, \texttt{chunk\_id}, page, heading path, timestamp, and processing status. \\
+FR-DOC-04 & Chunk \& Index & Split extracted text with heading/page traceability, compute BGE-M3 vectors, and upsert to Qdrant. \\
 \hline
-FR-LR-05 & Embedding and indexing & Create embeddings for chunks and store them in the vector database with metadata filters by course, document, and publish status. \\
-\hline
-FR-LR-06 & Semantic search & Allow instructors / learners to search in Vietnamese or English and return results with sources. \\
-\hline
-FR-LR-07 & Resource lifecycle management & Allow viewing, renaming, deleting, rerunning pipelines, and synchronizing state among storage, database, and vector index. \\
+FR-DOC-05 & Job Status Lifecycle & Expose real-time states (\texttt{UPLOADED}, \texttt{PROCESSING}, \texttt{INDEXED}, \texttt{FAILED}) in the Studio UI. \\
 \hline
 \end{longtable}
+\endgroup
 
-\subsection{AI Content Generation \& Control Module}
-\label{subsec:module-kiem-soat-sinh-noi-dung-ai}
+\subsection{Hybrid Manim Video Script, Rendering, and Preview Module}
 
-This module creates learning content using AI while keeping it under controls:
-output schema, source citation, instructor review, and conditional publishing.
-
-\begin{longtable}{|p{2.4cm}|p{5.1cm}|p{6.9cm}|}
-\caption{Functional requirements for the AI content generation and control module}
-\label{tab:fr-sinh-noi-dung-ai}\\
+\begingroup
+\small
+\begin{longtable}{|p{2.2cm}|p{4.0cm}|p{8.3cm}|}
+\caption{Functional requirements for Hybrid Manim Authoring and Preview}
+\label{tab:fr-vid}\\
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endhead
-FR-AI-01 & Generate lesson summaries & Create short summaries from chunks or sections, with traceable sources back to the original document. \\
+FR-VID-01 & Outline \& Conversational Script & Generate \texttt{micro\_outline} and conversational scripts from course chunks. \\
 \hline
-FR-AI-02 & Generate key concept cards & Create cards by key concept, example, common misconception, and linked source chunk. \\
+FR-VID-02 & Pedagogical Roles & Tag scenes with \texttt{pedagogical\_role} (\texttt{hook}, \texttt{explain}, \texttt{predict}, \texttt{reveal}, \texttt{recap}) with deterministic fallback. \\
 \hline
-FR-AI-03 & Structured output & AI results must follow defined schemas; invalid data is rejected, retried, or moved to a needs-review state. \\
+FR-VID-03 & Two-Tier Manim Modes & Support \texttt{MANIM\_TEMPLATE} (7 deterministic DSA/Big Data templates), \texttt{MANIM\_AUTO}, and \texttt{MANIM\_CUSTOM}. \\
 \hline
-FR-AI-04 & Inline review & Instructors can edit content in place, mark accepted / needs changes, and preserve edit history. \\
+FR-VID-04 & Cached Preview & Provide \texttt{/manim-preview} using identical rendering logic as production render plus Redis/artifact caching. \\
 \hline
-FR-AI-05 & Controlled publishing & Only reviewed content can be published; learners only see the published version. \\
+FR-VID-05 & Step-Synced TTS & Synthesize \texttt{Edge-TTS} narration (with fallback TTS), align animation durations step-by-step, and emit WebVTT captions. \\
 \hline
-FR-AI-06 & Selective regeneration & Instructors can regenerate one card, one section, or one quiz set without rerunning the whole document pipeline. \\
+FR-VID-06 & HITL Review & Keep generated videos in editable draft state until explicitly published by an instructor. \\
 \hline
 \end{longtable}
+\endgroup
 
-\subsection{Intelligent Learning Module}
-\label{subsec:module-hoc-tap-thong-minh}
+\subsection{In-Video Prediction Checkpoints and Learner Progress Module}
 
-This module focuses on quizzes and flashcards linked with curriculum structure,
-Learning Outcomes, Bloom levels, and learner results.
-
-\begin{longtable}{|p{2.4cm}|p{5.1cm}|p{6.9cm}|}
-\caption{Functional requirements for the intelligent learning module}
-\label{tab:fr-hoc-tap-thong-minh}\\
+\begingroup
+\small
+\begin{longtable}{|p{2.2cm}|p{4.0cm}|p{8.3cm}|}
+\caption{Functional requirements for In-Video Checkpoints and Progress}
+\label{tab:fr-chk}\\
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endhead
-FR-SL-01 & Learning Outcome management & Allow entering, extracting, or confirming LOs from the syllabus and mapping LOs with chapters / chunks. \\
+FR-CHK-01 & Checkpoint Suggestion & Provide \texttt{/suggest-checkpoint} combining deterministic heuristics and LLM suggestion from scene timeline. \\
 \hline
-FR-SL-02 & Flashcard generation & Generate two-sided flashcards from processed content and persist each learner's review state. \\
+FR-CHK-02 & Manual Editing & Allow instructors to edit checkpoint questions, answer choices, explanations, and pause timestamps. \\
 \hline
-FR-SL-03 & Bloom-aware quiz generation & Generate questions with Bloom level, difficulty, answer, distractors, explanation, and source chunk. \\
+FR-CHK-03 & Interactive Pause & Pause Learner Player automatically at checkpoint timestamps and display prediction options inline. \\
 \hline
-FR-SL-04 & Quiz taking and feedback & Learners receive correct / incorrect feedback, explanations, and scores immediately after completing a quiz. \\
+FR-CHK-04 & Immediate Feedback & Evaluate submitted predictions immediately, store answers, and show explanatory feedback before resuming. \\
 \hline
-FR-SL-05 & Progress tracking by LO & The system aggregates scores and learning state by Learning Outcome to suggest review content. \\
-\hline
-FR-SL-06 & LMS score synchronization & When an activity is graded, the system sends scores to Canvas gradebook through the integration standard. \\
+FR-CHK-05 & Progress \& Accuracy & Persist watch progress (\texttt{playedMs} bounded against invalid jumps), attempt count, and accuracy metrics. \\
 \hline
 \end{longtable}
+\endgroup
 
-\subsection{AI Tutor Chatbot Module}
-\label{subsec:module-ai-tutor-chatbot}
+\subsection{YouTube Segment Grounding and Micro-Quiz Module}
 
-The chatbot module supports learners in asking questions according to course
-context. Answers must be based on retrieval from published materials and
-include sources for verification.
-
-\begin{longtable}{|p{2.4cm}|p{5.1cm}|p{6.9cm}|}
-\caption{Functional requirements for the AI Tutor Chatbot module}
-\label{tab:fr-ai-tutor}\\
+\begingroup
+\small
+\begin{longtable}{|p{2.2cm}|p{4.0cm}|p{8.3cm}|}
+\caption{Functional requirements for YouTube Segment Grounding and Micro-Quiz}
+\label{tab:fr-ytq}\\
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} \\
 \hline
 \endhead
-FR-CHAT-01 & Course-scoped Q\&A & The chatbot only retrieves and answers within the course, role, and published content scope. \\
+FR-YTQ-01 & YouTube Search \& Media Library & Search YouTube clips via Go \texttt{video-mcp} and persist reusable \texttt{video\_assets}. \\
 \hline
-FR-CHAT-02 & RAG with citation & Each answer includes sources such as document, page, heading, card, or video timestamp when available. \\
+FR-YTQ-02 & Segment Bounds & Attach clip segments defined by explicit \texttt{[startSec, endSec]} ranges to micro-content units. \\
 \hline
-FR-CHAT-03 & Refusal when sources are insufficient & If no suitable context is found, the chatbot reports insufficient information instead of inferring beyond the materials. \\
+FR-YTQ-03 & Transcript Grounding & Extract and filter captions via \texttt{get\_youtube\_transcript} strictly inside \texttt{[startSec, endSec]}. \\
 \hline
-FR-CHAT-04 & Conversation history & Store questions, answers, used sources, latency, and user feedback for evaluation. \\
+FR-YTQ-04 & Verified Micro-Quiz & Generate \texttt{micro\_quiz} questions validated with CoVe and Reflexion against transcript and PDF chunks. \\
 \hline
-FR-CHAT-05 & Follow-up support & The chatbot keeps short-term conversation context but still retrieves sources again for subsequent questions. \\
-\hline
-\end{longtable}
-
-\subsection{Administration \& Monitoring Module}
-\label{subsec:module-quan-tri-theo-doi}
-
-This module supports system administration, learning analytics, and AI pipeline
-operation. It helps the system operate practically rather than remain a
-content-generation prototype.
-
-\begin{longtable}{|p{2.4cm}|p{5.1cm}|p{6.9cm}|}
-\caption{Functional requirements for the administration and monitoring module}
-\label{tab:fr-quan-tri-theo-doi}\\
-\hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Code} & \textbf{Requirement} & \textbf{Description / criteria} \\
-\hline
-\endhead
-FR-AD-01 & Learning dashboard & Display class progress, quiz scores, completion rate, and weak Learning Outcomes. \\
-\hline
-FR-AD-02 & Personal dashboard & Learners view progress, learned content, quiz scores, and LOs needing review. \\
-\hline
-FR-AD-03 & Background job management & Monitor upload, parse, embedding, generation, retry, and pipeline-error jobs. \\
-\hline
-FR-AD-04 & AI quota management & Configure course / instructor limits, warn near quota, and block when thresholds are reached. \\
-\hline
-FR-AD-05 & Audit and change history & Record upload, review, publish, resource deletion, LLM calls, and score synchronization. \\
+FR-YTQ-05 & Safe Degradation & Fall back cleanly to document chunks without job failure when YouTube captions are unavailable. \\
 \hline
 \end{longtable}
+\endgroup
 
 \section{Non-Functional Requirements}
-\label{sec:yeu-cau-phi-chuc-nang}
+\label{sec:non-functional-requirements}
 
-Non-functional requirements describe the quality attributes the system must
-satisfy during operation. These requirements directly affect architecture,
-asynchronous pipeline deployment, storage selection, and security mechanisms.
-
-\subsection{Performance and Scalability}
-\label{subsec:hieu-nang-kha-nang-mo-rong}
-
+\subsection{Code Execution Safety (\texttt{AST} Guard \& Subprocess Isolation)}
 \begin{itemize}
-    \item Normal learning-interface APIs should respond in under 2 seconds
-          under ordinary load.
-    \item Heavy tasks such as document parsing, video processing, embedding,
-          and LLM calls must run asynchronously through job queues.
-    \item The system should support horizontal scaling of background workers as
-          document or video volume increases.
-    \item Vector search should support metadata filters by course, document,
-          publish status, and access rights.
-    \item Media files and raw documents should be stored in object storage to
-          avoid bloating the relational database.
+    \item \textbf{NFR-SEC-01 (Static AST Filtering):} Every LLM-generated or custom Python script must pass \texttt{AST} inspection blocking forbidden imports (\texttt{os}, \texttt{subprocess}, \texttt{sys}, \texttt{socket}, etc.), dynamic evaluation (\texttt{eval}, \texttt{exec}, \texttt{\_\_import\_\_}), dangerous dunder attributes, and unapproved LaTeX nodes before subprocess launch.
+    \item \textbf{NFR-SEC-02 (Isolated Process \& Timeout):} Manim subprocesses must run with stripped environment variables and enforce a hard execution timeout (60\,s) to prevent hung renders.
+    \item \textbf{NFR-SEC-03 (Error Sanitization):} Stack traces returned from self-repair or failed renders must be structured and sanitized before exposure to UI responses.
 \end{itemize}
 
-\subsection{Security and Privacy}
-\label{subsec:bao-mat-quyen-rieng-tu}
-
+\subsection{Algorithmic Fidelity, A/V Synchronization, and Fault Tolerance}
 \begin{itemize}
-    \item Users accessing through Canvas must be authenticated using LTI 1.3 /
-          OIDC; the system must not trust client data before token
-          verification.
-    \item Every access to documents, quizzes, chatbot, and analytics must check
-          course context, role, and publish status.
-    \item Learning materials, transcripts, questions, and learning history are
-          sensitive data and must be access-limited by role.
-    \item LLM Provider, storage, and LMS API keys must be stored in environment
-          variables or a secret manager, not hard-coded in source code.
-    \item Operational logs must not record secrets such as access tokens, API
-          keys, or complete learner inputs unless necessary.
+    \item \textbf{NFR-FID-01 (Canonical Algorithmic Fidelity):} Built-in deterministic templates must achieve 100\% code-verified state correctness (\texttt{AF\_code = 1.0}) and exact checkpoint answers.
+    \item \textbf{NFR-FID-02 (Step-Level A/V Drift):} Step-synced narration and Manim visual pacing should maintain mean maximum step-level A/V drift under 100\,ms.
+    \item \textbf{NFR-FID-03 (Self-Repair Resilience):} Iterative LLM self-repair (up to 3 attempts) plus deterministic fallback must keep worker crash rate at 0\% across syntax, AST, API, LaTeX, and timeout faults.
 \end{itemize}
 
-\subsection{Reliability and Maintainability}
-\label{subsec:do-tin-cay-kha-nang-bao-tri}
-
+\subsection{Resource Efficiency under Constrained Local RAM}
 \begin{itemize}
-    \item Processing pipelines must have clear states: pending, processing,
-          completed, failed, and retrying.
-    \item Failed jobs need error reasons, retry counts, and controlled rerun
-          capability.
-    \item Modules interacting with LMS, LLM Provider, vector database, and
-          object storage should be encapsulated behind adapters for easier
-          replacement.
-    \item AI-generated content must be stored with \texttt{prompt\_version},
-          \texttt{model\_name}, \texttt{source\_chunk\_id}, and generation
-          time for traceability.
-    \item The system needs tests for important flows: LTI launch, upload,
-          generation, review, publish, quiz submission, and chatbot retrieval.
+    \item \textbf{NFR-RES-01 (8\,GB WSL2 Stability):} Document ingestion and OCR fallback (\texttt{RapidOcrPdfParser}) must complete multi-page PDF processing on an 8\,GB RAM WSL2 host without out-of-memory kills.
+    \item \textbf{NFR-RES-02 (Preview Latency Efficiency):} Repeated \texttt{/manim-preview} calls for identical parameters must return cached media artifacts rather than re-running Manim unnecessarily.
 \end{itemize}
 
-\subsection{User Experience}
-\label{subsec:trai-nghiem-nguoi-dung}
-
+\subsection{Reliability, Fallback Determinism, and Maintainability}
 \begin{itemize}
-    \item Instructors should clearly see processing status, errors, and next
-          actions instead of guessing where the pipeline is.
-    \item The review interface should support quick editing, section-level
-          preview, and clear distinction among draft / reviewed / published
-          content.
-    \item Learners should access learning content inside Canvas without
-          logging in again or understanding the AI system's technical details.
-    \item Errors from LLM, upload, or retrieval should be user-friendly and
-          should not expose stack traces to end users.
-    \item The learning interface should be responsive for laptops and mobile
-          devices, especially cards, flashcards, quizzes, and chatbot.
+    \item \textbf{NFR-REL-01 (Async Job Idempotency):} Transactional Outbox and BullMQ consumers must handle retries safely without duplicating published micro-content rows.
+    \item \textbf{NFR-REL-02 (Graceful External Degradation):} Failures in external TTS, LLM repair, or YouTube caption fetching must degrade deterministically to fallback modes rather than leaving orphaned jobs.
 \end{itemize}
 
-\section{AI-specific Requirements \& Monitoring}
-\label{sec:yeu-cau-ai-giam-sat}
-
-Unlike a traditional web system, an AI system has outputs that are not fully
-deterministic and depend on retrieved data, prompts, models, and generation
-configuration. Therefore, in addition to functional and non-functional
-requirements, the system needs separate requirements for AI quality evaluation
-and operational monitoring.
-
-\subsection{AI System Evaluability}
-\label{subsec:kha-nang-danh-gia-he-thong-ai}
-
-\begin{itemize}
-    \item The system must store evaluation data including prompts, model,
-          retrieved context, answers, citations, and user feedback.
-    \item Retrieval quality should be measured by metrics such as Recall@K,
-          Precision@K, MRR, or nDCG on a test question set with source labels.
-    \item Quiz content must be validated for schema, number of options, unique
-          correct answer, explanation, Bloom level, and source chunk.
-    \item Chatbot quality should be evaluated by source grounding, refusal to
-          fabricate without context, usefulness, and answer clarity.
-    \item The system should support comparison across prompt versions, models,
-          chunking strategies, or embedding models to select suitable
-          configurations.
-\end{itemize}
-
-\subsection{Observability and Monitoring}
-\label{subsec:observability-monitoring}
-
-\begin{itemize}
-    \item The system must record structured logs for upload, parse, chunk,
-          embedding, retrieval, generation, review, publish, and quiz
-          submission.
-    \item The operations dashboard should track active jobs, failed jobs,
-          average processing time, LLM latency, token usage, and estimated
-          cost.
-    \item Each request to the LLM Provider should have a correlation id for
-          tracing from UI, backend, and workers to provider logs if available.
-    \item The system should alert when error rate, latency, queue length, or
-          cost exceeds configured thresholds.
-    \item Rate limiting, circuit breaking, or generation pause mechanisms are
-          needed when providers fail repeatedly or cost exceeds quota.
-\end{itemize}
+\section{Chapter Summary}
+This chapter analyzed the bottlenecks of manual STEM micro-content authoring
+and established why commercial avatar video tools and single-pass LLM prompting
+fall short on algorithmic fidelity, execution safety, and step-level A/V
+synchronization. Consistent with the Phase-2 scope delimitation, the chapter
+then specified four actors, eleven user stories, nine use cases with a scoped
+Use Case diagram, twenty-one functional requirements across four modules, and
+ten non-functional requirements covering \texttt{AST} safety, A/V drift,
+fault tolerance, and 8\,GB RAM efficiency. The following chapter presents the
+theoretical and technological foundations underlying these components.
