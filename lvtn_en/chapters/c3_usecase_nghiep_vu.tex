@@ -2,1355 +2,449 @@
 \chapter{Theoretical and Technological Foundations}
 \label{chap:co-so-ly-thuyet-cong-nghe}
 
-This chapter presents the core theoretical and technical foundations used
-in the LMS system that automatically generates Micro-Content and Quizzes
-with Generative AI. The chapter focuses on four main groups of content:
-Micro-learning and Bloom Taxonomy, Large Language Models,
-Retrieval-Augmented Generation, and chunking/document-processing
-techniques. These foundations support the design of the document
-processing, content generation, quiz generation, and learning chatbot
-pipelines in later chapters.
+This chapter establishes the pedagogical, algorithmic, and engineering
+foundations underlying the Phase-2 Micro-Content Video and Interactive Quiz
+subsystem. Consistent with the scoped objectives in
+Chapters~\ref{chap:gioi-thieu} and~\ref{chap:khao-sat-phan-tich-he-thong}, the
+chapter focuses on four pillars: (1) micro-learning, Bloom taxonomy, and
+multimedia video pedagogy; (2) Large Language Models, iterative code
+self-repair, and retrieval-grounded verification; (3) Retrieval-Augmented
+Generation (RAG), chunking, and memory-bounded \texttt{RapidOCR}; and
+(4) programmatic video synthesis with Manim, Python \texttt{AST} static
+security analysis, step-level audio--visual synchronization, and Model Context
+Protocol (\texttt{MCP}) integration.
 
-\section{Micro-learning and Bloom Taxonomy}
+\section{Micro-learning, Bloom Taxonomy, and Multimedia Pedagogy}
 \label{sec:microlearning-bloom}
 
-\subsection{Micro-learning}
+\subsection{Micro-learning and Bloom-aware Quiz Generation}
 \label{subsec:microlearning}
 
-Micro-learning organizes learning content into small units, each focused
-on a specific concept, skill, or learning objective. Instead of requiring
-learners to absorb a long chapter or a lecture video lasting tens of
-minutes, micro-learning divides content into short units such as lesson
-summaries, key concept cards, flashcards, self-check questions, or short
-explanations with examples.
+Micro-learning structures instructional material into small, self-contained
+units, each targeting one focused concept, algorithm step, or skill. Rather
+than requiring learners to read multi-chapter textbooks passively, short units
+lower working-memory strain and support spaced review and immediate
+self-checking.
 
-In the LMS context, micro-learning has three important meanings. First,
-it helps learners approach knowledge in short learning rhythms, suitable
-for mobile learning habits and short intermittent study sessions. Second,
-it allows the system to track progress at a finer granularity: which card
-the learner has read, which concept they answered incorrectly, or which
-Learning Outcome should be reviewed. Third, it provides a clear output
-format for AI generation: from one document chunk, the system can
-generate a structured set of cards and quizzes.
+To ensure generated assessments test genuine comprehension rather than
+superficial recall, questions incorporate the revised Bloom Taxonomy across
+four primary automated MCQ levels: \textit{Remember} (definitions and facts),
+\textit{Understand} (explaining mechanisms or outputs), \textit{Apply}
+(tracing an algorithm on a concrete array or stream), and \textit{Analyze}
+(comparing invariants, edge cases, or complexity trade-offs). Each structured
+\texttt{micro\_quiz} item enforces explicit metadata---question stem, options,
+unique correct answer, explanation grounded in retrieved text or video
+transcripts, Bloom level, and source identifiers---validated before instructor
+review.
 
-For this project, micro-learning is not only a presentation interface but
-also a direct influence on the document-processing pipeline. Input
-documents must be extracted, chunked, attached with source metadata, and
-then transformed into short learning units that can be reviewed and
-published. Each micro-content unit must maintain its relationship with
-the original document, its position in the chapter, the related Learning
-Outcome, and the instructor review state.
+\subsection{Pedagogical Principles for Instructional Micro-Videos}
+\label{subsec:video-pedagogy}
+
+Animated STEM explanations succeed or fail on how well they manage cognitive
+load. Drawing on Mayer's Cognitive Theory of Multimedia Learning
+\cite{mayer2020multimedia}, our micro-video authoring pipeline operationalizes
+five empirical multimedia principles:
+
+\begin{itemize}
+    \item \textbf{Segmenting Principle:} Continuous explanations are divided
+          into short, user-paced scenes rather than monolithic multi-minute
+          monologues, enabling clear conceptual transitions between algorithm
+          steps.
+    \item \textbf{Signaling Principle and Warm Visual Hierarchy:} Active
+          elements (such as compared array indices, pivot values, or active
+          MapReduce partitions) are visually highlighted using a warm
+          attention palette while inactive elements fade into neutral tones,
+          directing visual attention without extra text clutter.
+    \item \textbf{Modality and Redundancy Principles:} Spoken narration via
+          \texttt{Edge-TTS} conveys detailed causal explanations while on-screen
+          visuals stay concise and symbolic, avoiding dense walls of text read
+          verbatim.
+    \item \textbf{Conversational Style Principle:} Scripts adopt second-person
+          conversational phrasing (\textit{``we''}, \textit{``let's observe''},
+          \textit{``what happens next?''}) rather than dry textbook prose to
+          sustain learner engagement.
+    \item \textbf{Focus and Fast-Forward Pacing:} Canonical introductory passes
+          are animated slowly with narrated detail, whereas repetitive trailing
+          passes compress timing smoothly so short micro-videos preserve
+          learner attention without skipping algorithmic steps.
+\end{itemize}
+
+Table~\ref{tab:c3-multimedia-pedagogy} maps each pedagogical principle to its
+concrete mechanism in our Phase-2 pipeline.
 
 \begin{table}[H]
     \centering
-    \caption{Characteristics of micro-learning in the proposed system}
-    \label{tab:microlearning-characteristics}
-    \begin{tabular}{p{4cm}p{9.5cm}}
+    \caption{Multimedia pedagogy principles mapped to Phase-2 pipeline mechanisms}
+    \label{tab:c3-multimedia-pedagogy}
+    \begin{tabular}{p{3.6cm}p{4.2cm}p{6.2cm}}
         \toprule
-        \textbf{Characteristic} & \textbf{Meaning in the system} \\
+        \textbf{Principle} & \textbf{Learning Objective} & \textbf{Phase-2 Pipeline Mechanism} \\
         \midrule
-        Concise & Each content unit focuses on one main idea, reducing cognitive load for learners. \\
-        Source-aware & Cards/quizzes must link to a document, page, heading, or video timestamp for verification. \\
-        Quickly assessable & Each content cluster can attach flashcards or quizzes to reinforce memory. \\
-        Pedagogical metadata & Content is tagged with Learning Outcome, Bloom level, difficulty, and review state. \\
-        Personalization-friendly & Completion data for each card/quiz can be used to recommend review content. \\
+        Segmenting \cite{mayer2020multimedia} & Reduce cognitive overload & Scene decomposition by \texttt{pedagogical\_role} (\texttt{hook}, \texttt{explain}, \texttt{predict}, \texttt{reveal}, \texttt{recap}). \\
+        Signaling \cite{mayer2020multimedia} & Direct attention to state changes & Warm color palette highlighting active indices, pointers, and comparisons. \\
+        Modality \& Conciseness & Avoid competing visual/verbal text & Brief symbolic labels on screen paired with conversational TTS narration. \\
+        Fast-Forward Pacing & Keep unit concise without losing fidelity & Slow initial trace followed by accelerated repetitive passes in templates. \\
+        Active Recall \cite{white1992poe} & Test intuition before reveal & Auto-pausing In-Video Prediction Checkpoints tied to \texttt{scene\_timeline}. \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\subsection{Bloom Taxonomy}
-\label{subsec:bloom-taxonomy}
+\subsection{Active Recall via In-Video Prediction Checkpoints}
+\label{subsec:poe-checkpoints}
 
-Bloom Taxonomy is a framework for classifying learning objectives by
-cognitive level. In the commonly used revised classification, cognitive
-levels include Remember, Understand, Apply, Analyze, Evaluate, and
-Create. These levels represent increasing cognitive complexity, from
-remembering basic information to evaluating and creating new products.
+Passive animation viewing often creates an ``illusion of competence'' in
+which learners nod along with a visualization without verifying whether they can
+predict the next state. To promote active recall, the system applies the
+\textbf{Predict--Observe--Explain (POE)} instructional strategy
+\cite{white1992poe}. Whenever a video transitions from a setup scene
+(\texttt{explain}/\texttt{predict}) into a critical state resolution
+(\texttt{reveal}), playback pauses at the exact checkpoint timestamp and
+prompts the learner to predict the upcoming state (e.g., which index holds the
+pivot after partitioning, or the acceptance probability $k/i$ in Reservoir
+Sampling). Learners submit a prediction, receive immediate verification and
+explanation, and then watch the animated reveal step verify their mental model.
 
-In quiz generation, Bloom Taxonomy is used as a pedagogical metadata
-layer to guide question design. If the system only generates questions
-from surface content, quizzes tend to remain at the simple memorization
-level. With Bloom level metadata, instructors can ask the system to
-create questions for specific objectives, for example testing the ability
-to ``explain'', ``apply'', or ``analyze'' instead of merely ``list''.
-
-\begin{longtable}{|p{2.6cm}|p{4.2cm}|p{7cm}|}
-\caption{Bloom levels and their meaning in quiz generation}
-\label{tab:bloom-levels}\\
-\hline
-\textbf{Bloom level} & \textbf{Common verbs} & \textbf{Meaning in question generation} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Bloom level} & \textbf{Common verbs} & \textbf{Meaning in question generation} \\
-\hline
-\endhead
-Remember & list, define, identify, name & Tests the ability to remember terms, concepts, formulas, or facts. \\
-\hline
-Understand & explain, describe, distinguish, summarize & Tests the ability to interpret meaning and recognize basic relations among concepts. \\
-\hline
-Apply & apply, calculate, use, illustrate & Tests the ability to use knowledge in a concrete situation or example. \\
-\hline
-Analyze & analyze, compare, infer, classify & Tests the ability to separate a problem into components and recognize causes, consequences, or structure. \\
-\hline
-Evaluate & evaluate, select, critique, justify & Tests the ability to make judgments based on criteria. This level is often more suitable for essays than simple MCQs. \\
-\hline
-Create & design, build, propose, create & Tests the ability to produce a new product or solution. This level usually requires projects or open-ended questions. \\
-\hline
-\end{longtable}
-
-Within this project, Remember, Understand, Apply, and Analyze are the most
-suitable levels for automatic multiple-choice quizzes. Evaluate and
-Create are still stored in the metadata model for future expansion, but
-they are not the focus of the MVP because they usually require essay
-grading, rubrics, or project-based assignments.
-
-\subsection{Bloom-aware Quiz Generation}
-\label{subsec:bloom-aware-quiz-generation}
-
-Bloom-aware Quiz Generation is the process of generating questions with
-explicit awareness of cognitive level. Instead of simply asking the LLM
-to ``create five questions from the passage'', the system provides
-constraints about Learning Outcome, Bloom level, difficulty, question
-type, and output structure. This makes generated questions more aligned
-with pedagogical objectives and easier to evaluate.
-
-A Bloom-aware question in the system requires at least these fields:
-
-\begin{itemize}
-    \item \texttt{question}: question content.
-    \item \texttt{options}: list of answer options.
-    \item \texttt{correct\_answer}: correct answer.
-    \item \texttt{explanation}: explanation of why the answer is correct.
-    \item \texttt{bloom\_level}: target Bloom level.
-    \item \texttt{learning\_outcome\_id}: related Learning Outcome if available.
-    \item \texttt{source\_chunk\_id}: source document chunk.
-\end{itemize}
-
-To improve quality, the system must validate LLM output after generation.
-Basic checks include: the question has the required number of options,
-there is exactly one correct answer, the explanation is grounded in the
-source, the Bloom level belongs to the allowed value set, and the question
-stem does not reveal the answer. Questions that do not satisfy these
-checks can be moved to a review-needed state or sent back to the LLM for
-schema-constrained repair.
-
-\subsection{Micro-Content Classification in the System}
+\subsection{Micro-Content Taxonomy in the Proposed System}
 \label{subsec:phan-loai-micro-content}
 
-In the proposed system, micro-content is classified by learning purpose
-and by learner interaction pattern. This classification helps the content
-generation pipeline produce stable outputs and helps the learning
-interface present content in a clear rhythm.
+Within the scoped Phase-2 system, generated learning units fall into four
+complementary artifact types summarized in Table~\ref{tab:micro-content-types}.
 
-\begin{longtable}{|p{3cm}|p{4.2cm}|p{6.8cm}|}
-\caption{Micro-content classification in the system}
+\begingroup
+\small
+\begin{longtable}{|p{3.4cm}|p{3.8cm}|p{7.1cm}|}
+\caption{Micro-content taxonomy in the scoped Phase-2 system}
 \label{tab:micro-content-types}\\
 \hline
-\textbf{Content type} & \textbf{Purpose} & \textbf{Characteristics} \\
+\textbf{Artifact Type} & \textbf{Pedagogical Role} & \textbf{Key Technical Characteristics} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Content type} & \textbf{Purpose} & \textbf{Characteristics} \\
+\textbf{Artifact Type} & \textbf{Pedagogical Role} & \textbf{Key Technical Characteristics} \\
 \hline
 \endhead
-Lesson Summary & Summarize a learning section & Presents the main ideas of a section or large chunk; usually longer than a card but shorter than a full lesson. \\
+Pedagogical Outline & Lesson structuring & Drafted from retrieved Qdrant chunks (\texttt{micro\_outline}) before script generation. \\
 \hline
-Key Concept Card & Clarify a central concept & Focuses on one concept, definition, example, or common misconception. \\
+Pedagogical Micro-Video & Dynamic conceptual modeling & Conversational script with \texttt{pedagogical\_role}, Two-Tier Hybrid Manim animation, step-synced \texttt{Edge-TTS}, and WebVTT. \\
 \hline
-Flashcard & Support memory and review & The front side is a question/prompt and the back side is an answer or short explanation; suitable for spaced repetition. \\
+In-Video Prediction Checkpoint & Active recall & Time-anchored question (\texttt{timestampSec}) suggested via heuristics or \texttt{/suggest-checkpoint} at \texttt{predict} transitions. \\
 \hline
-Quiz Question & Check understanding & Question with answer, explanation, Bloom level, and source; used to evaluate learning progress. \\
-\hline
-Video Timestamp Card & Link content to video & Connects a card to start/end timestamps in a video or transcript. \\
+Transcript-Grounded Micro-Quiz & Summative self-check & Bloom-tagged MCQs grounded in PDF chunks and \texttt{[startSec, endSec]} YouTube transcripts via CoVe/Reflexion. \\
 \hline
 \end{longtable}
+\endgroup
 
-All micro-content types must preserve source metadata to support
-traceability, review, and regeneration when the original document changes.
-This is an important difference between the proposed system and standalone
-summarization or flashcard-generation tools.
-
-\section{Large Language Models and Generative AI}
+\section{Large Language Models, Structured Generation, and Verification}
 \label{sec:llm-generative-ai}
 
-\subsection{Basic LLM Architecture}
+\subsection{LLM Architecture and Role-Constrained Prompt Engineering}
 \label{subsec:kien-truc-llm}
 
-A Large Language Model (LLM) is a deep-learning model trained on large
-amounts of text to learn language representations and generate token
-sequences. The foundation architecture of most modern LLMs is the
-Transformer, introduced by Vaswani et al.~\cite{vaswani2017attention}.
-The core component of the Transformer is self-attention, which allows the
-model to compute relevance between tokens in the input sequence and learn
-long-range dependencies more effectively than traditional sequential
-architectures.
+Modern Large Language Models built on the Transformer self-attention
+architecture \cite{vaswani2017attention,google2024gemini} generate coherent
+prose, structured JSON, and executable Python code conditioned on context
+windows and instruction prompts. Rather than delegating model calls directly to
+arbitrary SDKs inside worker scripts, all model invocations pass through a
+centralized \texttt{ai-sdk} catalog and routing layer, allowing task-specific
+selection (such as \texttt{gemini-2.5-flash}) and transparent fallback.
 
-LLMs usually operate through next-token prediction. Given an input
-prompt, the model generates each new token based on the conditional
-probability distribution of the previous context. In modern dialogue
-models, the prompt is not only the user's question but also includes
-system instructions, roles, retrieved context, output examples, and
-format constraints.
+Prompt templates explicitly bind three pedagogical constraints: (1) a defined
+role (`instructor authoring interactive STEM micro-lessons'), (2) mandatory
+\texttt{pedagogical\_role} tagging (\texttt{hook}, \texttt{explain},
+\texttt{predict}, \texttt{reveal}, \texttt{recap}) with conversational phrasing,
+and (3) source grounding restrictions prohibiting unsupported claims beyond
+supplied chunks or transcripts.
 
-In this project, LLMs are used for tasks that require knowledge
-interpretation:
-
-\begin{itemize}
-    \item summarizing chunks into lesson summaries or key concept cards;
-    \item generating flashcards and quiz questions;
-    \item standardizing/extracting Learning Outcomes from course syllabi when needed;
-    \item generating answers for the AI Tutor Chatbot based on RAG context;
-    \item supporting answer explanations and the rationale for mapping questions to Bloom levels.
-\end{itemize}
-
-Models such as GPT-4o, Gemini, or open-weights models can be used
-depending on cost, speed, privacy, and output-quality requirements
-\cite{openai2024gpt4o,google2024gemini}. Therefore, the system design
-places the LLM behind an abstract adapter or port so the provider can be
-changed without changing business logic.
-
-\subsection{Prompt Engineering}
-\label{subsec:prompt-engineering}
-
-Prompt Engineering is the technique of designing LLM inputs to control
-behavior, quality, and output format without retraining the model. In an
-educational system, a prompt should not only describe a generic task; it
-must specify the pedagogical role, source material, learning objective,
-Bloom constraint, output format, and safety conditions.
-
-A quiz-generation prompt in the system usually contains:
-
-\begin{enumerate}
-    \item \textbf{Role}: ask the model to act as an instructor or
-          pedagogical assistant.
-    \item \textbf{Task}: generate multiple-choice questions, flashcards,
-          or learning cards.
-    \item \textbf{Source}: document chunk, heading path, Learning Outcome,
-          and metadata.
-    \item \textbf{Constraints}: number of questions, language, Bloom
-          level, difficulty, maximum length.
-    \item \textbf{Format}: JSON schema or fixed field structure.
-    \item \textbf{Safety rules}: do not invent beyond the source, do not
-          reveal the answer in the question, and return an error if
-          context is insufficient.
-\end{enumerate}
-
-\begin{table}[H]
-    \centering
-    \caption{Prompt engineering techniques applied in the system}
-    \label{tab:prompt-engineering-techniques}
-    \begin{tabular}{p{3.4cm}p{4.6cm}p{5.5cm}}
-        \toprule
-        \textbf{Technique} & \textbf{Description} & \textbf{Application in this project} \\
-        \midrule
-        Role Prompting & Assigns a professional role to the model. & ``You are a university instructor preparing quizzes for learners''. \\
-        Constraint Prompting & Sets constraints on quantity, length, difficulty, and language. & Generate exactly 5 questions, each with 4 options and a short explanation. \\
-        Context Grounding & Provides retrieved context from documents. & Requires the answer to rely only on the supplied chunk. \\
-        Few-shot Example & Provides an example of the desired output. & Shows a quiz item that satisfies schema and Bloom level. \\
-        Self-check Instruction & Asks the model to check itself before responding. & Check unique correct answer, no answer leakage, and citation presence. \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Prompt Engineering improves output quality, but it is not sufficient to
-guarantee correctness. The system still needs schema validation, source
-data checks, access control, and instructor review.
-
-\subsection{Structured Output Generation}
+\subsection{Structured Output Validation and Hallucination Mitigation}
 \label{subsec:structured-output-generation}
 
-Structured Output Generation asks the LLM to return data in a defined
-structure, for example JSON, instead of free-form text. In an LMS system,
-structured output is important because AI results must be stored in a
-database, displayed on the UI, edited by instructors, and evaluated by
-automatic criteria.
+Because downstream workers parse LLM outputs into Manim scene specifications,
+checkpoints, and database models, responses must satisfy strict JSON schemas.
+Post-generation validators verify required fields, option counts, unique
+correct answers, timestamp bounds, and source IDs. If an LLM omits
+\texttt{pedagogical\_role} tags or generates malformed structures,
+deterministic schema normalization assigns valid role progressions and safe
+fallback metadata so authoring workflows never break.
 
-If the LLM generates free-form text, the system has difficulty knowing
-which part is the question, which part is the correct answer, which part
-is the explanation, and where the source is. With a clear schema, the
-backend can validate every field and reject invalid data. For example, a
-quiz item can be modeled as:
+\subsection{Iterative Code Self-Repair (\texttt{Pass@k}) and CoVe/Reflexion Verification}
+\label{subsec:self-repair-cove}
 
-\begin{lstlisting}[caption={Example output structure for a quiz item}]
-{
-  "type": "MCQ_SINGLE",
-  "question": "Question ...",
-  "options": ["A", "B", "C", "D"],
-  "correct_answer": "B",
-  "explanation": "Short explanation ...",
-  "bloom_level": "Understand",
-  "source_chunk_ids": ["chunk-123"]
-}
-\end{lstlisting}
+Single-pass LLM generation of programmatic Manim scenes often fails due to
+minor Python syntax errors, Manim API version mismatches, or forbidden LaTeX
+calls. Following the code generation evaluation standard introduced by Chen et
+al.~\cite{chen2021codex}, we evaluate reliability via \texttt{Pass@k}: the
+probability that at least one valid, rendered animation passes verification
+within $k$ iterative generation-and-repair attempts. In our \texttt{MANIM\_AUTO}
+loop ($k_{\max}=3$), compiler exceptions, \texttt{AST} security rejections, and
+Manim runtime tracebacks are fed back as structured repair diagnostics so the
+model corrects only the failing code fragment before re-execution.
 
-After receiving the result, the system checks:
+For generated \texttt{micro\_quiz} assessments, the pipeline combines
+\textbf{Chain-of-Verification (CoVe)} \cite{dhuliawala2023cove}---drafting an
+initial question, generating independent verification checks against the source
+context, and pruning unsupported claims---with \textbf{Reflexion}
+\cite{shinn2023reflexion} self-critique to tighten distractor plausibility and
+verify unambiguous answer explanations.
 
-\begin{itemize}
-    \item whether the JSON can be parsed;
-    \item whether \texttt{type} is one of \texttt{MCQ\_SINGLE},
-          \texttt{MCQ\_MULTI}, \texttt{TRUE\_FALSE},
-          \texttt{FILL\_BLANK};
-    \item whether the number and shape of \texttt{options} match
-          \texttt{type} (for example, MCQ\_SINGLE needs $\geq 2$
-          options);
-    \item whether \texttt{correct\_answer} is a string for single-answer
-          types and an array for \texttt{MCQ\_MULTI}, and references
-          values that appear in \texttt{options};
-    \item whether \texttt{bloom\_level} belongs to the allowed values;
-    \item whether every id in \texttt{source\_chunk\_ids} exists in the
-          course documents;
-    \item whether the question, answer, and explanation are non-empty.
-\end{itemize}
-
-When data is invalid, the system can retry with a repair prompt or move
-the result into a review-needed state. This approach reduces operational
-errors caused by unstable LLM output.
-
-\subsection{Hallucination in Educational Systems}
-\label{subsec:hallucination-giao-duc}
-
-Hallucination is the phenomenon in which an LLM generates information
-that is incorrect, absent from the source, or inconsistent with context,
-while still presenting it fluently and convincingly. In education,
-hallucination is a major risk because learners may absorb incorrect
-knowledge and instructors may spend time detecting and correcting errors.
-
-Common causes include:
-
-\begin{itemize}
-    \item prompts that lack concrete source material;
-    \item models reasoning from general knowledge instead of course documents;
-    \item incorrect retrieval or missing important context;
-    \item requests that ask for content beyond the available data;
-    \item outputs that are not validated and reviewed before publishing.
-\end{itemize}
-
-In the proposed system, hallucination is reduced by these principles:
-
-\begin{enumerate}
-    \item \textbf{Retrieval-first}: every answer or generated content
-          should be grounded in chunks retrieved from course materials.
-    \item \textbf{Citation}: micro-content, quizzes, and chatbot answers
-          must link sources to the original document/chunk.
-    \item \textbf{Structured output}: output is validated before storage.
-    \item \textbf{Human-in-the-loop}: instructors review before content is
-          published to learners.
-    \item \textbf{Refusal rule}: if no suitable context is found, the
-          chatbot must say that the content is not present in the course
-          instead of inventing an answer.
-\end{enumerate}
-
-\section{Retrieval-Augmented Generation (RAG)}
+\section{Retrieval-Augmented Generation, Chunking, and Lightweight OCR}
 \label{sec:rag}
 
-\subsection{RAG Architecture}
+\subsection{RAG Architecture and Retrieval-First Grounding}
 \label{subsec:kien-truc-rag}
 
-Retrieval-Augmented Generation (RAG) combines information retrieval with
-language generation \cite{lewis2020rag}. Instead of letting the LLM answer
-entirely from knowledge learned during pretraining, the system retrieves
-relevant document passages and injects them into the prompt as context.
-
-A basic RAG architecture includes five steps:
-
-\begin{enumerate}
-    \item \textbf{Ingestion}: documents are parsed, chunked, embedded, and
-          stored in a vector database.
-    \item \textbf{Query understanding}: the user's question or content
-          generation request is normalized.
-    \item \textbf{Retrieval}: the system finds relevant top-K chunks in
-          the vector store, possibly filtering by course, document, role,
-          or Learning Outcome.
-    \item \textbf{Prompt assembly}: relevant chunks are inserted into the
-          prompt along with instructions and output schema.
-    \item \textbf{Generation}: the LLM generates answers, micro-content,
-          or quizzes based on retrieved context.
-\end{enumerate}
+Retrieval-Augmented Generation (RAG) \cite{lewis2020rag} grounds generative
+outputs in course materials rather than relying solely on pretrained model
+weights. Figure~\ref{fig:rag-architecture} shows the scoped retrieval-first
+pipeline connecting PDF ingestion to micro-video scripting and quiz
+generation.
 
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
-        node distance=1.2cm,
-        box/.style={draw, rounded corners, align=center, minimum width=3.1cm, minimum height=1cm},
-        arrow/.style={->, thick}
+        node distance=0.85cm and 0.9cm,
+        box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum width=2.8cm, minimum height=1.0cm, fill=blue!4},
+        store/.style={draw, rounded corners, align=center, font=\footnotesize, minimum width=2.8cm, minimum height=1.0cm, fill=green!5},
+        arrow/.style={->, >=stealth, thick}
     ]
-        \node[box] (doc) {Documents\\PDF/DOCX/PPTX};
-        \node[box, right=of doc] (chunk) {Parse\\Chunk\\Embedding};
-        \node[box, right=of chunk] (store) {Vector DB\\Metadata};
-        \node[box, below=of store] (retrieve) {Retrieve\\top-K chunks};
-        \node[box, left=of retrieve] (prompt) {Prompt\\+ Context};
-        \node[box, left=of prompt] (llm) {LLM\\Generation};
-        \draw[arrow] (doc) -- (chunk);
-        \draw[arrow] (chunk) -- (store);
-        \draw[arrow] (store) -- (retrieve);
-        \draw[arrow] (retrieve) -- (prompt);
-        \draw[arrow] (prompt) -- (llm);
+        \node[box] (doc) {Course PDF /\\Slide Deck};
+        \node[box, right=of doc] (parse) {PyMuPDF / Docling\\+ RapidOCR Fallback};
+        \node[box, right=of parse] (embed) {Chunking + BGE-M3\\(gRPC Service)};
+        \node[store, below=of embed] (qdrant) {Qdrant Vector DB\\(\texttt{learning\_chunks})};
+        \node[box, left=of qdrant] (ret) {Top-K Context\\Retrieval};
+        \node[box, left=of ret] (gen) {Script \& Micro-Quiz\\Generation (LLM)};
+
+        \draw[arrow] (doc) -- (parse);
+        \draw[arrow] (parse) -- (embed);
+        \draw[arrow] (embed) -- (qdrant);
+        \draw[arrow] (qdrant) -- (ret);
+        \draw[arrow] (ret) -- (gen);
     \end{tikzpicture}
-    \caption{General RAG architecture in the system}
+    \caption{Scoped retrieval-first RAG architecture for micro-content authoring}
     \label{fig:rag-architecture}
 \end{figure}
 
-In educational systems, RAG is especially important because course
-materials are the source of truth. For the same question, the appropriate
-answer must follow the course content, the instructor's definitions, and
-the curriculum scope.
+\subsection{Document Intelligence, Heading/Semantic Chunking, and Vector Indexing}
+\label{subsec:chunking-vector}
 
-\subsection{Semantic Retrieval}
-\label{subsec:semantic-retrieval}
+Document quality directly governs downstream micro-content coherence. Rather
+than splitting textbooks strictly by uniform character counts---which severs
+definitions from algorithmic pseudocode---our \texttt{packages-ai} chunking
+library preserves document heading hierarchy, page indices, and configurable
+chunk overlap so retrieved passages retain surrounding conceptual context.
 
-Semantic Retrieval retrieves documents by meaning rather than exact
-keyword matching. Each chunk and each query are represented as embedding
-vectors in a high-dimensional space. Texts with similar meaning should
-have nearby vectors according to a metric such as cosine similarity.
+Each chunk is embedded using the multilingual \texttt{BAAI/bge-m3} model
+\cite{chen2024bge} served via a dedicated gRPC \texttt{embedding-service}, and
+indexed in Qdrant \cite{qdrant2024} using Hierarchical Navigable Small World
+(HNSW) approximate nearest-neighbor graphs \cite{malkov2018hnsw} with metadata
+filters scoped to the active course and document.
 
-With an embedding model \(f\), a chunk \(c_i\) is represented as:
+\subsection{Memory-Bounded OCR Fallback with \texttt{RapidOCR}}
+\label{subsec:rapidocr-fallback}
 
-\[
-    \vec{e_i} = f(c_i)
-\]
+University lecture materials frequently include scanned PDFs or image-exported
+slides whose pages contain little or no selectable text. While heavy deep-learning
+layout parsers such as full Docling OCR pipelines offer rich table
+reconstruction, running their large vision models inside worker containers on
+memory-constrained developer hosts (8\,GB RAM WSL2 environments) easily triggers
+Linux Out-of-Memory (\texttt{OOM}) kills.
 
-A query \(q\) is represented as:
+To balance extraction completeness and memory safety, the ingestion pipeline
+adopts a tiered parsing strategy: fast native extraction via PyMuPDF
+\cite{mckennon2024pymupdf} or Docling \cite{docling2024} inspects text density
+first, and only low-text or image-only pages invoke \texttt{RapidOcrPdfParser}
+backed by \texttt{RapidOCR} \cite{rapidocr2024} (PP-OCR models running on
+lightweight ONNX Runtime on CPU). This bounds peak worker memory usage while
+still recovering readable text from scanned lecture decks.
 
-\[
-    \vec{e_q} = f(q)
-\]
+\section{Programmatic Educational Video Synthesis and Execution Safety}
+\label{sec:programmatic-video-safety}
 
-Cosine similarity between query and chunk is calculated as:
+\subsection{Mathematical Animation Engine (Manim) and Hybrid Generation}
+\label{subsec:manim-hybrid}
 
-\[
-    sim(\vec{e_q}, \vec{e_i}) =
-    \frac{\vec{e_q} \cdot \vec{e_i}}{\|\vec{e_q}\| \|\vec{e_i}\|}
-\]
+Manim \cite{manim2024} is a Python-based programmatic animation engine built
+around three primitives: \texttt{Mobject} (mathematical or geometric objects),
+\texttt{Animation} (interpolated state transformations), and \texttt{Scene}
+(the timeline orchestrator rendering vector graphics via Cairo/FFmpeg). Because
+every visual position, index label, highlight color, and transition is defined
+explicitly in Python code, Manim avoids the spatial distortion and text
+corruption common in pixel-diffusion video generators.
 
-The system selects chunks with the highest similarity for context. To
-avoid retrieving the wrong scope, semantic retrieval must be combined
-with metadata filtering: \texttt{course\_id}, \texttt{document\_id},
-publish state, access permissions, and Learning Outcome if available.
-Multilingual embedding models such as BGE-M3 can support Vietnamese and
-English retrieval in the same representation space \cite{chen2024bge}.
-
-\subsection{Curriculum-aware Retrieval}
-\label{subsec:curriculum-aware-retrieval}
-
-Curriculum-aware Retrieval extends semantic retrieval for educational
-contexts. Instead of only finding the chunks closest to a query, the
-system also considers curriculum structure such as Course, Chapter,
-Learning Outcome, Bloom level, and Assessment. This helps retrieve the
-right knowledge that instructors want to assess or learners need to
-review.
-
-For example, if an instructor requests quiz generation for LO-3.2, the
-system should not take every chunk with similar keywords. It should
-prioritize chunks mapped to LO-3.2, located in the relevant chapter, and
-already reviewed. If a learner is weak in a specific LO, the system can
-find cards, flashcards, and quizzes related to that LO for review.
-
-A curriculum-aware pipeline can include:
-
+However, relying solely on handcrafted templates limits coverage to predefined
+algorithms, whereas relying solely on unrestricted LLM generation risks runtime
+errors or wrong algorithmic traces. Our Two-Tier Hybrid architecture bridges both
+extents:
 \begin{enumerate}
-    \item Extract or import the list of Learning Outcomes from the course
-          syllabus.
-    \item Map document chunks to Learning Outcomes using headings,
-          keywords, embedding similarity, or LLMs.
-    \item Store chunk--LO relationships in the metadata store or graph
-          database.
-    \item During retrieval, filter or boost chunks belonging to the target
-          LO.
-    \item Generate content/quiz and record LO, Bloom level, and source
-          chunks for analytics.
+    \item \textbf{Tier 1 (\texttt{MANIM\_TEMPLATE}):} Parameterized,
+          unit-tested scene generators covering core DSA and Big Data
+          algorithms (\texttt{bubble\_sort}, \texttt{insertion\_sort},
+          \texttt{selection\_sort}, \texttt{merge\_sort}, \texttt{quicksort},
+          \texttt{reservoir\_sampling}, and \texttt{mapreduce\_flow}) with
+          guaranteed state transitions and exact checkpoint answers.
+    \item \textbf{Tier 2 (\texttt{MANIM\_AUTO} \& \texttt{MANIM\_CUSTOM}):}
+          An LLM self-repair loop synthesizing Manim scenes for arbitrary
+          instructor topics alongside an explicit custom-code path, both
+          protected by static \texttt{AST} inspection and deterministic slide
+          fallback.
 \end{enumerate}
 
-Curriculum-aware Retrieval is the foundation for Bloom-aware Quiz
-Generation, weak-LO dashboards, and adaptive learning in later phases.
+\subsection{Static Code Security via Python \texttt{AST} Analysis}
+\label{subsec:ast-code-security}
 
-\subsection{GraphRAG}
-\label{subsec:graphrag}
-
-GraphRAG combines RAG with a Knowledge Graph. In traditional RAG, the main
-retrieval unit is a text chunk. In GraphRAG, the system adds nodes and
-edges representing relationships among Course, Chapter, Learning Outcome,
-Concept, Chunk, Quiz, and Assessment. Retrieval can then rely not only on
-similarity but also on structured relationships.
-
-In the proposed system, GraphRAG is understood in a curriculum-aware
-sense; it does not require extracting all world knowledge into a graph.
-Important relationships include:
+Executing LLM-generated or user-supplied Python scripts directly inside a
+worker introduces code-injection risks such as arbitrary file read/write, shell
+execution, network exfiltration, or denial-of-service hangs. Before launching
+any Manim subprocess, the worker parses the source code into a Python Abstract
+Syntax Tree (\texttt{ast.parse}) and traverses every node against strict
+whitelist policies:
 
 \begin{itemize}
-    \item Course contains Chapter.
-    \item Chapter has Learning Outcome.
-    \item Chunk supports Learning Outcome.
-    \item Quiz measures Learning Outcome.
-    \item Concept appears in Chunk.
+    \item \textbf{Import whitelist:} permits only safe animation and math
+          modules (e.g., \texttt{manim}, \texttt{math}, \texttt{random},
+          \texttt{typing}); explicitly rejects \texttt{os}, \texttt{sys},
+          \texttt{subprocess}, \texttt{socket}, \texttt{pathlib},
+          \texttt{shutil}, and \texttt{importlib}.
+    \item \textbf{Builtin and dunder blocking:} forbids dynamic execution
+          (\texttt{eval}, \texttt{exec}, \texttt{compile}, \texttt{open},
+          \texttt{\_\_import\_\_}) and reflective dunder attribute traversal
+          (\texttt{\_\_globals\_\_}, \texttt{\_\_subclasses\_\_},
+          \texttt{\_\_builtins\_\_}).
+    \item \textbf{Headless compatibility guard:} blocks \texttt{Tex}/\texttt{MathTex}
+          nodes in headless containers lacking full LaTeX DVI toolchains,
+          guiding self-repair toward Unicode \texttt{Text} primitives.
 \end{itemize}
 
-\begin{table}[H]
+Figure~\ref{fig:ast-self-repair-loop} illustrates how \texttt{AST} validation,
+isolated subprocess rendering (with stripped environment variables and a 60\,s
+timeout), iterative self-repair, and safe fallback operate together.
+
+\begin{figure}[H]
     \centering
-    \caption{Comparison between traditional RAG and GraphRAG in educational systems}
-    \label{tab:rag-vs-graphrag-c3}
-    \begin{tabular}{p{3.8cm}p{4.8cm}p{5.2cm}}
-        \toprule
-        \textbf{Criterion} & \textbf{Traditional RAG} & \textbf{GraphRAG / Curriculum-aware RAG} \\
-        \midrule
-        Retrieval unit & Text chunk & Chunk combined with nodes/edges such as LO, Chapter, Concept \\
-        Search method & Vector similarity & Vector similarity + metadata filter + graph traversal \\
-        Alignment with outcomes & Depends on simple metadata & Explicit relation between Chunk and Learning Outcome \\
-        Quiz by LO & May drift if query is ambiguous & Prioritizes chunks supporting the target LO \\
-        Implementation complexity & Lower & Higher because graph schema and data synchronization are needed \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-GraphRAG does not replace semantic retrieval; it adds a structural layer.
-In the MVP, the system can use metadata and chunk--LO relationships at a
-basic level. In future expansion, the graph can rerank results, explain
-why a chunk was selected, or generate quizzes that connect multiple
-concepts.
-
-\section{Text Chunking and Document Intelligence}
-\label{sec:text-chunking-document-intelligence}
-
-\subsection{Fixed-size Chunking}
-\label{subsec:fixed-size-chunking}
-
-Fixed-size Chunking divides text by fixed length, for example 500 or 1000
-tokens per chunk. This is simple to implement, easy to control in cost,
-and useful when documents have no clear structure.
-
-Its advantage is that chunk sizes are relatively uniform, which helps
-predict embedding cost and the number of tokens sent to the LLM. Its main
-drawback is that it can cut across sentences, tables, or complete ideas.
-A concept may be split into two chunks, reducing retrieval quality and
-leaving the LLM without enough context when generating content.
-
-In the proposed system, fixed-size chunking is suitable as a fallback when
-documents have no headings, the parser cannot extract structure, or the
-input is plain text.
-
-\subsection{Heading-based Chunking}
-\label{subsec:heading-based-chunking}
-
-Heading-based Chunking divides documents by structural headings such as
-chapter, section, subsection, or slide title. This is suitable for
-academic materials because content is usually organized by topic. When
-chunks follow headings, each chunk is more likely to contain a relatively
-complete knowledge unit.
-
-For example, a document with this structure:
-
-\begin{itemize}
-    \item Chapter 1: Overview
-    \item 1.1 Basic concepts
-    \item 1.2 Illustrated examples
-\end{itemize}
-
-The system can create chunks by section and store \texttt{heading\_path}
-to know the chunk's location. This metadata is important for citation,
-review UI, and chapter-based retrieval.
-
-The limitation of heading-based chunking is its dependence on source
-document quality. If a PDF has no clear heading structure, or slides use
-inconsistent styles, the system must fall back to paragraph-, sentence-,
-or size-based chunking.
-
-\subsection{Semantic Chunking}
-\label{subsec:semantic-chunking}
-
-Semantic Chunking divides text based on changes in meaning between
-paragraphs. Instead of relying only on token count or headings, the
-system analyzes sentence/paragraph embeddings to find split points when
-the topic changes. In theory, semantic chunking creates more natural
-chunks and preserves semantic integrity better.
-
-However, semantic chunking is more expensive because it requires
-sentence- or paragraph-level embeddings before deciding boundaries. It is
-also harder to debug: instructors and developers cannot easily predict
-why the system split at a specific location. Therefore, in this system,
-semantic chunking is more suitable as a later quality optimization, while
-the MVP prioritizes heading-based chunking with fallback.
-
-\subsection{Sliding Window and Overlap}
-\label{subsec:sliding-window-overlap}
-
-Sliding Window divides text into fixed-size windows that move by a fixed
-step. Overlap is the repeated part between two consecutive chunks. For
-example, if chunk size is 800 tokens and overlap is 100 tokens, the next
-chunk repeats the final 100 tokens of the previous chunk.
-
-Overlap reduces the risk of losing context at chunk boundaries. This is
-important in academic documents, because a definition may appear at the
-end of one section while its example appears at the beginning of the next.
-Without overlap, retrieval may miss relevant information.
-
-However, overlap also increases token count, embedding cost, and duplicate
-retrieval results. Therefore, overlap must be just enough. In the proposed
-system, sliding window is mainly used when a heading section is too long
-or when falling back for unstructured documents.
-
-\subsection{Trade-off in Chunk Design}
-\label{subsec:tradeoff-thiet-ke-chunk}
-
-Chunk design is one of the most important decisions in a RAG pipeline. If
-chunks are too short, retrieval can be precise at sentence level but may
-lack enough context for the LLM to generate answers or quizzes. If chunks
-are too long, they preserve more context but can dilute content, increase
-token cost, and make semantic search less sharp.
-
-\begin{longtable}{|p{3cm}|p{4.2cm}|p{6.8cm}|}
-\caption{Trade-offs in chunk design}
-\label{tab:chunking-tradeoff}\\
-\hline
-\textbf{Factor} & \textbf{If too low/small} & \textbf{If too high/large} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Factor} & \textbf{If too low/small} & \textbf{If too high/large} \\
-\hline
-\endhead
-Chunk size & Lacks context, hard to generate questions with sufficient explanation. & Dilutes content, reduces retrieval precision, increases LLM tokens. \\
-\hline
-Overlap & Information can be lost at chunk boundaries. & More chunks, higher embedding cost, duplicate results. \\
-\hline
-Top-K count & Relevant chunks may be missed. & Long prompt, noisy context, higher cost and latency. \\
-\hline
-Heading depth & Chunks are too broad if only high-level headings are used. & Chunks are too fragmented if split by too small headings. \\
-\hline
-Source metadata & Citation and review are difficult if metadata is poor. & Overly complex metadata increases storage and synchronization cost. \\
-\hline
-\end{longtable}
-
-For academic documents, a suitable strategy is to prioritize
-heading-based chunking and then apply sliding window for overly long
-sections. Each chunk must store at least \texttt{document\_id},
-\texttt{chunk\_id}, \texttt{heading\_path}, page or timestamp position,
-language, and publish/review state. These metadata are the foundation for
-RAG, GraphRAG, curriculum-aware retrieval, and human-in-the-loop review.
-
-\section{Vector Embedding and Semantic Search}
-\label{sec:vector-embedding-semantic-search}
-
-Vector embedding represents text as numeric vectors in a high-dimensional
-space. Instead of direct keyword matching, the system compares the meaning
-of a user question and document chunks through vector distance or
-similarity. This approach is the foundation of semantic search, dense
-retrieval, and many modern RAG architectures
-\cite{karpukhin2020dpr,lewis2020rag}.
-
-In the proposed LMS system, embeddings are generated for document chunks,
-video transcripts, published flashcards/quizzes, and user queries. When a
-learner searches or asks the AI Tutor Chatbot, the system converts the
-query into a vector, retrieves the most relevant chunks, and uses them as
-the basis for displaying results or providing context to the LLM.
-Therefore, embedding quality directly affects semantic search, citation,
-chatbot answers, and source-grounded quiz generation.
-
-\subsection{Embedding Models}
-\label{subsec:embedding-models}
-
-An embedding model receives text and maps it to a fixed-dimensional vector.
-Modern semantic representation models are often based on Transformers,
-inherit contextual-representation ideas from BERT, and are further
-optimized for sentence comparison, passage retrieval, or document search
-\cite{devlin2019bert,reimers2019sbert}.
-
-For semantic search, embeddings should place semantically similar passages
-near each other even if they do not share the same keywords. For example,
-the query ``how the system generates questions based on output standards''
-should retrieve chunks about Learning Outcome, Bloom level, and quiz
-generation even if the document does not contain that exact phrase.
-
-Two model groups are common. The first is bi-encoder, where query and
-document are encoded independently; this is suitable for large-scale
-search because document vectors can be computed ahead of time and stored
-in a vector database. The second is cross-encoder, where query and
-document are passed into the model together for relevance scoring; it is
-usually more accurate but slower, so it is better for reranking a small
-top-K result set instead of searching the whole corpus.
-
-In the proposed system, bi-encoder is the main choice for the MVP because
-it fits the asynchronous pipeline: when a document or transcript is
-chunked, the system creates embeddings once and stores them in Qdrant.
-Cross-encoder or LLM reranker can be added later to improve results for
-chatbot or Learning Outcome-based quiz generation.
-
-\subsection{Similarity Search}
-\label{subsec:similarity-search}
-
-Similarity search finds vectors closest to the query vector. For each
-query, the system creates an embedding, compares it with stored chunk
-vectors, and returns the top-K results with the highest similarity. Common
-metrics include cosine similarity, dot product, and Euclidean distance.
-The metric choice depends on how the embedding model was trained and how
-vectors are normalized.
-
-Cosine similarity measures the angle between two vectors and is useful
-when comparing semantic direction rather than vector magnitude. Dot
-product is often used when vectors are normalized or the model is trained
-directly for inner-product scoring. Euclidean distance measures geometric
-distance between two points in vector space. Although the formulas differ,
-the common goal is to rank chunks by relevance to the query.
-
-In an LMS, similarity search should not rely only on vector scores.
-Results must combine metadata filters such as course, chapter, publish
-state, user role, and Learning Outcome. For example, learners can only
-retrieve published content in their own course, while instructors may also
-search draft content for review. Combining vector similarity and metadata
-filtering makes semantic search both meaningful and compliant with
-business rules.
-
-\subsection{Approximate Nearest Neighbor}
-\label{subsec:approximate-nearest-neighbor}
-
-When the number of chunks is small, exact search can compare the query
-vector with every vector in the database. However, when the number grows
-to hundreds of thousands or millions, linear search becomes expensive and
-cannot meet latency requirements. Approximate Nearest Neighbor (ANN)
-solves this by finding approximate nearest vectors at lower cost than
-exact search.
-
-Common ANN approaches include inverted file indexes, product quantization,
-and graph-based indexes such as HNSW. HNSW builds a multi-layer graph in
-which search moves through nodes progressively closer to the query vector.
-Many modern vector databases use or support HNSW because it balances query
-speed, retrieval accuracy, and scalability
-\cite{malkov2018hnsw,johnson2019faiss}.
-
-ANN always has a trade-off between speed and accuracy. If the configuration
-prioritizes speed, the system may miss some relevant chunks; if it
-prioritizes accuracy, latency and compute cost increase. Therefore, in the
-proposed system, top-K, index type, and search configuration should be
-evaluated with a test query set instead of chosen by intuition. For the
-MVP, Qdrant acts as the vector database storing embeddings, metadata, and
-ANN retrieval for documents and video transcripts.
-
-\subsection{Retrieval Metrics}
-\label{subsec:retrieval-metrics}
-
-Retrieval metrics evaluate whether semantic search retrieves the correct
-sources. This is important because if retrieval is wrong, the LLM in RAG
-may answer without evidence or generate quizzes from unsuitable chunks.
-Benchmarks such as BEIR and MTEB show that retrieval evaluation should
-cover many tasks, data domains, and query types
-\cite{thakur2021beir,muennighoff2023mteb}.
-
-Common metrics include Recall@K, Precision@K, MRR, and nDCG. Recall@K
-measures whether the correct document appears in the first K results; it
-is suitable for RAG because the LLM only needs to receive at least a few
-correct chunks in context. Precision@K measures how many top-K results
-are actually relevant, helping detect noisy context. MRR emphasizes the
-rank of the first correct result, while nDCG considers both ranking and
-multi-level relevance.
-
-\begin{longtable}{|p{3cm}|p{4.2cm}|p{6.8cm}|}
-\caption{Retrieval evaluation metrics in semantic search}
-\label{tab:retrieval-metrics}\\
-\hline
-\textbf{Metric} & \textbf{Meaning} & \textbf{Application in the system} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Metric} & \textbf{Meaning} & \textbf{Application in the system} \\
-\hline
-\endhead
-Recall@K & Checks whether the correct document/chunk is in top-K. & Evaluates whether chatbot or quiz generator receives enough relevant sources. \\
-\hline
-Precision@K & Measures the proportion of truly relevant top-K results. & Reduces noisy context and limits wrong chunks in prompts. \\
-\hline
-MRR & Measures the rank of the first correct result. & Prioritizes the best source in search UI or RAG context. \\
-\hline
-nDCG@K & Evaluates ranking when results have multiple relevance levels. & Suitable when instructors grade relevance as high, medium, low. \\
-\hline
-\end{longtable}
-
-For this project, the retrieval evaluation set should include sample
-questions for each course, correct chunks labeled by instructors or
-developers, embedding/index/top-K configurations, and measured Recall@K,
-Precision@K, and MRR. These metrics evaluate semantic search itself and
-also support comparisons when changing chunking strategy, embedding model,
-reranker, or vector database configuration.
-
-\section{Learning Management System Integration Standards}
-\label{sec:lms-integration-standards}
-
-In the digital-education ecosystem, a learning tool rarely works alone.
-It usually needs to integrate with an LMS such as Moodle, Canvas, or Open
-edX to receive course, user, role, assignment, and grade information. If
-each LMS required a separate integration mechanism, development and
-maintenance cost would increase significantly. Therefore, integration
-standards such as Learning Tools Interoperability (LTI), OAuth2, and
-OpenID Connect are used to standardize how LMS platforms connect with
-external learning tools \cite{lti-advantage,openedx-lti}.
-
-For this project, the micro-content, quiz, and AI Tutor Chatbot system is
-treated as an external learning tool. The LMS is the main platform for
-managing courses and learners, while the proposed system provides
-specialized AI functions. This approach prevents dependence on a single
-LMS while still allowing the system to receive course context, enforce
-user authorization, and return learning results to the LMS when needed.
-
-\subsection{Learning Tools Interoperability (LTI)}
-\label{subsec:lti}
-
-Learning Tools Interoperability (LTI) is a standard developed by 1EdTech
-to allow LMS platforms to connect with external learning tools. In the
-LTI model, the LMS is usually called the platform, and the external
-application is called the tool. When a user clicks a link inside the LMS,
-the platform initiates a launch and sends the tool the necessary
-information such as user identity, course, role, and resource link.
-
-LTI solves three main problems. First, it provides single sign-on so users
-do not need to log in again to the tool. Second, it transmits learning
-context so the tool knows which course, lesson, or activity the user is
-currently in. Third, it standardizes LMS--tool communication, allowing the
-same tool to integrate with multiple LMS platforms if they support LTI.
-
-In the proposed system, LTI launch opens the learner interface or the
-instructor interface from the LMS. After a valid launch, the system
-creates an internal session, maps the LMS user to a system account, and
-determines access rights. For example, instructors can upload documents,
-review, and publish content; learners can only view published content,
-take quizzes, and interact with the chatbot within the course scope.
-
-\subsection{LTI 1.3 and Advantage Services}
-\label{subsec:lti13-advantage-services}
-
-LTI 1.3 is the modern version of LTI, using security mechanisms based on
-OAuth2, OpenID Connect, and JSON Web Token. Compared with older LTI
-versions based on OAuth 1.0, LTI 1.3 better standardizes login, signing,
-claims in ID tokens, and registration information between platform and
-tool.
-
-LTI Advantage is a set of extended services built on LTI 1.3. These
-services allow a tool not only to be launched from the LMS but also to
-interact more deeply with it. Three important capability groups are Deep
-Linking, which allows the tool to create or select content to place in
-the LMS; Assignment and Grade Services, which synchronize assignments,
-scores, and submission states; and Names and Role Provisioning Services,
-which retrieve membership lists and roles in a learning context.
-
-\begin{longtable}{|p{3.5cm}|p{4.2cm}|p{6.3cm}|}
-\caption{LTI Advantage services related to the system}
-\label{tab:lti-advantage-services}\\
-\hline
-\textbf{Service} & \textbf{Purpose} & \textbf{Application in this project} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Service} & \textbf{Purpose} & \textbf{Application in this project} \\
-\hline
-\endhead
-Deep Linking & Select or create content from the tool to attach to the LMS. & Instructors insert flashcard sets, quizzes, or chatbot activities into a course. \\
-\hline
-Assignment and Grade Services & Synchronize assignments, grades, and result states. & Send quiz scores or micro-learning completion states back to the LMS. \\
-\hline
-Names and Role Provisioning Services & Retrieve learners and roles in a context. & Support authorization, class analytics, and learner-list synchronization. \\
-\hline
-\end{longtable}
-
-In the MVP, the system can prioritize LTI launch and Deep Linking for the
-basic learning flow. AGS and NRPS can be implemented incrementally when
-grade synchronization, class rosters, or learning dashboards need LMS
-integration.
-
-\subsection{OAuth2 and OpenID Connect in LMS}
-\label{subsec:oauth2-oidc-lms}
-
-OAuth2 is an authorization framework that allows an application to access
-resources on behalf of a user or system within granted scopes. OpenID
-Connect (OIDC) extends OAuth2 to support identity authentication, usually
-returning the authentication result as an ID token. LTI 1.3 uses OIDC to
-perform the login flow between LMS and tool, and uses JWT to transmit
-signed claims.
-
-During LTI launch, the tool should not trust data sent from the browser
-before verification. The tool must validate issuer, audience, nonce,
-message type, deployment id, JWT signature, and token expiration. These
-checks ensure that the launch request really comes from the registered
-LMS, has not been replayed, and is intended for the correct tool.
-
-In the proposed system, after OIDC verification succeeds, the backend
-creates a server-side internal session. This session stores necessary
-information such as user id, role, course id, resource link id, and
-expiration. Business APIs such as upload, review, publish, search,
-chatbot, and quiz submission rely on this session for access control
-instead of trusting client-submitted data.
-
-\subsection{Deep Linking}
-\label{subsec:deep-linking}
-
-Deep Linking is an LTI Advantage service that allows instructors to
-select or create content in the tool and return it to the LMS as a
-learning link. Instead of manually copying URLs or configuring resources,
-the LMS can open the tool in content-selection mode; the tool then returns
-one or more content items for the LMS to attach to the course.
-
-In the proposed system, Deep Linking fits the instructor AI-material
-creation flow. After uploading documents and reviewing content, the
-instructor can select a flashcard set, quiz, lesson card set, or chatbot
-activity to insert into an LMS module. When learners open that activity,
-the LMS performs an LTI launch with the corresponding resource link, so
-the system knows what content to display.
-
-Deep Linking also reduces UI dependence. The LMS remains the main place
-for course organization and navigation, while the AI system is responsible
-for creating, managing, and distributing specialized content. This aligns
-with the project goal of building an AI tool that can be integrated into
-an LMS instead of replacing the entire LMS.
-
-\subsection{Assignment and Grade Services (AGS)}
-\label{subsec:assignment-grade-services}
-
-Assignment and Grade Services (AGS) allow a tool to exchange score and
-submission-state information with the LMS. On the LMS side, an activity
-can have a corresponding line item in the gradebook. On the tool side,
-after a learner completes a quiz or learning activity, the tool can send
-the score back to the LMS through that line item.
-
-In this project, AGS can be used for automatically generated quizzes or
-micro-learning completion activities. For example, when a learner takes a
-quiz, the system stores an internal submission containing answers, score,
-time, and question sources. If the activity is linked to the LMS
-gradebook, the backend sends the score back through AGS. Instructors can
-therefore continue viewing grades in the familiar LMS, while the AI system
-retains richer data for analytics.
-
-It is important to distinguish grading data from learning-analytics data.
-The LMS usually only needs final score, completion state, or submission
-time. The proposed system needs to store additional details such as
-questions, Bloom levels, Learning Outcomes, attempt count, response time,
-and answer explanations to evaluate learning quality. Therefore, AGS is
-the official grade-synchronization channel, not a replacement for the
-internal analytics database.
-
-\subsection{LMS Interoperability Architecture}
-\label{subsec:lms-interoperability-architecture}
-
-LMS integration architecture must clearly separate LMS communication
-standards from core business logic. If upload, review, semantic search, or
-quiz logic depends directly on one LMS-specific API, the system becomes
-difficult to extend to Moodle, Canvas, Open edX, or other platforms.
-Therefore, the system should place LTI/OIDC/AGS in an adapter layer, while
-the domain/application core works with abstract concepts such as user,
-role, course, activity, and grade result.
-
-A suitable integration architecture for this project includes:
-
-\begin{itemize}
-    \item \textbf{LMS Platform:} Moodle, Canvas, or Open edX, where
-          courses, users, and learning navigation are managed.
-    \item \textbf{LTI/OIDC Adapter:} handles login initiation, launch
-          validation, JWT claims, deployment configuration, and session
-          mapping.
-    \item \textbf{Deep Linking Adapter:} creates content items so the LMS
-          can insert flashcards, quizzes, or chatbot activities into a
-          course.
-    \item \textbf{AGS Adapter:} synchronizes quiz score, completion
-          state, or score back to the LMS gradebook.
-    \item \textbf{Application Core:} contains use cases for upload,
-          processing, review, publish, semantic search, chatbot, quiz, and
-          analytics.
-\end{itemize}
-
-\begin{table}[H]
-    \centering
-    \caption{Data mapping between LMS and the proposed system}
-    \label{tab:lms-data-mapping}
-    \begin{tabular}{p{4cm}p{4.2cm}p{5.3cm}}
-        \toprule
-        \textbf{Data from LMS} & \textbf{Object in system} & \textbf{Usage purpose} \\
-        \midrule
-        User claim & User / Account & Identify identity and create session. \\
-        Role claim & Role / Permission & Authorize instructors, learners, and administrators. \\
-        Context claim & Course / Class context & Limit content by course. \\
-        Resource link & Learning activity & Open the correct flashcard, quiz, or chatbot activity. \\
-        Line item & Grade mapping & Send score or completion state through AGS. \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-With this organization, LMS integration becomes a boundary layer of the
-system. When changing LMS or adding a new platform, the team mainly
-updates adapters and deployment configuration, while core AI use cases
-remain stable. This is an important condition for deploying the system in
-many training environments without rewriting the document processing,
-semantic search, or AI Tutor Chatbot pipelines.
-
-\section{Knowledge Graph and Curriculum Mapping}
-\label{sec:knowledge-graph-curriculum-mapping}
-
-In an AI-based learning system, content does not only exist as isolated
-text chunks. Each document passage, video transcript, flashcard, or quiz
-question is usually related to a chapter, a concept, a Learning Outcome,
-and a specific assessment activity. Knowledge Graphs model these entities
-and their relationships as nodes and edges, supporting retrieval, source
-explanation, and structured learning-progress analytics
-\cite{hogan2021knowledgegraphs}.
-
-Curriculum Mapping links learning content with curriculum structure,
-especially Learning Outcomes, topics, and assessments. In this project,
-Curriculum Mapping helps the system understand which Outcome a chunk
-supports, which competency a quiz measures, and which knowledge group a
-learner is weak in. It is the foundation for Bloom-level quiz generation,
-learning analytics dashboards, and later adaptive learning. This approach
-aligns with constructive alignment and curriculum mapping in educational
-design, where learning objectives, learning activities, and assessment
-must be explicitly connected
-\cite{biggs1996constructive,harden2001curriculum}.
-
-\subsection{Learning Outcome Graph}
-\label{subsec:learning-outcome-graph}
-
-The Learning Outcome Graph represents relationships among course,
-chapter, learning outcomes, concepts, document chunks, and assessment
-questions. Instead of storing a Learning Outcome as an isolated text
-field, the system models it as a node connected to other nodes. This
-representation fits education because learning content is hierarchical
-and contains many cross-relations.
-
-In the proposed system, important nodes include \texttt{Course},
-\texttt{Chapter}, \texttt{LearningOutcome}, \texttt{Concept},
-\texttt{Chunk}, \texttt{Flashcard}, \texttt{QuizQuestion}, and
-\texttt{Assessment}. Edges express relations such as course contains
-chapter, chapter has Learning Outcome, chunk supports Learning Outcome,
-quiz measures Learning Outcome, or concept appears in chunk. These
-relations can be created from the course syllabus, document headings,
-user-provided metadata, and automatic extraction results.
-
-\begin{longtable}{|p{3.2cm}|p{4.2cm}|p{6.6cm}|}
-\caption{Main relationships in the Learning Outcome Graph}
-\label{tab:learning-outcome-graph-relations}\\
-\hline
-\textbf{Relationship} & \textbf{Meaning} & \textbf{Application in the system} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Relationship} & \textbf{Meaning} & \textbf{Application in the system} \\
-\hline
-\endhead
-Course--Chapter & A course consists of many chapters or modules. & Filter content by LMS course structure. \\
-\hline
-Chapter--LearningOutcome & Each chapter supports one or more outcomes. & Generate quizzes and report results by LO. \\
-\hline
-Chunk--LearningOutcome & A document chunk provides evidence for an LO. & Retrieve the right source when chatbot answers or quizzes are generated. \\
-\hline
-QuizQuestion--LearningOutcome & A question assesses one or more LOs. & Analyze learner weaknesses by outcome. \\
-\hline
-Concept--Chunk & A concept appears in one or more chunks. & Support search, review recommendation, and GraphRAG expansion. \\
-\hline
-\end{longtable}
-
-The Learning Outcome Graph does not have to be complete in the MVP. The
-first phase can start with basic relations among course, chapter, LO, and
-chunk. As the system collects quiz submissions, chatbot interactions, and
-instructor feedback, the graph can be enriched to reflect the knowledge
-structure and learner mastery more accurately.
-
-\subsection{Curriculum-aware Learning}
-\label{subsec:curriculum-aware-learning}
-
-Curriculum-aware Learning organizes the learning experience according to
-curriculum structure and Learning Outcomes, instead of only relying on a
-document list or upload order. When the system knows which content belongs
-to which LO, it can help learners study toward specific objectives and
-help instructors evaluate outcome achievement.
-
-In the proposed system, Curriculum-aware Learning appears in three main
-flows. First, when generating flashcards and quizzes, the prompt can
-include LO, Bloom level, and chapter so the LLM creates pedagogically
-aligned content. Second, when learners search or ask the chatbot,
-retrieval can prioritize chunks belonging to the LO or chapter being
-studied. Third, learning analytics can aggregate quiz results by LO to
-identify knowledge groups that the learner or class needs to review.
-
-A typical example is quiz generation by outcome. The instructor selects
-an LO in the syllabus, the system retrieves chunks supporting that LO, and
-then asks the LLM to generate questions at the appropriate Bloom level.
-Each question is stored with \texttt{lo\_id}, \texttt{bloom\_level},
-\texttt{source\_chunk\_id}, and review state. When learners take the quiz,
-scores can be aggregated by LO to build a progress dashboard.
-
-The curriculum-aware approach also reduces the risk of generating content
-that drifts away from the objective. If the system relies only on general
-similarity search, a short query may retrieve chunks about a similar topic
-but not the correct outcome. Combining curriculum metadata allows the
-system to limit or boost sources that better match teaching objectives.
-
-\subsection{Metadata Strategy}
-\label{subsec:metadata-strategy}
-
-Metadata Strategy defines what information the system must store for
-traceability, retrieval, review, publishing, and AI-quality evaluation.
-In RAG and curriculum mapping, metadata is as important as text content
-because it records where a chunk comes from, which course it belongs to,
-which LO it relates to, and whether learners are allowed to see it.
-
-In the proposed system, metadata should be organized into multiple layers.
-The source layer includes \texttt{document\_id}, \texttt{file\_type},
-\texttt{page}, \texttt{timestamp}, or \texttt{heading\_path}. The
-pedagogical layer includes \texttt{course\_id}, \texttt{chapter\_id},
-\texttt{learning\_outcome\_id}, \texttt{bloom\_level}, and
-\texttt{difficulty}. The operational layer includes
-\texttt{pipeline\_status}, \texttt{parser\_version},
-\texttt{embedding\_model}, \texttt{prompt\_version},
-\texttt{review\_status}, and \texttt{publish\_status}.
-
-\begin{table}[H]
-    \centering
-    \caption{Metadata strategy for curriculum-aware retrieval}
-    \label{tab:metadata-strategy-curriculum}
-    \footnotesize
-    \begin{tabularx}{\textwidth}{
-        >{\raggedright\arraybackslash}p{2.7cm}
-        >{\raggedright\arraybackslash}p{4.2cm}
-        >{\raggedright\arraybackslash}X}
-        \toprule
-        \textbf{Metadata group} & \textbf{Representative fields} & \textbf{How the system uses it} \\
-        \midrule
-        Source location
-            & \texttt{source\_type}, \texttt{document\_id}, \texttt{page},
-              \texttt{heading\_path}, \texttt{start\_ms}, \texttt{end\_ms}
-            & Shows citations in generated cards, quiz explanations, and
-              chatbot answers; lets instructors open the original page or
-              video timestamp during review. \\
-        \midrule
-        Curriculum scope
-            & \texttt{course\_id}, \texttt{chapter\_id}, \texttt{lo\_id},
-              \texttt{assessment\_id}
-            & Applies hard filters so retrieval stays inside the launched
-              Canvas course and the selected chapter/LO; prevents chunks from
-              unrelated courses from entering the RAG context. \\
-        \midrule
-        Pedagogical intent
-            & \texttt{bloom\_level}, \texttt{difficulty},
-              \texttt{content\_type}, \texttt{learning\_goal}
-            & Guides quiz generation, distractor design, and micro-content
-              type selection; supports later analysis of learner performance
-              by LO and Bloom level. \\
-        \midrule
-        AI operation
-            & \texttt{parser\_version}, \texttt{chunker\_version},
-              \texttt{embedding\_model}, \texttt{prompt\_version}
-            & Records which pipeline version produced a chunk or generated
-              item, making evaluation reproducible after changing models,
-              prompts, or chunking strategy. \\
-        \midrule
-        Access and lifecycle
-            & \texttt{review\_status}, \texttt{publish\_status},
-              \texttt{visibility}, \texttt{updated\_at}
-            & Controls whether a chunk can be shown to learners, included in
-              chatbot retrieval, or restricted to instructor-only review
-              before publication. \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-Metadata must be stored consistently in both the metadata store and the
-vector database. The vector database uses metadata for retrieval filters,
-while PostgreSQL or graph store keeps more detailed relationships for
-review, analytics, and audit. The key principle is that every AI-generated
-content item must be traceable back to its source: document, chunk,
-prompt, model, and pipeline version.
-
-\subsection{Graph-based Retrieval}
-\label{subsec:graph-based-retrieval}
-
-Graph-based Retrieval combines vector similarity with graph relationships.
-Vector search finds chunks semantically close to the query, while the
-graph expands or filters results based on relationships such as same
-Learning Outcome, same chapter, same concept, or same assessment. This is
-suitable for educational systems because learner questions often depend
-on a specific course context, not only on general linguistic meaning.
-
-A graph-based retrieval flow can have four steps. First, the system
-identifies context from LMS or UI, for example course, chapter, resource
-link, or target LO. Next, the query is embedded and top-K chunks are
-retrieved from the vector database. Then, the system uses the graph to
-filter, expand, or rerank chunks according to curriculum relationships.
-Finally, chunks are sent to the chatbot or quiz generator prompt with
-citations and source metadata.
-
-Graph-based retrieval can be implemented at several levels. At the simple
-level, the system uses metadata filters such as \texttt{course\_id},
-\texttt{chapter\_id}, and \texttt{publish\_status}. At a more advanced
-level, it queries the graph for chunks belonging to related LOs, nearby
-concepts, or questions that previously assessed the same outcome. At a
-complete level, the graph supports reranking and explanation of why a
-source was selected.
-
-\begin{longtable}{|p{3.2cm}|p{4.5cm}|p{6.3cm}|}
-\caption{Role of graph in retrieval flows}
-\label{tab:graph-based-retrieval-roles}\\
-\hline
-\textbf{Flow} & \textbf{Graph usage} & \textbf{Benefit} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Flow} & \textbf{Graph usage} & \textbf{Benefit} \\
-\hline
-\endhead
-Semantic Search & Filter by course, chapter, LO, and publish state. & Results match learning context and access permissions. \\
-\hline
-AI Tutor Chatbot & Expand context with chunks from the same LO or related concepts. & Answers become more complete while remaining verifiable. \\
-\hline
-Quiz Generation & Prioritize chunks supporting the target LO and desired Bloom level. & Questions align with outcomes and are easier to review/evaluate. \\
-\hline
-Learning Analytics & Aggregate submissions by LO, chapter, and concept. & Detect difficult content and recommend evidence-based review. \\
-\hline
-\end{longtable}
-
-In the MVP, graph-based retrieval can begin with metadata filters and
-basic chunk--LO relations. As data and evaluation needs increase, the
-system can add a graph database or graph index to support more complex
-relationship queries. The important point is to design the data from the
-beginning to preserve \texttt{source\_chunk\_id},
-\texttt{learning\_outcome\_id}, and related metadata, so that future
-GraphRAG expansion does not require reprocessing all data.
-
-\section{Speech-to-Text and Video AI}
-In a modern LMS enhanced by Generative AI, Speech-to-Text and Video AI
-are foundational technologies. They digitize, extract, and structure
-multimedia data (lecture video and audio) into text streams and metadata
-that Large Language Models can understand and process, thereby enabling
-micro-content and quiz generation.
-
-\subsection{Whisper}
-Whisper is an advanced open-source Automatic Speech Recognition (ASR)
-system based on the Transformer architecture developed by OpenAI
-\cite{radford2023robust}.
-\begin{itemize}
-    \item \textbf{Mechanism:} The model is trained on hundreds of
-          thousands of hours of multilingual audio, allowing it to
-          transcribe audio into text with high accuracy. It handles
-          background noise, diverse accents, and complex technical terms
-          well.
-    \item \textbf{Role in LMS:} Whisper digitizes the entire spoken
-          lecture into raw transcript and provides sentence-level
-          timestamps, creating the foundation for later semantic
-          processing.
-\end{itemize}
-
-\subsection{Transcript Alignment}
-Transcript Alignment refines transcript timestamps so text aligns with
-audio/video at word level \cite{mcauliffe2017montreal}.
-\begin{itemize}
-    \item \textbf{Core technology:} Forced Alignment algorithms, such as
-          Wav2Vec2 \cite{baevski2020wav2vec} or WhisperX
-          \cite{bain2023whisperx}, synchronize each word with the exact
-          millisecond at which it is spoken in the original video.
-    \item \textbf{Role in LMS:} This process is crucial for real-time
-          temporal context. It allows the system to determine exactly when
-          a concept is taught, enabling the LMS to pause the video at the
-          right moment for Pop-up Quiz insertion or interactive
-          transcript features.
-\end{itemize}
-
-\subsection{Video Segmentation}
-Video Segmentation divides a long lecture video into shorter
-micro-learning clips, each focused on a specific academic topic or
-concept \cite{galanopoulos2020lecture}.
-\begin{itemize}
-    \item \textbf{Mechanism:} Segmentation combines several analysis streams:
-    \begin{itemize}
-        \item \textit{Semantic Text Segmentation:} uses LLMs to analyze
-              transcript semantics and identify topic shifts.
-        \item \textit{Visual Cues:} applies Computer Vision to detect
-              slide changes, scene cuts, or board interactions.
-        \item \textit{Audio Pauses:} identifies intentionally long pauses
-              in the instructor's speech.
-    \end{itemize}
-    \item \textbf{Role in LMS:} The output is independent micro-content
-          video segments. Each segment is then automatically summarized,
-          tagged, and titled by AI to optimize personalized learning.
-\end{itemize}
-
-\subsection{Multimodal Learning Pipeline}
-The Multimodal Learning Pipeline integrates multiple data streams to
-provide the richest context for Generative AI \cite{baltrusaitis2018multimodal}.
-\begin{itemize}
-    \item \textbf{Overall architecture:}
-    \begin{enumerate}
-        \item \textbf{Audio stream:} data passes through Whisper and
-              Transcript Alignment to create word-level timestamped text.
-        \item \textbf{Video-frame stream:} data passes through Computer
-              Vision and OCR to extract text from lecture slides and
-              record visual transition events.
-        \item \textbf{Multimodal fusion:} spoken transcript and slide text
-              are tightly synchronized on the same timeline to form a
-              shared metadata base.
-        \item \textbf{Generative AI processing:} the multimodal metadata
-              block is passed into an LLM (with multimodal support) along
-              with Prompt Engineering instructions to automatically
-              generate quiz questions and segment videos logically.
-    \end{enumerate}
-    \item \textbf{Role in LMS:} Multimodal fusion prevents the LLM from
-          missing important information when instructors explain using
-          visual elements, improving the accuracy of micro-content and
-          quiz context.
-\end{itemize}
+    \begin{tikzpicture}[
+        node distance=0.75cm and 0.9cm,
+        box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum width=3.1cm, minimum height=0.95cm, fill=blue!4},
+        check/.style={draw, diamond, aspect=2.1, align=center, font=\footnotesize, inner sep=2pt, fill=yellow!10},
+        safe/.style={draw, rounded corners, align=center, font=\footnotesize, minimum width=3.0cm, minimum height=0.95cm, fill=green!7},
+        warn/.style={draw, rounded corners, align=center, font=\footnotesize, minimum width=3.0cm, minimum height=0.95cm, fill=red!6},
+        arrow/.style={->, >=stealth, thick}
+    ]
+        \node[box] (gen) {LLM Generates\\Manim Code (\texttt{MANIM\_AUTO})};
+        \node[check, below=of gen] (ast) {Passes \texttt{AST} Guard\\\& LaTeX Check?};
+        \node[box, right=1.3cm of ast] (repair) {Structured Feedback\\to LLM (Retry $\le 3$)};
+        \node[check, below=of ast] (render) {Isolated Subprocess\\Render ($\le 60$\,s) OK?};
+        \node[safe, left=1.3cm of render] (ok) {Verified MP4 Ready\\for Step-Sync TTS};
+        \node[warn, below=of render] (fb) {Safe Slide Fallback\\(\texttt{FLAGGED}, No Crash)};
+
+        \draw[arrow] (gen) -- (ast);
+        \draw[arrow] (ast) -- node[right, font=\scriptsize] {Yes} (render);
+        \draw[arrow] (ast) -- node[above, font=\scriptsize] {No} (repair);
+        \draw[arrow] (repair) |- (gen);
+        \draw[arrow] (render) -- node[above, font=\scriptsize] {Yes} (ok);
+        \draw[arrow] (render.east) -| node[pos=0.25, above, font=\scriptsize] {Error ($<3$)} (repair.south);
+        \draw[arrow] (render) -- node[right, font=\scriptsize] {Exhausted ($3/3$)} (fb);
+    \end{tikzpicture}
+    \caption{Guarded \texttt{MANIM\_AUTO} self-repair loop and deterministic fallback}
+    \label{fig:ast-self-repair-loop}
+\end{figure}
+
+\subsection{Neural Text-to-Speech (\texttt{Edge-TTS}) and Step-Level A/V Synchronization}
+\label{subsec:tts-step-sync}
+
+Traditional video pipelines render animation clips with fixed \texttt{run\_time}
+values and overlay narration afterward, causing cumulative timing drift when a
+spoken sentence is longer or shorter than the visual transition. To guarantee
+step-aligned pacing, our pipeline reverses this dependency via
+\texttt{manim\_step\_sync}:
+
+\begin{enumerate}
+    \item Narration audio for each logical step $i$ is synthesized first using
+          neural voices from \texttt{Edge-TTS} \cite{edgetts2024} (or
+          deterministic silent/fallback audio if external TTS fails), yielding
+          exact audio segment durations $\Delta t^{\text{audio}}_i$.
+    \item Each visual animation step and wait interval inside the Manim scene
+          is parameterized so its cumulative start timestamp
+          $t^{\text{visual}}_i$ tracks cumulative audio start
+          $t^{\text{audio}}_i = \sum_{j<i} \Delta t^{\text{audio}}_j$.
+    \item FFmpeg \cite{tomar2006converting} muxes the rendered silent video
+          stream with concatenated step audio and emits synchronized WebVTT
+          (\texttt{.vtt}) subtitles.
+\end{enumerate}
+
+Formally, across $N$ logical steps of a micro-video, we quantify the worst-case
+step-level drift $d_{\max}$ (in milliseconds) and normalized audio--visual
+synchronization score $\text{Sync}_{\text{AV}}$ as:
+\begin{equation}
+    d_{\max} = \max_{1 \le i \le N} \left| t^{\text{visual}}_i - t^{\text{audio}}_i \right| \times 1000,
+    \qquad
+    \text{Sync}_{\text{AV}} = \max\!\left(0,\; 1 - \frac{d_{\max}}{10000}\right).
+\end{equation}
+Maintaining $d_{\max} < 100\,\text{ms}$ ($\text{Sync}_{\text{AV}} > 0.99$)
+ensures visual highlights appear perceptually simultaneous with voiceover cues.
+
+\subsection{Model Context Protocol (\texttt{MCP}) for YouTube Transcript Grounding}
+\label{subsec:mcp-youtube}
+
+The Model Context Protocol (\texttt{MCP}) \cite{modelcontextprotocol2025}
+standardizes how application backends discover and invoke external tool
+servers over structured JSON interfaces. Rather than hardcoding fragile
+YouTube scraping logic inside Python AI workers or the NestJS API, external
+video search and caption extraction are encapsulated inside a dedicated Go
+\texttt{video-mcp} server exposing \texttt{get\_youtube\_transcript}. When an
+instructor attaches a YouTube segment bounded by \texttt{[startSec, endSec]},
+\texttt{core-api} fetches caption chunks via \texttt{video-mcp}, filters
+segments overlapping the chosen time interval, and passes the grounded
+transcript into \texttt{content\_generation\_worker} for \texttt{micro\_quiz}
+synthesis.
 
 \section{Technology Selection Rationale}
-\label{sec:technology-selection-rationale}
+\label{sec:tech-selection}
 
-This section does not repeat textbook definitions of common tools. The
-important point for this project is why each technology fits the proposed
-AI-enabled LMS architecture. The theoretical core of the chapter remains
-RAG, GraphRAG, chunking, Bloom-aware quiz generation, and LTI 1.3; the
-following technologies are implementation choices that support those
-foundations.
+Table~\ref{tab:c3-tech-rationale} summarizes the concrete technologies chosen
+for the scoped Phase-2 subsystem and their engineering justifications.
 
-\begin{itemize}
-    \item \textbf{FastAPI} \cite{ramirez2018fastapi}: selected for the Python
-          AI backend because it integrates naturally with parsing, embedding,
-          LLM, and video-processing libraries while supporting asynchronous
-          API calls.
-    \item \textbf{Go} \cite{golang2026}: selected for the video worker because
-          video processing requires robust subprocess orchestration, concurrent
-          task execution, and predictable resource usage around FFmpeg,
-          transcription, and media-cutting jobs.
-    \item \textbf{React + Next.js} \cite{vercel2024nextjs}: selected for
-          instructor and learner interfaces because the system needs
-          dashboard screens, review editors, quiz views, and LMS entry routes.
-    \item \textbf{PostgreSQL} \cite{postgresql2024}: selected as the main
-          relational store for users, courses, documents, attempts, review
-          states, and transactional learning data.
-    \item \textbf{Redis} \cite{carlson2013redis}: selected as the queue/cache
-          layer so upload, transcription, embedding, and LLM generation jobs
-          can run asynchronously.
-    \item \textbf{Qdrant} \cite{qdrant2024}: selected as the vector database
-          for RAG because it supports embedding search with metadata filters.
-    \item \textbf{Neo4j} \cite{neo4j2024}: selected for curriculum and
-          Learning Outcome relationships that support GraphRAG expansion.
-    \item \textbf{MinIO} \cite{minio2024}: selected for large media objects
-          such as lecture videos, extracted audio, rendered pages, and
-          generated files instead of storing them in PostgreSQL.
-    \item \textbf{gRPC} \cite{grpc2024}: selected for internal service calls
-          where typed contracts and efficient binary transport are useful
-          between web, core, and AI worker runtimes.
-    \item \textbf{Model Context Protocol (MCP)}
-          \cite{modelcontextprotocol2025}: selected for external AI tool
-          integration, especially the YouTube/video-search adapter, because it
-          standardizes how the system exposes tools and keeps third-party API
-          access behind a controlled adapter boundary.
-    \item \textbf{Docker} \cite{merkel2014docker}: selected to package the
-          mixed runtime stack consistently across local and deployment
-          environments.
-    \item \textbf{Document parsers (PyMuPDF, Docling, python-pptx,
-          python-docx)} \cite{mckennon2024pymupdf,docling2024,python_pptx2024,python_docx2024}:
-          selected as a complementary stack because instructor materials
-          arrive in heterogeneous formats; PyMuPDF handles fast text PDF
-          extraction, Docling preserves layout for math/table-heavy
-          documents, and the python-pptx/python-docx pair covers Office
-          inputs.
-    \item \textbf{FFmpeg + Whisper} \cite{tomar2006converting,radford2023robust}:
-          selected for the video pipeline because FFmpeg gives stable
-          OS-level media manipulation and Whisper provides robust
-          word-level timestamps required for transcript-aligned
-          micro-content cutting.
-\end{itemize}
+\begingroup
+\small
+\begin{longtable}{|p{3.0cm}|p{3.6cm}|p{7.9cm}|}
+\caption{Phase-2 technology selection rationale}
+\label{tab:c3-tech-rationale}\\
+\hline
+\textbf{Layer / Role} & \textbf{Selected Technology} & \textbf{Selection Rationale} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Layer / Role} & \textbf{Selected Technology} & \textbf{Selection Rationale} \\
+\hline
+\endhead
+Frontend Studio \& Player & Next.js (App Router, TypeScript) & Responsive interactive player UI, timeline/WebVTT caption controls, and seamless Studio preview workflows \cite{vercel2024nextjs}. \\
+\hline
+Core Business API \& ORM & NestJS + Prisma \cite{nestjs2024,prisma2024} & Modular TypeScript architecture, strict DTO validation, transactional Outbox persistence, and type-safe PostgreSQL access. \\
+\hline
+Async Queue \& Workers & Redis + BullMQ + Python \cite{carlson2013redis,bullmq2024} & Reliable background job orchestration for CPU/IO-heavy PDF parsing, LLM content generation, and Manim rendering. \\
+\hline
+PDF Parsing \& Light OCR & PyMuPDF + Docling + RapidOCR \cite{mckennon2024pymupdf,docling2024,rapidocr2024} & Fast native extraction with low-memory ONNX CPU fallback avoiding OOM crashes on 8\,GB WSL2 hosts. \\
+\hline
+Embedding \& Vector Store & \texttt{BAAI/bge-m3} (gRPC) + Qdrant \cite{chen2024bge,grpc2024,qdrant2024} & Strong Vietnamese/English retrieval quality with isolated gRPC embedding memory and metadata-filtered HNSW search. \\
+\hline
+Relational \& Object Storage & PostgreSQL + MinIO \cite{postgresql2024,minio2024} & ACID persistence for micro-content/progress tables paired with S3-compatible storage for MP4, WebVTT, and preview clips. \\
+\hline
+Animation, Voice \& Muxing & Manim + Edge-TTS + FFmpeg \cite{manim2024,edgetts2024,tomar2006converting} & Deterministic vector animation, natural neural narration, and frame-accurate A/V muxing with WebVTT export. \\
+\hline
+YouTube Media MCP & Go \texttt{video-mcp} \cite{golang2026,modelcontextprotocol2025} & Lightweight concurrent Go server isolating YouTube search and segment transcript extraction behind MCP. \\
+\hline
+LLM Routing & \texttt{ai-sdk} + Gemini & Unified provider catalog, dynamic model switching, and structured retry/self-repair integration \cite{google2024gemini}. \\
+\hline
+Containerization & Docker Compose \cite{merkel2014docker} & Reproducible multi-service deployment for APIs, workers, queues, databases, and \texttt{video-mcp}. \\
+\hline
+\end{longtable}
+\endgroup
 
-These choices are not the research contribution by themselves. Their role
-is to provide a practical execution environment for the core ideas: source
-grounding through RAG, structural retrieval through GraphRAG, pedagogical
-alignment through Bloom and Learning Outcomes, and LMS interoperability
-through LTI 1.3.
+\section{Chapter Summary}
+This chapter established the theoretical and technological foundations behind
+the Phase-2 Micro-Content Video and Interactive Quiz subsystem. Multimedia
+learning principles and the Predict--Observe--Explain strategy provide the
+pedagogical basis for role-structured conversational scripts and active-recall
+checkpoints; RAG with \texttt{BAAI/bge-m3} and lightweight \texttt{RapidOCR}
+enables source grounding under 8\,GB memory limits; and Manim paired with
+Python \texttt{AST} inspection, iterative self-repair, step-synced
+\texttt{Edge-TTS}, and \texttt{MCP} transcript extraction forms the engineering
+core detailed in Chapter~\ref{chap:phan-tich-thiet-ke}.

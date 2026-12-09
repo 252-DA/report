@@ -332,65 +332,85 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
 
 \begin{figure}[H]
     \centering
+    \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        node distance=0.85cm,
-        uc/.style={draw, ellipse, align=center, font=\footnotesize, minimum width=3.9cm, minimum height=0.82cm, fill=blue!4},
-        sys/.style={draw, rectangle, rounded corners, dashed, inner sep=12pt},
+        uc/.style={
+            draw=black!80,
+            ellipse,
+            align=center,
+            font=\footnotesize,
+            minimum width=6.2cm,
+            minimum height=1.05cm,
+            inner xsep=1pt,
+            inner ysep=1pt,
+            fill=blue!5
+        },
+        ext/.style={
+            draw=black!80,
+            rectangle,
+            rounded corners=4pt,
+            fill=orange!10,
+            align=center,
+            font=\footnotesize\bfseries,
+            minimum width=2.5cm,
+            minimum height=1.15cm
+        },
         actorlabel/.style={font=\footnotesize\bfseries, align=center},
-        rel/.style={->, >=stealth, thin},
-        extrel/.style={->, >=stealth, dashed, thin}
+        rel/.style={->, >=stealth, thin, draw=black!85},
+        extrel/.style={->, >=stealth, dashed, thin, draw=black!85}
     ]
         % System boundary box
-        \draw[rounded corners=6pt, thick, fill=gray!3] (-3.2,-6.5) rectangle (3.2,4.3);
-        \node[font=\small\bfseries] at (0,3.95) {Phase-2 Micro-Content Video \& Quiz Subsystem};
+        \draw[rounded corners=6pt, thick, fill=gray!4, draw=black!80] (-4.2,-7.95) rectangle (4.2,4.65);
+        \node[font=\small\bfseries, anchor=south] at (0,4.85) {Phase-2 Micro-Content Video \& Quiz Subsystem};
 
         % Instructor Use Cases (top 6)
-        \node[uc] (uc1) at (0,3.0) {\textbf{UC-IN-01:} Upload \& Ingest PDF (RapidOCR)};
-        \node[uc] (uc2) at (0,1.95) {\textbf{UC-IN-02:} Generate Script (\texttt{pedagogical\_role})};
-        \node[uc] (uc3) at (0,0.9) {\textbf{UC-IN-03:} Render \& Preview Hybrid Manim};
-        \node[uc] (uc4) at (0,-0.15) {\textbf{UC-IN-04:} Suggest \& Edit Checkpoints};
-        \node[uc] (uc5) at (0,-1.2) {\textbf{UC-IN-05:} Attach YouTube \& Gen Micro-Quiz};
-        \node[uc] (uc6) at (0,-2.25) {\textbf{UC-IN-06:} Review \& Publish Unit};
+        \node[uc] (uc1) at (0, 3.85) {\textbf{UC-IN-01:} Upload \& Ingest\\PDF (RapidOCR)};
+        \node[uc] (uc2) at (0, 2.55) {\textbf{UC-IN-02:} Generate Script\\(\texttt{pedagogical\_role})};
+        \node[uc] (uc3) at (0, 1.25) {\textbf{UC-IN-03:} Render \& Preview\\Hybrid Manim};
+        \node[uc] (uc4) at (0,-0.05) {\textbf{UC-IN-04:} Suggest \& Edit\\Checkpoints};
+        \node[uc] (uc5) at (0,-1.35) {\textbf{UC-IN-05:} Attach YouTube\\\& Gen Micro-Quiz};
+        \node[uc] (uc6) at (0,-2.65) {\textbf{UC-IN-06:}\\Review \& Publish Unit};
+
+        % Subtle divider between Instructor and Learner groups
+        \draw[dashed, gray!55] (-3.7,-3.5) -- (3.7,-3.5);
 
         % Learner Use Cases (bottom 3)
-        \node[uc, fill=green!5] (ul1) at (0,-3.45) {\textbf{UC-LE-01:} Watch Video \& WebVTT};
-        \node[uc, fill=green!5] (ul2) at (0,-4.5) {\textbf{UC-LE-02:} Answer Checkpoints \& View Stats};
-        \node[uc, fill=green!5] (ul3) at (0,-5.55) {\textbf{UC-LE-03:} Take Grounded Micro-Quiz};
+        \node[uc, fill=green!7] (ul1) at (0,-4.35) {\textbf{UC-LE-01:} Watch\\Video \& WebVTT};
+        \node[uc, fill=green!7] (ul2) at (0,-5.65) {\textbf{UC-LE-02:} Answer\\Checkpoints \& View Stats};
+        \node[uc, fill=green!7] (ul3) at (0,-6.95) {\textbf{UC-LE-03:} Take Grounded\\Micro-Quiz};
 
-        % Stick figure Instructor (top left)
-        \begin{scope}[shift={(-5.4,0.9)}]
+        % Stick figure: Instructor (top left)
+        \begin{scope}[shift={(-6.0, 0.60)}]
             \draw[thick] (0,0.65) circle (0.22);
             \draw[thick] (0,0.43) -- (0,-0.15);
-            \draw[thick] (-0.3,0.22) -- (0.3,0.22);
-            \draw[thick] (0,-0.15) -- (-0.25,-0.55);
-            \draw[thick] (0,-0.15) -- (0.25,-0.55);
-            \node[actorlabel] at (0,-0.9) {Instructor\\(AC-01)};
+            \draw[thick] (-0.32,0.20) -- (0.32,0.20);
+            \draw[thick] (0,-0.15) -- (-0.25,-0.58);
+            \draw[thick] (0,-0.15) -- (0.25,-0.58);
+            \node[actorlabel] at (0,-1.0) {Instructor\\(AC-01)};
         \end{scope}
 
-        % Stick figure Learner (bottom left)
-        \begin{scope}[shift={(-5.4,-4.5)}]
+        % Stick figure: Learner (bottom left)
+        \begin{scope}[shift={(-6.0,-5.65)}]
             \draw[thick] (0,0.65) circle (0.22);
             \draw[thick] (0,0.43) -- (0,-0.15);
-            \draw[thick] (-0.3,0.22) -- (0.3,0.22);
-            \draw[thick] (0,-0.15) -- (-0.25,-0.55);
-            \draw[thick] (0,-0.15) -- (0.25,-0.55);
-            \node[actorlabel] at (0,-0.9) {Learner\\(AC-02)};
+            \draw[thick] (-0.32,0.20) -- (0.32,0.20);
+            \draw[thick] (0,-0.15) -- (-0.25,-0.58);
+            \draw[thick] (0,-0.15) -- (0.25,-0.58);
+            \node[actorlabel] at (0,-1.0) {Learner\\(AC-02)};
         \end{scope}
 
-        % External LLM Provider (top right)
-        \node[draw, rectangle, rounded corners, fill=orange!8, align=center, font=\footnotesize\bfseries, minimum width=2.4cm, minimum height=1.1cm] (llm) at (5.3,1.2) {LLM Provider\\(AC-03)};
-
-        % External YouTube MCP (bottom right)
-        \node[draw, rectangle, rounded corners, fill=orange!8, align=center, font=\footnotesize\bfseries, minimum width=2.4cm, minimum height=1.1cm] (ymcp) at (5.3,-1.2) {YouTube MCP\\(AC-04)};
+        % External Actors (right)
+        \node[ext] (llm)  at (6.3, 1.25) {LLM Provider\\(AC-03)};
+        \node[ext] (ymcp) at (6.3,-1.35) {YouTube MCP\\(AC-04)};
 
         % Links from Instructor
         \foreach \u in {uc1,uc2,uc3,uc4,uc5,uc6} {
-            \draw[rel] (-4.9,0.9) -- (\u.west);
+            \draw[rel] (-5.45, 0.78) -- (\u.west);
         }
 
         % Links from Learner
         \foreach \u in {ul1,ul2,ul3} {
-            \draw[rel] (-4.9,-4.5) -- (\u.west);
+            \draw[rel] (-5.45,-5.47) -- (\u.west);
         }
 
         % Links to External Systems
@@ -399,7 +419,8 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
         \draw[extrel] (uc4.east) -- (llm.west);
         \draw[extrel] (uc5.east) -- (llm.west);
         \draw[extrel] (uc5.east) -- (ymcp.west);
-    \end{tikzpicture}
+    \end{tikzpicture}%
+    }
     \caption{Scoped Phase-2 Use Case diagram for Micro-Content Video and Interactive Quiz.}
     \label{fig:c2-usecase-diagram}
 \end{figure}
