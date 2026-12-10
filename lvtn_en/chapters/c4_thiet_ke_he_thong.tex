@@ -168,7 +168,7 @@ while gRPC \cite{grpc2024} is reserved specifically for the dedicated
 \hline
 \texttt{video-mcp} & Go + MCP & Tool server providing YouTube search and \texttt{get\_\allowbreak youtube\_\allowbreak transcript} segment extraction \cite{golang2026,modelcontextprotocol2025}. \\
 \hline
-\texttt{PostgreSQL / Qdrant / Redis / MinIO} & Stateful Infrastructure & ACID relational persistence, vector search, BullMQ + preview/search caches, and MP4/VTT/PDF object storage \cite{postgresql2024,qdrant2024,carlson2013redis,minio2024}. \\
+\texttt{PostgreSQL / Qdrant / Redis / MinIO} & Stateful Infrastructure & ACID relational persistence, vector search, BullMQ job queues and runtime caches, and MP4/VTT/PDF object storage \cite{postgresql2024,qdrant2024,carlson2013redis,minio2024}. \\
 \hline
 \end{longtable}
 \endgroup
@@ -458,18 +458,23 @@ leakage during script and quiz retrieval.
 \subsection{Queue and Cache Structures in Redis}
 
 Redis backs three BullMQ job queues (\texttt{document},
-\texttt{content-generation}, \texttt{micro-content-video}) alongside key-value
-caching for deterministic \texttt{/manim-preview} outputs (keyed by template
-name, input payload hash, and visual palette/resolution parameters) so
-repeated Studio previews return cached artifacts immediately.
+\texttt{content-generation}, \texttt{micro-content-video}) alongside shared
+session and runtime caches. In contrast, deterministic
+\texttt{/manim-preview} clips are cached locally inside
+\texttt{micro\_content\_video\_worker} via a two-tier in-memory LRU
+(\texttt{OrderedDict}, up to 24 entries) and atomic disk cache
+(\texttt{/tmp/manim\_preview\_cache}), coupled with background pre-warming of five
+default sorting templates so repeated Studio previews return nearly
+instantaneously without loading Redis or MinIO.
 
 \subsection{Object Storage Layout in MinIO}
 
-MinIO stores four binary artifact families separated by course and unit
-identifiers: (1) original uploaded PDFs; (2) final rendered MP4 micro-videos;
-(3) generated WebVTT subtitle tracks (\texttt{.vtt}) linked via
-\texttt{vtt\_subtitles\_key}; and (4) cached \texttt{/manim-preview} short
-validation clips.
+MinIO stores three persistent binary artifact families separated by course and
+unit identifiers: (1) original uploaded PDFs; (2) final rendered MP4
+micro-videos; and (3) generated WebVTT subtitle tracks (\texttt{.vtt}) linked
+via \texttt{vtt\_subtitles\_key}. Serving static MP4 and WebVTT artifacts
+directly from MinIO keeps concurrent learner playback completely isolated from
+AI and rendering workers.
 
 \section{System Communication and Asynchronous Processing}
 
@@ -514,6 +519,51 @@ corresponding Redis/BullMQ queue, and marks events processed, guaranteeing no
 lost jobs even if Redis restarts transiently. Workers enforce idempotent checks
 and bounded retries before marking \texttt{FAILED} status with diagnostic
 messages.
+
+\subsection{Concurrency Control and Multi-User Handling}
+\label{subsec:c4-concurrency}
+
+To support multiple simultaneous users safely on a resource-constrained host,
+the architecture separates concurrent workloads into two distinct execution
+profiles:
+
+\begin{itemize}
+    \item \textbf{Concurrent Learners (Read-Heavy and Interactive Playback):}
+          Non-blocking Next.js (\texttt{web}) and NestJS (\texttt{core-api})
+          event loops handle concurrent browser sessions without invoking LLMs or
+          rendering workers. Published MP4 videos and WebVTT subtitles are
+          streamed as static objects from MinIO, while watch progress,
+          in-video checkpoint responses, and quiz attempts isolate cleanly per
+          \texttt{(user\_id, micro\_content\_id)} key inside PostgreSQL
+          (\texttt{micro\_content\_progress}, \texttt{micro\_content\_attempts},
+          and \texttt{micro\_content\_answers}).
+    \item \textbf{Concurrent Instructors (Compute- and AI-Heavy Authoring):}
+          Transactional Outbox emission decouples HTTP requests from long-running
+          pipelines and queues jobs inside dedicated BullMQ channels. Each
+          worker enforces bounded concurrency tailored to host memory
+          (\texttt{document\_worker = 1}, \texttt{micro\_content\_video\_worker
+          = 1}, \texttt{content\_generation\_worker = 2}, \texttt{outbox\_worker
+          = 1}, and \texttt{embedding-service} \texttt{GRPC\_\_MAX\_WORKERS = 4}),
+          preventing concurrent Cairo/Manim or OCR spikes from triggering OOM
+          crashes on an 8\,GB WSL2 host while queueing excess jobs in Redis.
+          Simultaneously, \texttt{/manim-preview} runs on
+          \texttt{ThreadingHTTPServer} but serializes cache-miss renders using
+          \texttt{\_MANIM\_PREVIEW\_SEM = Semaphore(1)}, and per-request
+          \texttt{render\_id} (\texttt{ai\_render\_id}) validation prevents older
+          render jobs from overwriting newer Studio requests.
+    \item \textbf{Horizontal Scaling and Current Bottlenecks:} Because BullMQ
+          workers pull jobs statelessly from Redis, additional worker replicas
+          can be scaled out horizontally when greater CPU/RAM capacity is
+          available. On the current single-host deployment, however, four
+          practical bottlenecks remain: (1) queueing latency when multiple
+          instructors render concurrently under \texttt{concurrency = 1};
+          (2) shared external quota limits across \texttt{GEMINI\_API\_KEY},
+          \texttt{Edge-TTS}, and YouTube APIs; (3) worker-local preview caching
+          and semaphore state inside \texttt{/tmp/manim\_preview\_cache}, which
+          should migrate to shared Redis/MinIO storage in multi-replica
+          clusters; and (4) the absence of formal high-concurrency stress tests
+          (e.g., k6 or Locust).
+\end{itemize}
 
 \section{Security Design for AI-Generated Manim Code Execution}
 
