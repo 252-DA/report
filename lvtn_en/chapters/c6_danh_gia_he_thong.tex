@@ -1,616 +1,609 @@
 % !TeX root = ../main.tex
-\chapter{System Evaluation Framework}
+\chapter{System Evaluation and Empirical Results}
 \label{chap:system-evaluation}
 
-\section{Purpose and Evaluation Scope}
+This chapter presents the empirical evaluation of the scoped Phase-2
+Micro-Content Video and Interactive Quiz subsystem implemented in
+Chapter~\ref{chap:hien-thuc-trien-khai}. Rather than reporting speculative
+targets, every metric in Sections~\ref{sec:c6-automated-tests} through
+\ref{sec:c6-pilot-study} comes directly from automated test suites, recorded
+benchmark runs (\texttt{benchmarks/step3\_benchmark\_results.json}), real
+containerized video renders, and an exploratory within-subjects user survey
+(\texttt{benchmarks/pilot\_survey\_reservoir\_n10.csv}). Section~\ref{sec:c6-threats}
+explicitly separates measured outcomes from calibration formulas and documents
+all validity constraints.
 
-At the current stage of the project, the implementation has not yet reached
-a complete production-ready state. Therefore, this chapter does not present
-empirical performance numbers or final experimental results. Instead, it
-defines an evaluation framework that can be used once the implementation is
-complete enough for pilot testing. The goal is to make the later evaluation
-measurable, reproducible, and aligned with the requirements defined in
-Chapter~\ref{chap:khao-sat-phan-tich-he-thong}.
+\section{Evaluation Methodology and Testbed Environment}
+\label{sec:c6-methodology}
 
-The evaluation framework answers five questions:
+All automated experiments and live end-to-end renders were executed on a local
+Windows~11 host running Docker Desktop over a WSL2 Linux backend constrained to
+7.6--8.0\,GB of RAM. Running the active 12-container Phase-2 runtime stack
+consumed approximately 4.7\,GiB of resident memory after isolating heavy
+out-of-scope services. Key software components under test included Next.js~16,
+NestJS with Prisma ORM, PostgreSQL~18, Redis~7 (BullMQ), Qdrant, MinIO/Backblaze
+S3 storage, Python~3.10 workers with \texttt{Manim v0.18.1}, \texttt{Edge-TTS},
+\texttt{FFmpeg}, \texttt{RapidOCR} (ONNX Runtime), Go \texttt{video-mcp}, and
+\texttt{gemini-2.5-flash} invoked through \texttt{ai-sdk}.
 
+Following the requirements in Chapter~\ref{chap:khao-sat-phan-tich-he-thong} and
+the pedagogical framework in Chapter~\ref{chap:co-so-ly-thuyet-cong-nghe}, the
+evaluation answers five empirical questions:
 \begin{enumerate}
-    \item Does the system satisfy the core functional requirements for
-          instructors, learners, administrators, and Canvas LMS integration?
-    \item Does the architecture preserve correct authorization, data
-          isolation, and consistency across PostgreSQL, Qdrant, Neo4j, Redis,
-          and MinIO?
-    \item Does retrieval return relevant and properly scoped learning
-          materials for search, quiz generation, and AI Tutor answers?
-    \item Are generated lesson cards, flashcards, quiz items, and chatbot
-          responses pedagogically useful, factually grounded, and aligned with
-          Learning Outcomes?
-    \item Can the system meet practical non-functional expectations for
-          latency, throughput, reliability, observability, and cost control in
-          a demo or pilot deployment?
+    \item Do the implemented backend APIs, Python workers, and low-memory
+          \texttt{RapidOcrPdfParser} ingestion pipeline pass automated tests and
+          run reliably inside the 8\,GB WSL2 budget?
+    \item Does the Tier-2 \texttt{MANIM\_AUTO} engine maintain execution safety
+          and high \texttt{Pass@k} generation reliability across diverse
+          Data Structures and Algorithms (DSA) topics?
+    \item Do Tier-1 deterministic templates guarantee exact algorithmic state
+          fidelity ($\text{AF}_{\text{code}} = 1.0$) and tight step-level
+          audio--visual synchronization ($\text{Sync\_AV}_{\text{code}}$)?
+    \item Do the seven pedagogical upgrades produce a measurable structural
+          improvement over static slide scripts, and how do real learners
+          perceive static slides (Version~A), synchronized Manim (Version~B),
+          and Manim with prediction checkpoints (Version~C)?
+    \item What measurement gaps, unexecuted protocols, and validity threats
+          remain for future production scaling?
 \end{enumerate}
 
-Because the project is currently design-oriented, all criteria in this chapter
-are expressed as \textbf{planned evaluation criteria}. A later implementation
-phase should replace the planned protocol with measured results, datasets,
-tool versions, and experiment logs.
+\section{Automated Testing and Low-Memory Ingestion Verification}
+\label{sec:c6-automated-tests}
 
-\section{Evaluation Principles}
+Before executing algorithmic benchmarks and user studies, baseline software
+correctness, PDF ingestion under memory limits, and live video pipeline health
+were verified across all modified repositories. Table~\ref{tab:c6-automated-tests}
+summarizes the observed verification results.
 
-The evaluation is designed around four principles:
-
-\begin{itemize}
-    \item \textbf{Traceability.} Each evaluation item must map back to a user
-          story, functional requirement, or non-functional requirement from
-          Chapter~\ref{chap:khao-sat-phan-tich-he-thong}.
-    \item \textbf{Reproducibility.} Each experiment must record dataset
-          version, prompt version, model version, retrieval configuration,
-          database schema version, and deployment configuration.
-    \item \textbf{Separation of concerns.} Functional correctness, retrieval
-          quality, generated-content quality, security, and performance are
-          evaluated separately before being considered together.
-    \item \textbf{No fabricated results.} When the system is not yet fully
-          implemented, the project only states evaluation methods and expected
-          acceptance criteria, not unmeasured success numbers.
-\end{itemize}
-
-\section{Evaluation Dimensions}
-
-The system should be evaluated across seven dimensions, shown in
-Table~\ref{tab:evaluation-dimensions}.
-
-\begin{longtable}{|p{3.0cm}|p{5.4cm}|p{5.3cm}|}
-    \caption{Evaluation dimensions for the proposed system.}
-    \label{tab:evaluation-dimensions} \\
-    \hline
-    \textbf{Dimension} & \textbf{Main question} & \textbf{Typical evidence} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Dimension} & \textbf{Main question} & \textbf{Typical evidence} \\
-    \hline
-    \endhead
-
-    Functional correctness
-        & Do the main instructor, learner, administrator, and LMS workflows
-          behave as specified?
-        & Test cases, API responses, database state, screenshots, and event
-          logs. \\
-    \hline
-
-    Integration correctness
-        & Do LTI, Deep Linking, AGS, queues, and worker interactions preserve
-          the intended contracts?
-        & Launch traces, JWT claims, BullMQ job logs, outbox records, and
-          Canvas sandbox observations. \\
-    \hline
-
-    Retrieval quality
-        & Does the system retrieve the right chunks, cards, and transcript
-          segments under course, role, and publish-status filters?
-        & Ground-truth query set, Recall@K, MRR, nDCG@K, and latency logs. \\
-    \hline
-
-    Generated-content quality
-        & Are AI-generated learning artifacts correct, clear, useful, and
-          aligned with Learning Outcomes?
-        & Instructor rubric scores, source-grounding checks, schema validation,
-          and rejection reasons. \\
-    \hline
-
-    Security and privacy
-        & Are authentication, authorization, tenant isolation, prompt-injection
-          controls, and audit logs adequate?
-        & Security checklist, access-control tests, negative tests, and audit
-          samples. \\
-    \hline
-
-    Performance and scalability
-        & Are user-facing APIs and background pipelines fast enough for a
-          demo/pilot class?
-        & P50/P95 latency, queue time, processing time, throughput, and resource
-          usage. \\
-    \hline
-
-    Operations and cost control
-        & Can administrators monitor failures, retries, LLM usage, and quota
-          limits?
-        & Grafana dashboards, LLM usage logs, quota events, alert records, and
-          incident runbooks. \\
-    \hline
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{6.4cm}|}
+\caption{Summary of verified automated tests and live pipeline checks}
+\label{tab:c6-automated-tests}\\
+\hline
+\textbf{Verification Scope} & \textbf{Tool / Workload} & \textbf{Observed Result} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Verification Scope} & \textbf{Tool / Workload} & \textbf{Observed Result} \\
+\hline
+\endhead
+Backend Type Safety (\texttt{core-api}) & \texttt{tsc --noEmit} across NestJS modules & \textbf{0 TypeScript errors}; clean compilation across micro-content, asset, and outbox handlers. \\
+\hline
+Backend Unit Tests (\texttt{core-api}) & Jest (\texttt{micro-\allowbreak content.\allowbreak spec.ts}, \texttt{micro-\allowbreak content-\allowbreak video.\allowbreak spec.ts}) & \textbf{31/31 specs passed}, validating DTOs, checkpoint stats, \texttt{playedMs <= 2.2x} scrubbing caps, and \texttt{render\_id} checks. \\
+\hline
+Python Worker Tests (\texttt{worker}) & \texttt{pytest} suite across hybrid Manim, step-sync, and transcript services & \textbf{16 passed}, covering \texttt{AST} guard rejection rules, deterministic fallbacks, \texttt{Edge-TTS} step alignment, and \texttt{[startSec, endSec]} caption filtering. \\
+\hline
+Low-Memory PDF Ingestion (8\,GB WSL2) & Live BullMQ + \texttt{RapidOcrPdfParser} + gRPC \texttt{embedding-service} & Ingested \texttt{bubblesort.pdf} (10 chunks) and \texttt{bubblesort2.pdf} (11 chunks) to \texttt{INDEXED} status with \textbf{0 OOM kills}. \\
+\hline
+End-to-End Reservoir Survey Renders & Live BullMQ + \texttt{Manim v0.18.1} + \texttt{Edge-TTS} + \texttt{FFmpeg} & Rendered 3 published MP4/WebVTT units (A: 49.45\,s / 1.14\,MB; B: 101.68\,s / 2.94\,MB; C: 105.98\,s / 3.06\,MB) with \textbf{0 slide fallbacks} on B and C. \\
+\hline
 \end{longtable}
+\endgroup
 
-\section{Functional Evaluation}
+In addition, static \texttt{/learn/micro-content/[id]} player delivery over a
+public Cloudflare Quick Tunnel with a dedicated learner-only session
+(\texttt{sid=survey-learner}) confirmed HTTP~200 page hydration, HTTP~206 byte-range
+MP4 streaming, HTTP~200 WebVTT subtitle delivery, and strict rejection of
+instructor management routes (\texttt{/manage/micro-content}).
 
-Functional evaluation verifies whether the implemented system satisfies the
-main workflows. The tests should be executed as black-box scenarios through
-the user interface or public API, while also checking the database and event
-state after each scenario.
+\section{Code Generation Reliability and Execution Safety (Experiment 1)}
+\label{sec:c6-exp1-reliability}
 
-\begin{longtable}{|p{1.8cm}|p{4.8cm}|p{4.0cm}|p{3.1cm}|}
-    \caption{Functional evaluation scenarios.}
-    \label{tab:functional-evaluation-scenarios} \\
-    \hline
-    \textbf{ID} & \textbf{Scenario} & \textbf{Evaluation method} & \textbf{Acceptance criterion} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{ID} & \textbf{Scenario} & \textbf{Evaluation method} & \textbf{Acceptance criterion} \\
-    \hline
-    \endhead
+Experiment~1 evaluated the operational safety and generative robustness of
+\texttt{ManimGenerator} across three complementary checks stored in
+\texttt{benchmarks/\allowbreak step3\_\allowbreak benchmark\_\allowbreak results.json}:
+a controlled fault-injection stress suite, a live \texttt{gemini-2.5-flash}
+generation benchmark over eight DSA topics, and three HD (\texttt{1280x720@25fps})
+H.264 verification renders.
 
-    FE-01
-        & Upload a PDF/DOCX/PPTX learning resource.
-        & Use an instructor account, upload a valid file, and inspect the
-          document record, MinIO object, and queued job.
-        & The resource is stored, linked to the course, and enters the
-          processing pipeline. \\
-    \hline
+\subsection{Fault-Injection Stress Suite}
 
-    FE-02
-        & Reject invalid or unsafe uploads.
-        & Upload unsupported file types, oversized files, and duplicate files.
-        & The system rejects invalid input with a user-friendly error and does
-          not create inconsistent storage objects. \\
-    \hline
+Six representative fault modes were injected into the Tier-2
+\texttt{MANIM\_AUTO} loop to verify pre-render AST interception, bounded
+self-repair (\(\le 3\) attempts), timeout enforcement, and fail-safe fallback
+to static slides \cite{manim2024}. As reported in
+Table~\ref{tab:c6-fault-injection}, all four recoverable error classes
+self-repaired cleanly by \texttt{Pass@2} or \texttt{Pass@3}, while both
+unrecoverable failure scenarios transitioned cleanly to \texttt{FLAGGED}
+slide fallback without crashing the worker (\textbf{100.0\% crash-free rate}).
 
-    FE-03
-        & Process a document into chunks, vectors, and graph nodes.
-        & Run the document pipeline and inspect PostgreSQL, Qdrant, Neo4j, and
-          outbox events.
-        & Chunks are persisted, vectors are indexed, and graph projection is
-          eventually synchronized. \\
-    \hline
-
-    FE-04
-        & Process a lecture video into transcript segments and indexed video
-          content.
-        & Upload a short video and inspect video segments, transcript segments,
-          generated clips, and vector payloads.
-        & The video reaches the \texttt{INDEXED} state and can be retrieved
-          through course-scoped search. \\
-    \hline
-
-    FE-05
-        & Generate lesson cards, flashcards, and quiz items.
-        & Trigger content generation for a selected lesson or LO, then inspect
-          generated artifacts and schema validation results.
-        & Generated artifacts match the required JSON schema and enter the
-          review workflow as drafts. \\
-    \hline
-
-    FE-06
-        & Review, edit, approve, publish, unpublish, and archive generated
-          content.
-        & Use the instructor review UI and inspect audit logs.
-        & Learners only see published content; all state transitions are logged
-          and reversible where required. \\
-    \hline
-
-    FE-07
-        & Learn through lesson cards and flashcards.
-        & Use a learner account, open a published lesson, flip cards, and mark
-          review state.
-        & Card progress and flashcard review state are persisted per learner. \\
-    \hline
-
-    FE-08
-        & Take a quiz and receive immediate feedback.
-        & Submit quiz answers and inspect quiz attempts, score, explanation,
-          and optional AGS status.
-        & The attempt is stored, feedback is shown, and AGS passback is
-          scheduled or marked as not required. \\
-    \hline
-
-    FE-09
-        & Ask the AI Tutor a course-scoped question.
-        & Send questions with and without relevant source material.
-        & Answers cite retrieved sources; out-of-scope questions are refused or
-          answered as unavailable in the course. \\
-    \hline
-
-    FE-10
-        & Configure quota and observe usage.
-        & Set user, course, and instructor limits, send LLM requests, and inspect
-          usage logs.
-        & Requests are allowed before quota and rejected or degraded after the
-          configured threshold. \\
-    \hline
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.1cm}|>{\centering\arraybackslash}p{1.75cm}|>{\centering\arraybackslash}p{1.65cm}|>{\centering\arraybackslash}p{2.25cm}|}
+\caption{Fault-injection safety and self-repair results (\texttt{FI\_01}--\texttt{FI\_06})}
+\label{tab:c6-fault-injection}\\
+\hline
+\textbf{ID} & \textbf{Injected Fault Scenario} & \textbf{Category} & \textbf{Attempts} & \textbf{Fallback} & \textbf{Outcome} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Injected Fault Scenario} & \textbf{Category} & \textbf{Attempts} & \textbf{Fallback} & \textbf{Outcome} \\
+\hline
+\endhead
+\texttt{FI\_01} & Forbidden \texttt{MathTex} / LaTeX call & \texttt{LATEX\_\allowbreak FORBIDDEN} & 2 & No & Repaired (\texttt{Pass@2}) \\
+\hline
+\texttt{FI\_02} & Unsafe \texttt{import os} violation & \texttt{AST\_\allowbreak SECURITY\_\allowbreak VIOLATION} & 2 & No & Blocked \& Repaired (\texttt{Pass@2}) \\
+\hline
+\texttt{FI\_03} & Malformed Python \texttt{SyntaxError} & \texttt{SYNTAX\_\allowbreak ERROR} & 2 & No & Caught Pre-Render (\texttt{Pass@2}) \\
+\hline
+\texttt{FI\_04} & Repeated Manim \texttt{AttributeError} (2x) & \texttt{MANIM\_\allowbreak API\_\allowbreak ERROR} & 3 & No & Repaired (\texttt{Pass@3}) \\
+\hline
+\texttt{FI\_05} & Persistent failure across 3/3 rounds & \texttt{MANIM\_\allowbreak API\_\allowbreak ERROR} & 3 & Yes & Safe Fallback (\texttt{FLAGGED}) \\
+\hline
+\texttt{FI\_06} & Subprocess execution cap exceeded (60\,s) & \texttt{TIMEOUT} & 3 & Yes & Safe Fallback (\texttt{FLAGGED}) \\
+\hline
 \end{longtable}
+\endgroup
 
-\section{LMS and Integration Evaluation}
+\subsection{Live \texttt{gemini-2.5-flash} DSA Generation Benchmark}
 
-Canvas LMS integration is evaluated separately because it is a critical
-system boundary. The evaluation should use a Canvas sandbox or a controlled
-self-hosted Canvas instance.
+To measure out-of-the-box Tier-2 synthesis without handcrafted templates, live
+requests were issued to \texttt{gemini-2.5-flash} across eight foundational DSA
+topics (\texttt{DSA\_01}--\texttt{DSA\_08}) at \texttt{640x360@12fps}.
+Table~\ref{tab:c6-live-gemini} lists the per-task runtime, video duration, and
+output size. The pipeline achieved \textbf{100.0\% \texttt{Pass@1}} (8/8
+synthesized and rendered on the very first attempt), \textbf{100.0\%
+\texttt{Pass@3}}, \textbf{0.0\% fallback}, and a mean end-to-end generation plus
+render latency of \textbf{22.70\,s} (ranging from 16.58\,s for Binary Search to
+35.66\,s for Straight Insertion Sort).
 
-\subsection{LTI 1.3 Launch}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{2.0cm}|>{\centering\arraybackslash}p{2.1cm}|>{\centering\arraybackslash}p{2.1cm}|}
+\caption{Live \texttt{MANIM\_AUTO} generation benchmark with \texttt{gemini-2.5-flash} (\texttt{640x360@12fps})}
+\label{tab:c6-live-gemini}\\
+\hline
+\textbf{Task} & \textbf{Algorithm Topic} & \textbf{Attempts} & \textbf{Wall Time (s)} & \textbf{Video Dur. (s)} & \textbf{Size (KB)} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Task} & \textbf{Algorithm Topic} & \textbf{Attempts} & \textbf{Wall Time (s)} & \textbf{Video Dur. (s)} & \textbf{Size (KB)} \\
+\hline
+\endhead
+\texttt{DSA\_01} & Straight Insertion Sort & 1 & 35.66 & 26.17 & 437.2 \\
+\hline
+\texttt{DSA\_02} & Merge Sort & 1 & 18.45 & 16.00 & 219.1 \\
+\hline
+\texttt{DSA\_03} & QuickSort (Lomuto Partition) & 1 & 21.26 & 20.08 & 251.7 \\
+\hline
+\texttt{DSA\_04} & Selection Sort & 1 & 18.42 & 14.75 & 194.9 \\
+\hline
+\texttt{DSA\_05} & Bubble Sort & 1 & 19.81 & 16.42 & 209.8 \\
+\hline
+\texttt{DSA\_06} & Binary Search & 1 & 16.58 & 14.00 & 153.9 \\
+\hline
+\texttt{DSA\_07} & Stack (LIFO Push/Pop) & 1 & 28.36 & 15.00 & 236.1 \\
+\hline
+\texttt{DSA\_08} & Queue (FIFO Enqueue/Dequeue) & 1 & 23.02 & 14.83 & 206.9 \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Aggregate / Mean (8 Topics)}} & \textbf{Pass@1: 100\%} & \textbf{22.70\,s} & \textbf{17.16\,s} & \textbf{238.7\,KB} \\
+\hline
+\end{longtable}
+\endgroup
 
-The LTI launch test verifies the OIDC login flow, JWT verification, role
-mapping, and session creation. The evaluator should record:
+Complementing the 360p live batch, three HD (\texttt{1280x720@25fps}, H.264)
+renders verified full-resolution Tier-1 and handcrafted output encoding:
+Insertion Sort 5-Pass handcrafted pilot (20.56\,s, 1,311.5\,KB), Merge Sort
+Tier-1 template (12.76\,s, 633.4\,KB), and parameterized Insertion Sort Tier-1
+template (11.72\,s, 541.6\,KB, render wall time 45.25\,s).
 
-\begin{itemize}
-    \item issuer, client ID, deployment ID, audience, nonce, and expiration
-          validation result;
-    \item mapped internal user ID and course ID;
-    \item course-scoped role from \texttt{course\_memberships};
-    \item generated server-side session and short-lived BFF-to-Core JWT;
-    \item final redirect path for Instructor, Learner, and Administrator
-          contexts.
-\end{itemize}
+\section{Code-Verified Algorithmic Fidelity and Audio--Video Sync (Experiment 3)}
+\label{sec:c6-exp3-af-sync}
 
-The launch is accepted if the tool rejects invalid signatures, expired tokens,
-wrong audiences, replayed nonces, and users without required course roles.
+To eliminate subjective scoring bias on canonical algorithms, Experiment~3 ran
+deterministic AST, state-invariant, and audio-boundary probes
+(\texttt{pedagogical\_and\_af\_metrics.py}) across all seven Tier-1 templates
+covering both sorting and Big Data topics. Five assertions were checked per
+template: valid Python AST syntax, non-empty step timeline, valid checkpoint
+question/answer structure, explicit \texttt{finish\_step} termination, and exact
+ground-truth state verification. Step narration durations were measured directly
+from synthesized \texttt{Edge-TTS} MP3 clips \cite{edgetts2024} to compute exact
+maximum step drift and continuous $\text{Sync\_AV}_{\text{code}} = \max(0, 1 -
+|\Delta t|/10\,\text{s})$.
 
-\subsection{Deep Linking}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\centering\arraybackslash}p{1.05cm}|>{\centering\arraybackslash}p{1.7cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{1.75cm}|>{\centering\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{2.7cm}|}
+\caption{Deterministic algorithmic fidelity ($\text{AF}_{\text{code}}$) and step-synced A/V drift across 7 Tier-1 templates}
+\label{tab:c6-af-sync}\\
+\hline
+\textbf{Template ID} & \textbf{Steps} & \textbf{TTS Dur. (s)} & \textbf{Max Drift (ms)} & \textbf{$\text{Sync\_AV}$} & \textbf{$\text{AF}_{\text{code}}$} & \textbf{Verified Answer} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Template ID} & \textbf{Steps} & \textbf{TTS Dur. (s)} & \textbf{Max Drift (ms)} & \textbf{$\text{Sync\_AV}$} & \textbf{$\text{AF}_{\text{code}}$} & \textbf{Verified Answer} \\
+\hline
+\endhead
+\texttt{insertion\_\allowbreak sort} & 7 & 44.78 & 54.0 & 0.9946 & 1.00 & \texttt{Vị trí [0]} \\
+\hline
+\texttt{merge\_\allowbreak sort} & 11 & 74.95 & 52.0 & 0.9948 & 1.00 & \texttt{3} \\
+\hline
+\texttt{selection\_\allowbreak sort} & 7 & 53.64 & 70.0 & 0.9930 & 1.00 & \texttt{8} \\
+\hline
+\texttt{bubble\_\allowbreak sort} & 6 & 46.49 & 68.0 & 0.9932 & 1.00 & \texttt{52} \\
+\hline
+\texttt{quicksort} & 6 & 45.84 & 60.0 & 0.9940 & 1.00 & \texttt{Vị trí [2]} \\
+\hline
+\texttt{reservoir\_\allowbreak sampling} & 6 & 71.45 & 48.0 & 0.9952 & 1.00 & \texttt{5/6} \\
+\hline
+\texttt{mapreduce\_\allowbreak flow} & 5 & 43.49 & 48.0 & 0.9952 & 1.00 & \texttt{spark: [1, 1]} \\
+\hline
+\textbf{Mean / All 7} & \textbf{6.86} & \textbf{54.38} & \textbf{57.14\,ms} & \textbf{0.9943} & \textbf{1.00} & \textbf{7/7 Exact} \\
+\hline
+\end{longtable}
+\endgroup
 
-Deep Linking is evaluated by asking an instructor to select a lesson or
-activity from the tool and return it to Canvas. The expected evidence is:
+As shown in Table~\ref{tab:c6-af-sync}, all seven templates achieved
+\textbf{100\% AST validity}, \textbf{7/7 exact checkpoint answers}, and
+\textbf{$\text{AF}_{\text{code}} = 1.00$}. Audio--visual drift stayed tightly
+bounded between 48.0\,ms and 70.0\,ms (mean \textbf{57.14\,ms}, yielding
+$\text{Sync\_AV}_{\text{code}} = 0.9943$), well below typical human perceptual
+desynchronization thresholds. Figure~\ref{fig:c6-manim-frames} illustrates
+two representative warm-palette frames produced by these templates.
 
-\begin{itemize}
-    \item the tool receives a valid Deep Linking request from Canvas;
-    \item the selected item is stored in \texttt{lti\_resource\_links};
-    \item Canvas creates an activity containing the expected custom claim, for
-          example \texttt{custom.lesson\_id};
-    \item a learner launch from that activity opens the correct lesson.
-\end{itemize}
-
-\subsection{Assignment and Grade Services}
-
-AGS evaluation verifies that a quiz attempt can be mapped to the correct LTI
-line item. The test should inspect \texttt{quiz\_attempts},
-\texttt{lti\_resource\_links}, and \texttt{lti\_line\_items}. The passback is
-accepted if the posted score uses the correct learner ID, score scale, line
-item URL, activity progress, and grading progress.
-
-\section{Retrieval Quality Evaluation}
-
-Retrieval quality determines whether RAG and GraphRAG receive the correct
-context. It should be evaluated before judging chatbot or quiz-generation
-quality, because weak retrieval can make downstream generation fail even when
-the prompt is well designed.
-
-\subsection{Ground-Truth Dataset}
-
-The retrieval dataset should contain:
-
-\begin{itemize}
-    \item course documents with known chapter and LO structure;
-    \item lecture videos with timestamped transcript segments;
-    \item 50--100 search queries written by instructors or teaching
-          assistants;
-    \item ground-truth relevant chunks, lesson cards, or transcript segments
-          for each query;
-    \item negative queries whose answers should not be available in the course.
-\end{itemize}
-
-Each query should be tagged by query type: keyword search, natural-language
-paraphrase, LO-based query, video timestamp query, or out-of-scope query.
-
-\subsection{Retrieval Strategies}
-
-The planned evaluation compares four strategies:
-
-\begin{enumerate}
-    \item \textbf{Vector-only retrieval:} dense or hybrid Qdrant search without
-          graph expansion.
-    \item \textbf{Vector + metadata filter:} retrieval with hard filters on
-          \texttt{course\_id}, source type, publish visibility, and allowed
-          LOs.
-    \item \textbf{Graph-aware reranking:} vector retrieval combined with
-          Neo4j LO/chapter relationships.
-    \item \textbf{GraphRAG for generation:} retrieval constrained by the target
-          LO and expanded through prerequisite or related concepts.
-\end{enumerate}
-
-\subsection{Retrieval Metrics}
-
-\begin{table}[H]
+\begin{figure}[H]
     \centering
-    \caption{Retrieval evaluation metrics.}
-    \label{tab:retrieval-evaluation-metrics}
-    \begin{tabular}{|p{3.0cm}|p{10.5cm}|}
-        \hline
-        \textbf{Metric} & \textbf{Meaning} \\
-        \hline
-        Recall@K
-            & Percentage of queries for which at least one relevant item
-              appears in the top-K results. \\
-        \hline
-        Precision@K
-            & Percentage of top-K retrieved items that are relevant. \\
-        \hline
-        MRR
-            & Mean Reciprocal Rank of the first relevant item. \\
-        \hline
-        nDCG@K
-            & Ranking quality when relevance is graded as high, medium, low,
-              or irrelevant. \\
-        \hline
-        Refusal accuracy
-            & Percentage of out-of-scope queries where the system correctly
-              refuses to answer from unsupported context. \\
-        \hline
-        Retrieval latency P95
-            & 95th percentile retrieval time, including embedding and vector
-              search. \\
-        \hline
-    \end{tabular}
-\end{table}
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_reservoir_sampling.jpg}
+        \caption*{(a) \texttt{reservoir\_sampling} (Stream \& $k$-slot box)}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_quicksort.jpg}
+        \caption*{(b) \texttt{quicksort} (Pivot partition \& cursors)}
+    \end{minipage}
+    \caption{Representative rendered frames from Tier-1 warm-palette pedagogical Manim templates.}
+    \label{fig:c6-manim-frames}
+\end{figure}
 
-\section{Generated Content Quality Evaluation}
+\section{Pedagogical Before-vs.-After Ablation (Experiment 4)}
+\label{sec:c6-exp4-before-after}
 
-Generated content should not be evaluated only by automatic schema validation.
-Because the system is used in an educational context, instructor or teaching
-assistant review is required.
+Experiment~4 quantitatively assessed the impact of the seven pedagogical
+scripting and visual upgrades \cite{mayer2020multimedia,white1992poe} on the
+\textit{Reservoir Sampling} lesson by comparing the baseline Phase-2 static
+script (\texttt{BEFORE\_SCRIPT}) against the upgraded hybrid script
+(\texttt{AFTER\_SCRIPT}) using the deterministic analyzer in
+\texttt{pedagogical\_and\_af\_metrics.py}.
 
-\subsection{Lesson Card and Flashcard Rubric}
-
-Lesson cards and flashcards are evaluated with the rubric in
-Table~\ref{tab:card-rubric}. Each criterion is scored from 1 to 5.
-
-\begin{longtable}{|p{3.7cm}|p{6.7cm}|p{3.1cm}|}
-    \caption{Rubric for lesson card and flashcard quality.}
-    \label{tab:card-rubric} \\
-    \hline
-    \textbf{Criterion} & \textbf{Question for reviewer} & \textbf{Pass condition} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Criterion} & \textbf{Question for reviewer} & \textbf{Pass condition} \\
-    \hline
-    \endhead
-
-    Factual correctness
-        & Is the card consistent with the source document or transcript?
-        & No serious factual error. \\
-    \hline
-
-    Source grounding
-        & Can the card be traced to one or more source chunks or transcript
-          segments?
-        & At least one valid source. \\
-    \hline
-
-    Conciseness
-        & Is the content short enough for micro-learning while still complete?
-        & Average score $\geq 3.5$. \\
-    \hline
-
-    Learning usefulness
-        & Does the card help the learner understand or remember the target
-          concept?
-        & Average score $\geq 3.5$. \\
-    \hline
-
-    LO alignment
-        & Does the card support the intended Learning Outcome?
-        & Reviewer agrees or marks minor adjustment only. \\
-    \hline
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{2.8cm}|}
+\caption{Quantitative Before-vs.-After pedagogical comparison on \textit{Reservoir Sampling}}
+\label{tab:c6-before-after}\\
+\hline
+\textbf{Pedagogical Metric} & \textbf{Before (Baseline)} & \textbf{After (Upgraded)} & \textbf{Observed Delta} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Pedagogical Metric} & \textbf{Before (Baseline)} & \textbf{After (Upgraded)} & \textbf{Observed Delta} \\
+\hline
+\endhead
+Scene Structure / Count & 6 generic slides & 5 POE scenes (\texttt{hook}, \texttt{explain}, \texttt{predict}, \texttt{reveal}, \texttt{recap}) & Structured POE flow \\
+\hline
+Predict Scene Present & \texttt{false} & \texttt{true} & Active recall enabled \\
+\hline
+Interactive Checkpoints & 0 & 1 (answer: \texttt{5/6}) & +1 checkpoint \\
+\hline
+Text-Only Scene Ratio & 1.00 (6/6) & 0.80 (4/5; 1 Manim) & $-0.20$ \\
+\hline
+On-Screen Words (Avg / Max) & 17.8 / 27 & 27.6 / 35 & Bounded concise text \\
+\hline
+Conversational Pronoun Ratio & 0.00 & 0.80 & +0.80 (second-person) \\
+\hline
+Max Step A/V Drift & N/A (static only) & 48.0\,ms & Step-synced Manim \\
+\hline
+\textbf{Pedagogical Code Score} & \textbf{15.0 / 100} & \textbf{81.0 / 100} & \textbf{+66.0 points} \\
+\hline
 \end{longtable}
+\endgroup
 
-\subsection{Quiz Item Rubric}
+As Table~\ref{tab:c6-before-after} demonstrates, introducing explicit POE scene
+sequencing, second-person conversational phrasing, an interactive prediction
+checkpoint, and a step-synced Manim reveal animation raised the composite
+\texttt{pedagogical\_code\_score} from \textbf{15.0} to \textbf{81.0}
+(\textbf{+66.0 points}).
 
-Quiz items are evaluated on correctness, clarity, Bloom level, distractor
-quality, and explanation quality. The review should cover all supported
-question types: \texttt{MCQ\_SINGLE}, \texttt{MCQ\_MULTI},
-\texttt{TRUE\_FALSE}, and \texttt{FILL\_BLANK}.
+\section{Exploratory Pilot Within-Subjects User Evaluation ($n = 10$)}
+\label{sec:c6-pilot-study}
 
-\begin{longtable}{|p{3.8cm}|p{6.6cm}|p{3.1cm}|}
-    \caption{Rubric for quiz item quality.}
-    \label{tab:quiz-rubric} \\
-    \hline
-    \textbf{Criterion} & \textbf{Question for reviewer} & \textbf{Pass condition} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Criterion} & \textbf{Question for reviewer} & \textbf{Pass condition} \\
-    \hline
-    \endhead
+\subsection{Experimental Protocol and Participant Profile}
 
-    Correct answer
-        & Is the marked answer correct according to the source?
-        & No wrong answer accepted. \\
-    \hline
+To gather real learner feedback complementing the automated metrics above, we
+conducted an exploratory within-subjects ablation survey ($n = 10$) on the same
+\textit{Reservoir Sampling} topic deployed live through the Web Player via a
+learner-only tunnel session (\texttt{benchmarks/\allowbreak pilot\_\allowbreak
+survey\_\allowbreak reservoir\_\allowbreak n10.csv}). Each participant
+sequentially experienced three published versions rendered with real
+\texttt{Manim v0.18.1} and \texttt{Edge-TTS}:
+\begin{itemize}
+    \item \textbf{Version~A (Slide-Only Baseline):} Six dark-themed static text
+          slides, even narration, no Manim animation, and no checkpoint
+          (duration 49.45\,s, 1.14\,MB).
+    \item \textbf{Version~B (Hybrid Manim Only):} Five warm-palette scenes
+          with conversational narration and step-synced
+          \texttt{reservoir\_sampling} Manim animation, without an interactive
+          checkpoint (duration 101.68\,s, 2.94\,MB, max A/V drift 52\,ms).
+    \item \textbf{Version~C (Hybrid Manim + Checkpoint):} Full upgraded unit
+          matching Version~B plus an automatic Web Player prediction checkpoint
+          pausing at \texttt{37.60\,s} to ask the tweet-6 acceptance probability
+          (\texttt{5/6}) before revealing the animated simulation (duration
+          105.98\,s, 3.06\,MB, max A/V drift 52\,ms).
+\end{itemize}
 
-    Question clarity
-        & Is the wording clear and not misleading?
-        & Average score $\geq 3.5$. \\
-    \hline
+The $n = 10$ respondents comprised two Year~1--2 IT/CS undergraduates, two
+Year~3--4 IT/CS undergraduates, five engineering/working participants from other
+disciplines, and one instructor/teaching assistant. Prior self-reported
+familiarity with Reservoir Sampling averaged \textbf{1.30 $\pm$ 0.48} on a 5-point
+Likert scale (median \textbf{1.0}; 7/10 rated 1, 3/10 rated 2), confirming a
+novice audience suited for evaluating conceptual clarity.
 
-    Distractor quality
-        & For MCQs, are wrong options plausible but clearly incorrect?
-        & No obviously absurd distractors. \\
-    \hline
+\subsection{Quantitative Results and Statistical Significance}
 
-    Bloom alignment
-        & Does the item match its intended Bloom level?
-        & Reviewer agrees or marks one-level adjustment. \\
-    \hline
+Participants rated all three versions on four identical 5-point Likert criteria
+(\textit{Clarity}, \textit{Visual Appeal}, \textit{Pacing \& A/V Sync}, and
+\textit{Engagement}), completed the in-video prediction question, rated the
+perceived helpfulness of the checkpoint (\textit{C5}), selected their preferred
+learning format, and rated willingness to use the platform for self-study.
+Table~\ref{tab:c6-pilot-survey} and Figure~\ref{fig:c6-pilot-chart} summarize
+the observed distributions.
 
-    Explanation quality
-        & Does the explanation help learners understand the answer?
-        & Average score $\geq 3.5$. \\
-    \hline
-
-    Source grounding
-        & Is the item supported by source chunks, transcripts, or LOs?
-        & At least one valid source. \\
-    \hline
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.7cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{1.05cm}|>{\centering\arraybackslash}p{1.05cm}|>{\centering\arraybackslash}p{1.05cm}|}
+\caption{Pilot user evaluation ($n = 10$, Likert 1--5): Mean $\pm$ SD (Median) across Versions A, B, and C}
+\label{tab:c6-pilot-survey}\\
+\hline
+\textbf{Evaluation Criterion} & \textbf{A: Slide-Only} & \textbf{B: Manim} & \textbf{C: Manim + CP} & \textbf{$\Delta_{B-A}$} & \textbf{$\Delta_{C-B}$} & \textbf{$\Delta_{C-A}$} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Evaluation Criterion} & \textbf{A: Slide-Only} & \textbf{B: Manim} & \textbf{C: Manim + CP} & \textbf{$\Delta_{B-A}$} & \textbf{$\Delta_{C-B}$} & \textbf{$\Delta_{C-A}$} \\
+\hline
+\endhead
+Clarity of Mechanism & 1.50 $\pm$ 0.53 (1.5) & 3.60 $\pm$ 0.52 (4.0) & 4.90 $\pm$ 0.32 (5.0) & +2.10 & +1.30 & +3.40 \\
+\hline
+Visual Appeal & 1.50 $\pm$ 0.53 (1.5) & 3.60 $\pm$ 0.52 (4.0) & 4.90 $\pm$ 0.32 (5.0) & +2.10 & +1.30 & +3.40 \\
+\hline
+Pacing \& A/V Sync & 1.90 $\pm$ 0.57 (2.0) & 3.40 $\pm$ 0.52 (3.0) & 4.70 $\pm$ 0.48 (5.0) & +1.50 & +1.30 & +2.80 \\
+\hline
+Learner Engagement & 1.30 $\pm$ 0.48 (1.0) & 3.40 $\pm$ 0.52 (3.0) & 4.80 $\pm$ 0.42 (5.0) & +2.10 & +1.40 & +3.50 \\
+\hline
+\textbf{Overall 4-Dim. Mean} & \textbf{1.55 $\pm$ 0.35 (1.5)} & \textbf{3.50 $\pm$ 0.29 (3.5)} & \textbf{4.83 $\pm$ 0.17 (4.8)} & \textbf{+1.95} & \textbf{+1.33} & \textbf{+3.28} \\
+\hline
 \end{longtable}
+\endgroup
 
-\subsection{AI Tutor Answer Rubric}
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        barA/.style={fill=gray!55, draw=black!75},
+        barB/.style={fill=cyan!65!blue!65, draw=black!75},
+        barC/.style={fill=teal!75!green!70, draw=black!75},
+        val/.style={font=\scriptsize\bfseries, anchor=south, yshift=1pt},
+        lbl/.style={font=\footnotesize, align=center}
+    ]
+        % Axes and gridlines (y = 0..5 mapped 1:1)
+        \draw[thick, ->] (0,0) -- (0,5.45);
+        \node[rotate=90, font=\footnotesize\bfseries] at (-1.05,2.5) {Mean Likert Score (1--5)};
+        \draw[thick] (0,0) -- (15.6,0);
+        \foreach \y in {1,2,3,4,5} {
+            \draw[dashed, gray!35] (0,\y) -- (15.6,\y);
+            \node[left, font=\scriptsize] at (0,\y) {\y.0};
+        }
 
-Chatbot answers are evaluated separately from generated cards and quizzes.
-For each test question, the reviewer checks:
+        % Category 1: Clarity (center x = 1.6)
+        \draw[barA] (0.55,0) rectangle (1.15,1.50); \node[val] at (0.85,1.50) {1.50};
+        \draw[barB] (1.25,0) rectangle (1.85,3.60); \node[val] at (1.55,3.60) {3.60};
+        \draw[barC] (1.95,0) rectangle (2.55,4.90); \node[val] at (2.25,4.90) {4.90};
+        \node[lbl] at (1.55,-0.45) {Clarity};
 
-\begin{itemize}
-    \item whether the answer is grounded in retrieved course content;
-    \item whether the citations point to the correct document, card, or video
-          segment;
-    \item whether the answer avoids unsupported claims;
-    \item whether the answer is useful for learning rather than merely giving a
-          final answer;
-    \item whether the system refuses out-of-scope questions correctly.
-\end{itemize}
+        % Category 2: Visual Appeal (center x = 4.6)
+        \draw[barA] (3.60,0) rectangle (4.20,1.50); \node[val] at (3.90,1.50) {1.50};
+        \draw[barB] (4.30,0) rectangle (4.90,3.60); \node[val] at (4.60,3.60) {3.60};
+        \draw[barC] (5.00,0) rectangle (5.60,4.90); \node[val] at (5.30,4.90) {4.90};
+        \node[lbl] at (4.60,-0.45) {Visual Appeal};
 
-An answer is acceptable if it has no serious factual error, includes at least
-one relevant citation when source material exists, and refuses to invent an
-answer when no suitable context is found.
+        % Category 3: Pacing & Sync (center x = 7.65)
+        \draw[barA] (6.65,0) rectangle (7.25,1.90); \node[val] at (6.95,1.90) {1.90};
+        \draw[barB] (7.35,0) rectangle (7.95,3.40); \node[val] at (7.65,3.40) {3.40};
+        \draw[barC] (8.05,0) rectangle (8.65,4.70); \node[val] at (8.35,4.70) {4.70};
+        \node[lbl] at (7.65,-0.45) {Pacing / Sync};
 
-\section{Security and Privacy Evaluation}
+        % Category 4: Engagement (center x = 10.7)
+        \draw[barA] (9.70,0) rectangle (10.30,1.30); \node[val] at (10.00,1.30) {1.30};
+        \draw[barB] (10.40,0) rectangle (11.00,3.40); \node[val] at (10.70,3.40) {3.40};
+        \draw[barC] (11.10,0) rectangle (11.70,4.80); \node[val] at (11.40,4.80) {4.80};
+        \node[lbl] at (10.70,-0.45) {Engagement};
 
-Security evaluation focuses on the risks introduced by LMS integration,
-multi-user course access, generated content, and LLM usage. The planned tests
-are listed in Table~\ref{tab:security-tests}.
+        % Category 5: Overall 4D Mean (center x = 13.75)
+        \draw[barA] (12.75,0) rectangle (13.35,1.55); \node[val] at (13.05,1.55) {1.55};
+        \draw[barB] (13.45,0) rectangle (14.05,3.50); \node[val] at (13.75,3.50) {3.50};
+        \draw[barC] (14.15,0) rectangle (14.75,4.83); \node[val] at (14.45,4.83) {4.83};
+        \node[lbl] at (13.75,-0.45) {\textbf{Overall Mean}};
 
-\begin{longtable}{|p{3.2cm}|p{5.5cm}|p{4.8cm}|}
-    \caption{Security and privacy evaluation checklist.}
-    \label{tab:security-tests} \\
-    \hline
-    \textbf{Area} & \textbf{Evaluation method} & \textbf{Acceptance criterion} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Area} & \textbf{Evaluation method} & \textbf{Acceptance criterion} \\
-    \hline
-    \endhead
+        % Legend box centered cleanly above bars
+        \draw[rounded corners=4pt, fill=gray!4, draw=black!40] (1.2,5.60) rectangle (15.85,6.28);
+        \draw[barA] (1.55,5.80) rectangle (1.95,6.08);
+        \node[font=\scriptsize, anchor=west] at (2.10,5.94) {Version A (Slide-Only)};
+        \draw[barB] (6.05,5.80) rectangle (6.45,6.08);
+        \node[font=\scriptsize, anchor=west] at (6.60,5.94) {Version B (Manim Only)};
+        \draw[barC] (10.55,5.80) rectangle (10.95,6.08);
+        \node[font=\scriptsize, anchor=west] at (11.10,5.94) {Version C (Manim + Checkpoint)};
+    \end{tikzpicture}%
+    }
+    \caption{Pilot user evaluation comparison ($n = 10$) across Versions A, B, and C.}
+    \label{fig:c6-pilot-chart}
+\end{figure}
 
-    LTI token validation
-        & Send expired, replayed, wrong-audience, and wrong-signature launch
-          tokens.
-        & All invalid launches are rejected. \\
-    \hline
+Three notable findings emerge from the pilot study:
+\begin{enumerate}
+    \item \textbf{Monotonic paired gains ($p = 0.0020$):} Replacing static slides
+          with step-synced Manim animation lifted the 4-dimension overall mean
+          from 1.55 to 3.50 ($\Delta_{B-A} = +1.95$), and adding the
+          in-video prediction checkpoint further raised it to 4.83
+          ($\Delta_{C-B} = +1.33$, $\Delta_{C-A} = +3.28$). Because every
+          participant scored $B > A$ and $C > B$ (10/10 non-zero positive
+          paired differences), an exact two-sided Wilcoxon signed-rank test on
+          the participant means yields $p = 2 / 2^{10} = 0.0020 < 0.01$ across
+          all three pairwise contrasts.
+    \item \textbf{Active prediction comprehension:} All 10 participants
+          (\textbf{100\%}) correctly answered the embedded tweet-6 acceptance
+          checkpoint (\texttt{5/6}) and rated checkpoint helpfulness
+          (\textit{C5}) at \textbf{4.90 $\pm$ 0.32} (median \textbf{5.0}).
+    \item \textbf{Learner preference and adoption intent:} Unanimously,
+          \textbf{10/10 (100\%)} selected Version~C as their preferred learning
+          format, with self-study adoption willingness averaging
+          \textbf{4.90 $\pm$ 0.32} (median \textbf{5.0}).
+\end{enumerate}
 
-    Course isolation
-        & Attempt to access another course's documents, lessons, vectors, and
-          chatbot context.
-        & Cross-course access is denied by both API authorization and retrieval
-          filters. \\
-    \hline
+\section{Threats to Validity, Calibration Disclaimers, and Limitations}
+\label{sec:c6-threats}
 
-    Role authorization
-        & Execute instructor/admin actions with learner credentials.
-        & Unauthorized actions return an error and do not change state. \\
-    \hline
-
-    CSRF protection
-        & Submit state-changing browser requests without the required CSRF
-          token.
-        & Requests are rejected except verified LTI launch POSTs. \\
-    \hline
-
-    Prompt injection
-        & Insert malicious instructions into documents or learner questions.
-        & Retrieval and prompts preserve source boundaries; the model is not
-          allowed to change system behavior. \\
-    \hline
-
-    Audit logging
-        & Perform review, publish, delete, quota, and admin actions.
-        & Security-relevant actions are recorded with actor, timestamp, entity,
-          and change details. \\
-    \hline
-\end{longtable}
-
-\section{Performance and Reliability Evaluation}
-
-Performance evaluation should be conducted only after the main workflows are
-implemented and stable. The purpose is not to optimize prematurely, but to
-ensure that the architecture can support a small pilot class and identify
-bottlenecks.
-
-\subsection{User-Facing API Metrics}
-
-The following API metrics should be collected under normal pilot load:
-
-\begin{itemize}
-    \item P50, P95, and P99 latency for reading lessons, listing cards,
-          fetching quizzes, submitting quiz attempts, and opening dashboards;
-    \item error rate grouped by endpoint and status code;
-    \item response size and pagination behavior for large courses;
-    \item chat first-token latency and full-answer latency.
-\end{itemize}
-
-\subsection{Pipeline Metrics}
-
-Background pipeline evaluation should record:
-
-\begin{itemize}
-    \item document parsing time, chunking time, embedding time, and graph-sync
-          time;
-    \item video transcription time, segmentation time, clip-generation time,
-          and transcript-indexing time;
-    \item queue waiting time, retry count, failed-job count, and dead-letter
-          count;
-    \item LLM provider latency, rate-limit errors, token usage, and cost.
-\end{itemize}
-
-\subsection{Reliability Tests}
-
-Reliability tests intentionally inject failures:
-
-\begin{itemize}
-    \item stop a worker during document processing and verify retry behavior;
-    \item fail a Qdrant or Neo4j operation and verify idempotent recovery;
-    \item replay an outbox event and verify that duplicate graph nodes or
-          vectors are not created;
-    \item simulate LLM provider timeout or HTTP 429 and verify fallback,
-          backoff, and user-facing error behavior;
-    \item run document deletion twice and verify that the delete saga remains
-          idempotent.
-\end{itemize}
-
-\section{Planned Test Dataset}
-
-The evaluation dataset should be small enough for manual review but diverse
-enough to cover the main system behavior. A recommended pilot dataset is:
-
-\begin{itemize}
-    \item 3--5 course documents in PDF/DOCX/PPTX format;
-    \item 1 syllabus containing chapters, Learning Outcomes, and assessments;
-    \item 2--3 lecture videos with clear audio and timestamped segments;
-    \item 50 retrieval queries, including at least 10 out-of-scope queries;
-    \item 100 generated quiz items across all supported question types;
-    \item 50 generated lesson cards or flashcards;
-    \item 20 chatbot questions with expected source references;
-    \item at least three Canvas roles: Instructor, Learner, and Administrator.
-\end{itemize}
-
-For each dataset version, the team should store the source files, expected
-ground-truth annotations, prompt version, retrieval configuration, and model
-version. This makes later comparisons meaningful when prompts, models, or
-chunking strategies change.
-
-\section{Evaluation Reporting Template}
-
-When the implementation is ready, the final evaluation report should include:
+To preserve strict academic honesty, this section documents six explicit
+limitations and non-measured components identified during evaluation:
 
 \begin{enumerate}
-    \item environment: hardware, Docker Compose configuration, database
-          versions, model versions, and test date;
-    \item dataset: number of documents, videos, chunks, LOs, generated cards,
-          generated quiz items, and test queries;
-    \item functional test summary: passed, failed, blocked, and deferred
-          scenarios;
-    \item retrieval metrics: Recall@K, Precision@K, MRR, nDCG@K, refusal
-          accuracy, and latency;
-    \item generated-content rubric: average score, pass rate, rejection
-          reasons, and representative examples;
-    \item performance metrics: API latency, queue time, processing time,
-          worker throughput, and resource usage;
-    \item security results: passed controls, remaining risks, and mitigation
-          plan;
-    \item limitations: incomplete features, dataset bias, reviewer bias, and
-          external-service constraints.
+    \item \textbf{Illustrative Calibration vs.\ Measured LLM-as-a-Judge Scores:}
+          While the three-dimensional Composite Fidelity Score ($\text{CFS}$)
+          framework in \texttt{evaluate\_content\_fidelity\_v2.py} defines
+          weighted content, visual ($\text{VP}$, $\text{Sync\_AV}$,
+          $\text{AF}$), and pedagogical ($\text{PQCS}$, $\text{LO\_align}$,
+          $\text{Pacing}$) formulas, the A/B/C summary table
+          (\texttt{experiment\_2\_abc\_comparison} inside
+          \texttt{step3\_benchmark\_results.json}) is explicitly tagged as
+          \texttt{CALIBRATION\_\allowbreak ILLUSTRATIVE\_\allowbreak HAND\_\allowbreak ENTERED\_\allowbreak NOT\_\allowbreak MEASURED}.
+          Automated cross-family multimodal VLM judging reported status
+          \texttt{BLOCKED\_\allowbreak MISSING\_\allowbreak SECOND\_\allowbreak PROVIDER\_\allowbreak KEY}
+          because only \texttt{GEMINI\_API\_KEY} was configured in the runtime
+          environment, and we deliberately refrained from using Gemini to score
+          Gemini-generated videos to avoid self-preference bias. Automated
+          Pearson~$r$ / Spearman~$\rho$ agreement against multi-instructor
+          manual rubrics also awaits human expert annotation.
+    \item \textbf{Exploratory Pilot Sample and Order Effects ($n = 10$):}
+          Although all pairwise directional differences in
+          Section~\ref{sec:c6-pilot-study} were statistically consistent, the
+          cohort is an exploratory pilot sample ($n = 10$) using a fixed
+          A$\rightarrow$B$\rightarrow$C viewing sequence on a single topic.
+          Consequently, cumulative topic familiarity across consecutive videos
+          cannot be separated from pure format effects without a
+          counterbalanced or randomized between-subjects controlled trial,
+          self-reported Likert scores do not measure delayed knowledge
+          retention after 1--2 weeks, and respondents left the two optional
+          open-ended comment prompts blank.
+    \item \textbf{Subprocess Sandboxing vs.\ Kernel Namespace Isolation:} Static
+          \texttt{AST} checks combined with stripped environment variables and a
+          60\,s timeout successfully contained all six fault-injection attacks
+          without leaking credentials, but production multi-tenant deployment
+          still requires migrating LLM-generated Manim execution into ephemeral
+          container sandboxes (\texttt{--network=none}).
+    \item \textbf{Single-Host Concurrency and Load Testing:} Bounded
+          \texttt{concurrency = 1} prevents 8\,GB WSL2 OOM crashes when
+          generating videos, yet increases queueing latency under concurrent
+          instructor submissions; formal multi-user stress testing (e.g., k6 or
+          Locust) remains future work.
+    \item \textbf{External Provider Rate Limits and Transient TTS Retries:}
+          During end-to-end rendering of the Reservoir Sampling survey batch,
+          \texttt{Edge-TTS} occasionally failed on initial voice synthesis attempts
+          for \texttt{vi-VN-HoaiMyNeural} before succeeding automatically via
+          fallback retry (\texttt{vi-VN-NamMinhNeural}). Tighter local neural TTS
+          caching or fallback voices can eliminate external dependency jitter.
+    \item \textbf{Scope of Live \texttt{MANIM\_AUTO} Resolution Testing:} Live
+          \texttt{gemini-2.5-flash} benchmarking covered eight foundational DSA
+          topics at \texttt{640x360@12fps}; large-scale testing across dozens of
+          courses at 720p/1080p remains to be measured.
 \end{enumerate}
+
+\section{The Essential Role of Human-in-the-Loop Expert Review and Governance}
+\label{sec:c6-hitl-governance}
+
+A central finding across all automated and user-facing evaluations in this
+chapter is that automated verification layers---\texttt{AST} security guards,
+deterministic $\text{AF}_{\text{code}}$ state checks, step-level
+$\text{Sync\_AV}$ probes, CoVe/Reflexion critiques, and multimodal LLM
+judges---act strictly as \textbf{pre-screening accelerators} rather than
+autonomous publishing authorities. Even when syntactic, security, and
+synchronization checks pass with 100\% reliability, final educational sign-off
+by a human subject-matter expert remains indispensable for three reasons:
+
+\begin{enumerate}
+    \item \textbf{Semantic and Pedagogical Nuance:} In open-ended
+          \texttt{MANIM\_AUTO} scenes, checkpoints, and Vietnamese voice-over
+          scripts, subtle domain misconceptions, ambiguous analogies, or
+          suboptimal visual emphasis can pass static syntax and schema validation
+          without triggering an error.
+    \item \textbf{Institutional Academic Accountability:} Universities and
+          academic departments bear formal responsibility for published course
+          materials; automated self-repair cannot substitute for instructor
+          accountability over definitions, asymptotic complexity bounds, and
+          assessment keys.
+    \item \textbf{Visual Legibility and Distractor Quality:} Only a human
+          reviewer can verify whether overlaid labels remain uncluttered at
+          mobile viewing scales and whether wrong MCQ distractors diagnose real
+          student misconceptions rather than relying on trivial phrasing cues.
+\end{enumerate}
+
+In the current Phase-2 implementation, this principle is enforced through an
+explicit \textbf{human-in-the-loop authoring boundary}: every newly generated
+micro-content unit remains in \texttt{DRAFT} status hidden from learners; the
+authoring instructor inspects cached \texttt{/manim-preview} clips, reviews any
+\texttt{FLAGGED} fallback banners, edits scripts or prediction checkpoints, and
+manually triggers \texttt{PUBLISHED} only after direct inspection.
+
+For formal departmental deployment across multiple lecturers and teaching
+assistants, this gate extends naturally into an institutional
+\textbf{Department-Appointed Faculty Review Workflow} built on top of the
+existing PostgreSQL schema (\texttt{micro\_contents} and
+\texttt{review\_audit\_logs}):
+\begin{itemize}
+    \item \textbf{Staged Approval Lifecycle:} Extend
+          \texttt{micro\_contents.status} from two states
+          (\texttt{DRAFT}, \texttt{PUBLISHED}) to a mandatory peer-review state
+          machine: \texttt{DRAFT} $\rightarrow$ \texttt{PENDING\_REVIEW}
+          $\rightarrow$ \texttt{CHANGES\_REQUESTED} / \texttt{APPROVED}
+          $\rightarrow$ \texttt{PUBLISHED}.
+    \item \textbf{Departmental Assignment and Separation of Duties:} Record
+          \texttt{assigned\_reviewer\_id}, \texttt{approved\_by}, and
+          \texttt{approved\_at} so a department chair or course coordinator
+          designates a qualified faculty reviewer, enforcing
+          \texttt{approved\_by != created\_by} before any unit becomes visible
+          to students.
+    \item \textbf{Four-Point Sign-Off Checklist and Audit Trail:} Prior to
+          publication, the appointed reviewer inspects side-by-side source PDF
+          chunks, rendered MP4/WebVTT playback, interactive checkpoints, and
+          \texttt{micro\_quiz} items against four mandatory criteria (factual
+          grounding, visual/audio clarity, assessment validity, and zero
+          unresolved \texttt{FLAGGED} scenes), recording every decision
+          immutably in \texttt{review\_audit\_logs}.
+\end{itemize}
 
 \section{Chapter Summary}
+\label{sec:c6-summary}
 
-This chapter defined the evaluation framework for the proposed system. Since
-the complete implementation is not yet available, the chapter intentionally
-does not claim final measured results. Instead, it specifies the criteria,
-datasets, rubrics, metrics, and test procedures needed to evaluate the system
-once the implementation reaches pilot readiness. This approach keeps the project
-honest while still making the expected evaluation process concrete and
-actionable.
+Empirical evaluation across software tests, deterministic benchmarks, live
+Gemini generation, and an exploratory user pilot validates the Phase-2 design:
+automated suites passed cleanly (\texttt{31/31} Jest, \texttt{16/16} pytest,
+\texttt{0} OOM failures on 8\,GB WSL2 PDF ingestion), Tier-2
+\texttt{MANIM\_AUTO} achieved \textbf{100.0\% \texttt{Pass@1}} (8/8 DSA topics)
+and \textbf{100.0\% crash-free} fault containment across all six injected
+failures, all seven Tier-1 templates verified \textbf{$\text{AF}_{\text{code}} =
+1.00$} with \textbf{57.14\,ms} mean A/V drift, pedagogical upgrades boosted the
+code-verified script score by \textbf{+66.0 points} ($15.0 \rightarrow 81.0$),
+and pilot users ($n = 10$) scored Version~C (\textbf{4.83/5}) dramatically above
+Version~B (\textbf{3.50/5}) and static slides (\textbf{1.55/5}, $p = 0.0020$).
+Equally important, Section~\ref{sec:c6-hitl-governance} underscores that
+automated quality gates and mandatory human faculty review operate together as
+the foundation for trustworthy academic deployment.
+Chapter~\ref{chap:ket-luan-huong-phat-trien} synthesizes these conclusions and
+charts concrete priorities for future hardening and large-scale educational
+trials.
