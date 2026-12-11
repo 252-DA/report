@@ -2,234 +2,154 @@
 \chapter{Conclusion and Future Development}
 \label{chap:ket-luan-huong-phat-trien}
 
-\section{Achieved Results}
+\section{Summary of Phase-2 Achievements}
+\label{sec:c7-achievements}
 
-This project has proposed, designed, and prototyped the foundation for an
-LMS-integrated Generative AI system that automatically creates
-Micro-Content and Quizzes from academic materials. The system does not
-stop at calling an LLM to generate content; it also defines a
-knowledge-processing pipeline that includes document extraction,
-chunking, embedding, retrieval, Knowledge Graph, and Human-in-the-Loop
-review.
+Building upon the Phase-1 platform foundation, this solo Phase-2 graduation
+thesis designed, implemented, and empirically validated an end-to-end
+\textbf{Pedagogical Micro-Content Video and Interactive Quiz} subsystem focused
+on automated authoring from academic slides and external video clips. Rather than
+retaining unimplemented speculative modules, the thesis scoped and verified four
+production-grade technical contributions tailored for memory-bounded deployment
+(7.6--8.0\,GB WSL2 RAM):
 
-The main results are:
-\begin{itemize}
-    \item Designed the overall architecture including frontend/BFF,
-          backend services, workers, queues, and storage systems PostgreSQL,
-          MinIO, Qdrant, and Neo4j.
-    \item Applied Hexagonal Architecture/DDD to separate use cases from
-          infrastructure adapters.
-    \item Prototyped the core document-processing flow: parse, chunk,
-          embed, store vectors, and generate AI content.
-    \item Designed a Curriculum-Aware Layer to extract Learning Outcomes
-          and map chunks to LOs.
-    \item Designed the LTI 1.3/OIDC integration direction so the system can
-          operate as an external tool for an LMS.
-    \item Defined an evaluation framework for functionality, integration,
-          retrieval, generated-content quality, and performance, with the
-          principle that no metric is reported before it has actually
-          been measured.
-\end{itemize}
-
-\section{System Limitations}
-
-Although the system already has a relatively complete technical
-foundation, several limitations still need to be addressed before
-real-world deployment at classroom scale:
-\begin{itemize}
-    \item There has not yet been a large enough empirical evaluation
-          across multiple courses and multiple instructors.
-    \item Quiz quality depends on the LLM, prompts, and the quality of
-          input chunks.
-    \item OCR for scanned documents and documents containing many
-          formulas has not yet reached production quality.
-    \item GraphRAG is currently at the design/MVP curriculum-aware
-          retrieval level and does not yet have a complete benchmark
-          against pure RAG.
-    \item Learning analytics dashboards, recommendation, and adaptive
-          learning have not yet been completed as full product modules.
-    \item Production deployment still requires additional monitoring,
-          backup, secret management, and autoscaling.
-\end{itemize}
-
-\section{Phase-2 Implementation Roadmap}
-\label{sec:plan-gd2}
-
-Phase 2 is planned as a 15-week implementation period for a four-member
-team. The plan is intentionally scoped as a completion roadmap rather
-than a full product backlog. Its main objective is to stabilize the
-end-to-end learning flow, run a small pilot with at least 10 students in
-one course, and collect empirical data for retrieval quality,
-generated-content quality, system performance, and user experience.
-Advanced extensions such as a complete GraphRAG benchmark, advanced
-analytics dashboards, and multimodal ingestion are treated as optional
-items and may remain at design or prototype level if time is limited.
-
-\subsection{Team Responsibilities}
-\label{subsec:roles-gd2}
-
-Responsibilities are assigned by runtime and workstream, following the
-physical deployment structure in Table~\ref{tab:runtimes}. Each member
-owns one primary scope while still reviewing cross-cutting changes from
-other members.
-
-\begin{longtable}{|p{1.2cm}|p{3.4cm}|p{9.5cm}|}
-    \caption{Condensed role assignment for Phase 2.}
-    \label{tab:roles-gd2} \\
-    \hline
-    \textbf{ID} & \textbf{Main role} & \textbf{Main responsibility} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{ID} & \textbf{Main role} & \textbf{Main responsibility} \\
-    \hline
-    \endhead
-
-    M1 & Backend AI (Python)
-       & Document processing, chunking, embedding, RAG retrieval,
-         Micro-Content/Quiz generation, chatbot logic, and AI evaluation
-         metrics. \\
-    \hline
-    M2 & Backend Core (NestJS) + Media (Go)
-       & Core metadata services, RBAC, event/outbox processing, video
-         pipeline, Neo4j synchronization, curriculum data, and LTI grade
-         passback. \\
-    \hline
-    M3 & Frontend / BFF (Next.js)
-       & LTI launch UI, instructor review screens, learner experience,
-         chatbot and quiz interfaces, mobile responsiveness, and
-         usability testing. \\
-    \hline
-    M4 & Data \& DevOps
-       & Docker Compose environment, CI/CD, observability, backup,
-         schema migration, cost monitoring, load testing, and evaluation
-         data export. \\
-    \hline
-\end{longtable}
-
-\subsection{Minimum Success Criteria}
-\label{subsec:priority-gd2}
-
-The defense-ready scope is defined by the following outcomes:
 \begin{enumerate}
-    \item LTI launch from Canvas into the system works for both
-          \texttt{Instructor} and \texttt{Learner} roles.
-    \item Upload PDF $\to$ parse $\to$ chunk $\to$ embed $\to$ Qdrant
-          search returns relevant top-K results, with Recall@5 measured
-          on a ground-truth set of $\geq 50$ queries.
-    \item Micro-Content cards and Quiz items are generated from chunks,
-          and instructors can review and publish them.
-    \item The chatbot answers questions with citations to original
-          chunks, and SSE streaming works inside the Canvas iframe.
-    \item Video upload $\to$ STT $\to$ segment $\to$ Qdrant index works
-          for at least one lecture video.
-    \item Pilot with $\geq 10$ students in at least 1 course, collecting
-          $\geq 30$ quiz attempts and $\geq 50$ chat sessions.
-    \item Chapter 5 is updated with the implemented scope, and Chapter 6
-          is updated with measured evaluation data instead of unverified
-          claims.
+    \item \textbf{Memory-Bounded Document Ingestion with \texttt{RapidOcrPdfParser}:}
+          Eliminated Linux \texttt{OOM} crashes encountered by full deep-learning
+          layout OCR models on 8\,GB hosts by combining PyMuPDF page text
+          assessment with CPU ONNX \texttt{RapidOCR} per-page fallback and an
+          isolated gRPC \texttt{embedding-service} (\texttt{BAAI/bge-m3}). Real
+          BullMQ ingestion of \texttt{bubblesort.pdf} (10 chunks) and
+          \texttt{bubblesort2.pdf} (11 chunks) reached \texttt{INDEXED} status
+          with zero memory failures.
+    \item \textbf{Two-Tier Hybrid Manim Engine with Pedagogical Upgrades:}
+          Delivered seven parameterized deterministic templates covering canonical
+          sorting and Big Data algorithms alongside Tier-2 \texttt{MANIM\_AUTO}
+          generative self-repair guarded by static Python \texttt{AST}
+          verification, \texttt{MANIM\_CUSTOM}, and consistent
+          \texttt{/manim-preview} two-tier caching. Fault-injection stress tests
+          contained 6/6 injected errors with \textbf{100.0\% crash-free}
+          execution, live \texttt{gemini-2.5-flash} attained \textbf{100.0\%
+          \texttt{Pass@1}} across 8 DSA topics (0.0\% fallback), deterministic
+          checks verified \textbf{$\text{AF}_{\text{code}} = 1.00$} with
+          \textbf{57.14\,ms} mean A/V drift across all 7 templates, and seven
+          pedagogical upgrades boosted the Reservoir Sampling script score from
+          \textbf{15.0} to \textbf{81.0} (\textbf{+66.0 points}).
+    \item \textbf{In-Video Prediction Checkpoints and Scrubbing-Guarded Progress:}
+          Wired \texttt{/suggest-checkpoint}, automatic React Web Player
+          pausing, WebVTT subtitles, and PostgreSQL progress/attempt persistence
+          (\texttt{playedMs <= 2.2x} anti-scrubbing cap). In an exploratory
+          within-subjects pilot study ($n = 10$), learner ratings rose
+          monotonically from static slides (\textbf{1.55 $\pm$ 0.35}) to
+          Manim-only (\textbf{3.50 $\pm$ 0.29}) to Manim + Checkpoint
+          (\textbf{4.83 $\pm$ 0.17}, exact Wilcoxon $p = 0.0020$), with
+          \textbf{10/10} participants answering the embedded checkpoint
+          correctly (\texttt{5/6}) and preferring Version~C.
+    \item \textbf{YouTube Segment Transcript Grounding for \texttt{micro\_quiz}:}
+          Integrated the standalone Go \texttt{video-mcp} tool server to
+          extract \texttt{[startSec, endSec]} caption windows via
+          \texttt{get\_youtube\_transcript}, combining filtered transcripts with
+          Qdrant course chunks under CoVe/Reflexion checks and safe fallback
+          when captions are absent.
 \end{enumerate}
 
-\subsection{15-Week Roadmap}
-\label{subsec:overview-gd2}
+\section{Reflections on Scope Delimitation and Human-in-the-Loop Governance}
+\label{sec:c7-reflections}
 
-\begin{longtable}{|p{1.5cm}|p{1.8cm}|p{4.2cm}|p{5.2cm}|}
-    \caption{Condensed 15-week Phase-2 roadmap.}
-    \label{tab:overview-gd2} \\
-    \hline
-    \textbf{Sprint} & \textbf{Weeks} & \textbf{Focus} & \textbf{Expected
-    outcome} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Sprint} & \textbf{Weeks} & \textbf{Focus} & \textbf{Expected
-    outcome} \\
-    \hline
-    \endhead
+Consolidating the solo Phase-2 thesis around a focused, completely implemented
+vertical slice proved essential for engineering depth and empirical honesty.
+Decoupling long-running AI synthesis via Transactional Outbox + BullMQ,
+isolating BGE-M3 embeddings over gRPC, and enforcing deterministic templates for
+canonical algorithms yielded reproducible artifacts validated by automated tests
+(\texttt{31/31} backend Jest specs, \texttt{16/16} worker pytest checks,
+\texttt{tsc --noEmit} 0 errors).
 
-    1 & 1--2 & Foundation, infra, LTI launch
-      & Docker Compose can run the full stack; LTI launch demo works in
-        Canvas sandbox. \\
-    \hline
-    2 & 3--4 & Document Pipeline + Micro-Content + Quiz
-      & A sample PDF can be uploaded, parsed, chunked, indexed, and used
-        to generate draft cards/quizzes. \\
-    \hline
-    3 & 5--6 & Video Pipeline + RAG Chatbot + Video Search
-      & Video transcripts are indexed, and the chatbot answers with
-        citations using both document and video sources. \\
-    \hline
-    4 & 7 & Hardening + Pilot kick-off
-      & Main flow is stable enough to start the pilot; instructor and
-        students are onboarded. \\
-    \hline
-    5 & 8--9 & Pilot iteration + prompt tuning
-      & Feedback-driven fixes, prompt refinement, and first performance
-        observations are completed. \\
-    \hline
-    6 & 10--12 & Evaluation, security, polish
-      & Retrieval metrics, quiz-quality review, chat-quality review,
-        cost data, and load-test results are collected. \\
-    \hline
-    7 & 13--14 & Pilot wrap-up + Data analysis
-      & Pilot data is anonymized and analyzed; instructor/student
-        feedback is summarized. \\
-    \hline
-    8 & 15 & Final report + Demo
-      & The report, demo video, defense slides, and rehearsal materials
-        are finalized. \\
-    \hline
+Equally important, both empirical observation and architectural analysis confirm
+that automated checks---\texttt{AST} guards, $\text{AF}_{\text{code}}$
+verification, $\text{Sync\_AV}$ alignment, and CoVe critiques---function best
+as \textbf{pre-screening accelerators} rather than autonomous publishers.
+Keeping newly generated lessons in \texttt{DRAFT} until reviewed by an
+instructor, and extending that gate into a formal department-appointed peer-review
+workflow (\texttt{PENDING\_REVIEW} $\rightarrow$ \texttt{APPROVED}/\texttt{CHANGES\_REQUESTED}
+$\rightarrow$ \texttt{PUBLISHED} backed by \texttt{review\_audit\_logs}),
+ensures academic accountability over domain rigor and mobile readability.
+
+\section{Current Limitations}
+\label{sec:c7-limitations}
+
+Consistent with the threats documented in Section~\ref{sec:c6-threats}, six
+limitations bound the present Phase-2 prototype:
+\begin{itemize}
+    \item \textbf{Unexecuted Cross-Family VLM Judging and Illustrative CFS Table:}
+          Because only \texttt{GEMINI\_API\_KEY} was configured in the runtime
+          environment, cross-family multimodal judging remains
+          \texttt{BLOCKED\_\allowbreak MISSING\_\allowbreak SECOND\_\allowbreak PROVIDER\_\allowbreak KEY},
+          and \texttt{experiment\_2\_abc\_comparison} serves strictly as an
+          illustrative formula calibration pending multi-provider and
+          multi-instructor human correlation ($r$ / $\rho$).
+    \item \textbf{Exploratory Pilot Scale and Fixed Viewing Order:} The $n = 10$
+          user survey used a sequential A$\rightarrow$B$\rightarrow$C protocol on
+          one topic without counterbalancing, delayed retention post-tests, or
+          populated open-ended qualitative comments.
+    \item \textbf{Subprocess Isolation Boundary:} Static \texttt{AST} filtering
+          plus stripped-environment subprocess execution protects trusted dev
+          deployments, but multi-tenant production hosting requires kernel-level
+          ephemeral containers (\texttt{--network=none}).
+    \item \textbf{Single-Host Worker Queueing and Load Testing:} Enforcing
+          \texttt{concurrency = 1} prevents 8\,GB WSL2 OOM crashes yet serializes
+          concurrent instructor render jobs; formal stress testing (e.g., k6 or
+          Locust) remains future work.
+    \item \textbf{External TTS Dependency Jitter:} Occasional initial synthesis
+          failures on \texttt{Edge-TTS} (\texttt{vi-VN-HoaiMyNeural}) required
+          automatic fallback retries to secondary voices.
+    \item \textbf{Template Coverage and Preview Resolution:} Tier-1 templates
+          currently cover seven DSA/Big Data topics, and live \texttt{MANIM\_AUTO}
+          benchmarks evaluated eight DSA topics at \texttt{640x360@12fps}.
+\end{itemize}
+
+\section{Directions for Future Development}
+\label{sec:c7-future-work}
+
+To transition the Phase-2 subsystem from a validated thesis prototype into a
+multi-course departmental platform, Table~\ref{tab:c7-future-work} prioritizes six
+concrete engineering and research directions.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{3.2cm}|}
+\caption{Prioritized future engineering and research roadmap beyond Phase~2}
+\label{tab:c7-future-work}\\
+\hline
+\textbf{Priority} & \textbf{Workstream} & \textbf{Concrete Technical Objective} & \textbf{Expected Outcome} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Priority} & \textbf{Workstream} & \textbf{Concrete Technical Objective} & \textbf{Expected Outcome} \\
+\hline
+\endhead
+P0 & Ephemeral Manim Container Sandbox & Execute \texttt{MANIM\_AUTO} and \texttt{MANIM\_CUSTOM} inside rootless, \texttt{--network=none} containers with cgroup CPU/RAM/PID caps. & Kernel-level multi-tenant isolation beyond static \texttt{AST} checks. \\
+\hline
+P0 & Department-Appointed Review Workflow & Extend \texttt{micro\_contents.status} with \texttt{PENDING\_REVIEW}, \texttt{assigned\_\allowbreak reviewer\_\allowbreak id}, separation of duties (\texttt{approved\_\allowbreak by != created\_\allowbreak by}), and \texttt{review\_\allowbreak audit\_\allowbreak logs}. & Institutional quality governance before learner publication. \\
+\hline
+P1 & Cross-Family VLM Judge \& Larger RCT & Provision a second-family VLM key (Anthropic/OpenAI/DeepSeek) and run randomized counterbalanced trials ($N \ge 30\text{--}60$) with 1--2 week delayed retention post-tests. & Automated CFS correlation ($r, \rho$) and causal retention evidence. \\
+\hline
+P1 & Horizontal Worker Scaling \& Load Tests & Scale stateless BullMQ video worker replicas, move \texttt{/manim-\allowbreak preview} cache into shared Redis/MinIO storage, and benchmark with k6/Locust. & Bounded queueing latency under concurrent multi-instructor authoring. \\
+\hline
+P2 & Expanded STEM Templates \& Local TTS & Add deterministic Manim templates for graphs, balanced trees, dynamic programming, and OS scheduling alongside a local neural Vietnamese TTS fallback. & Broader curriculum coverage without external TTS rate-limit jitter. \\
+\hline
+P2 & Full LMS \& AI Tutor Re-Integration & Connect verified micro-content completion/scores to Canvas LTI 1.3 AGS grade passback and expose scene timelines to the AI Tutor RAG assistant. & Unified adaptive learning ecosystem across the Phase-1 platform. \\
+\hline
 \end{longtable}
+\endgroup
 
-\subsection{Main Risks and Mitigations}
-\label{subsec:risks-gd2}
+\section{Concluding Remarks}
+\label{sec:c7-closing}
 
-\begin{longtable}{|p{4.5cm}|p{1.5cm}|p{8.5cm}|}
-    \caption{Risks and mitigations.}
-    \label{tab:risks-gd2} \\
-    \hline
-    \textbf{Risk} & \textbf{Level} & \textbf{Mitigation} \\
-    \hline
-    \endfirsthead
-    \hline
-    \textbf{Risk} & \textbf{Level} & \textbf{Mitigation} \\
-    \hline
-    \endhead
-
-    Lab GPU is unavailable for local Whisper
-        & High
-        & Use Whisper API adapter (OpenAI or AssemblyAI) as fallback;
-          switch via env var \texttt{STT\_PROVIDER}. \\ \hline
-    Gemini API rate limit or quota exhaustion
-        & Medium
-        & Configure Gemini Flash fallback; cache deterministic prompts;
-          prepare $\geq 2$ backup keys. \\ \hline
-    Pilot does not reach 10 students
-        & High
-        & Outreach from week 1; prepare $\geq 2$ backup instructors; two
-          small classes can be combined. \\ \hline
-    Pilot bugs spread and reduce student trust
-        & High
-        & Feature flags for quick rollback; 24h on-call during the first
-          two pilot weeks; reset environment nightly if needed. \\ \hline
-    LLM cost exceeds budget
-        & Medium
-        & Cost cap per user; Prometheus alerts; switch to Gemini Flash
-          for tasks that do not require Pro. \\ \hline
-    Privacy: internal course documents sent to external APIs
-        & Medium
-        & Hard filter PII before embedding; sign DPA with provider;
-          provide a fully local option for sensitive courses. \\ \hline
-    Report is rejected because empirical data is missing
-        & High
-        & Sprint 6 is the longest sprint (3 weeks) dedicated to
-          evaluation; replace all TODOs before Sprint 8. \\ \hline
-\end{longtable}
-
-In summary, Generative AI can significantly support the transformation
-of academic materials into short learning content and assessment
-questions, but it must be placed inside an architecture with source
-traceability, instructor review, and clear evaluation. The approach that
-combines RAG, Knowledge Graph, Bloom taxonomy, and LTI makes the system
-more than a text-generation tool; it becomes a component that can be
-integrated into the teaching and learning workflow of an LMS.
+This thesis demonstrated that combining deterministic algorithm templates,
+AST-guarded generative fallback, step-synchronized speech synthesis, in-video
+prediction checkpoints, and transcript-grounded micro-quizzes turns static
+academic slides into engaging, empirically verifiable micro-learning units---even
+under strict 8\,GB local hardware constraints. Anchored by transparent empirical
+metrics and human-in-the-loop faculty review, the architecture provides a
+practical, extensible foundation for trustworthy AI-assisted STEM education.

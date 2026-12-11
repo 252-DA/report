@@ -1,0 +1,101 @@
+% !TeX root = ../main.tex
+\chapter{Phase-2 Core Database Models and Inter-Service Contracts}
+\label{app:phase2-schema}
+
+While the broader platform PostgreSQL schema (\texttt{core-api/prisma/schema.prisma})
+defines 54 tables, the solo Phase-2 Micro-Content Video and Interactive Quiz
+subsystem operates directly over eleven relational tables, one Qdrant vector
+collection (\texttt{learning\_chunks}), three BullMQ queues, and synchronous
+REST/Internal/gRPC/MCP interfaces.
+
+\section{Focused PostgreSQL Tables and Qdrant Payload Filters}
+\label{sec:app-b-db}
+
+Table~\ref{tab:app-b-tables} lists the eleven relational models actively read
+and written during Phase-2 ingestion, authoring, previewing, playback, and
+outbox relay, along with their primary keys and indexing purpose.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{7.2cm}|}
+\caption{Active Phase-2 PostgreSQL models (\texttt{core-api/prisma/schema.prisma})}
+\label{tab:app-b-tables}\\
+\hline
+\textbf{Model} & \textbf{Primary Key} & \textbf{Key Indexed Columns \& Phase-2 Usage} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Model} & \textbf{Primary Key} & \textbf{Key Indexed Columns \& Phase-2 Usage} \\
+\hline
+\endhead
+\texttt{documents} & \texttt{document\_id} & \texttt{course\_id}, \texttt{status}, \texttt{file\_path}, \texttt{checksum}; PDF lifecycle up to \texttt{INDEXED}. \\
+\hline
+\texttt{chunks} & \texttt{chunk\_id} & \texttt{document\_id}, \texttt{page\_number}, \texttt{heading\_path}; ordered source chunks. \\
+\hline
+\texttt{micro\_\allowbreak contents} & \texttt{micro\_\allowbreak content\_id} & \texttt{course\_id}, \texttt{video\_asset\_id}, \texttt{video\_status}, \texttt{ai\_script}, \texttt{status} (\texttt{DRAFT}/\texttt{PUBLISHED}). \\
+\hline
+\texttt{micro\_\allowbreak content\_\allowbreak questions} & \texttt{question\_id} & \texttt{micro\_content\_id}, \texttt{position}, \texttt{type}, \texttt{options}, \texttt{correct\_answer}. \\
+\hline
+\texttt{micro\_\allowbreak content\_\allowbreak progress} & Composite PK & \texttt{(micro\_content\_id, user\_id)}, \texttt{watched\_ms}, \texttt{max\_position\_ms}, \texttt{checkpoint\_responses}. \\
+\hline
+\texttt{micro\_\allowbreak content\_\allowbreak attempts} & \texttt{attempt\_id} & \texttt{micro\_content\_id}, \texttt{user\_id}, \texttt{score}, \texttt{passed}, \texttt{grading\_status}. \\
+\hline
+\texttt{micro\_\allowbreak content\_\allowbreak answers} & \texttt{answer\_id} & \texttt{attempt\_id}, \texttt{question\_id}, \texttt{chosen\_answer}, \texttt{is\_correct}. \\
+\hline
+\texttt{video\_\allowbreak assets} & \texttt{asset\_id} & \texttt{ai\_render\_id}, \texttt{object\_key}, \texttt{vtt\_subtitles\_key}, \texttt{scene\_timeline}. \\
+\hline
+\texttt{youtube\_\allowbreak search\_\allowbreak cache} & \texttt{query\_hash} & \texttt{search\_query}, \texttt{search\_results}, \texttt{expires\_at}; avoids duplicate API quota use. \\
+\hline
+\texttt{content\_\allowbreak generation\_\allowbreak requests} & \texttt{request\_id} & \texttt{course\_id}, \texttt{type} (\texttt{micro\_outline}, \texttt{video\_script}, \texttt{micro\_quiz}), \texttt{verification\_summary}. \\
+\hline
+\texttt{outbox\_\allowbreak events} & \texttt{event\_id} & \texttt{event\_type}, \texttt{aggregate\_id}, \texttt{status}, \texttt{next\_retry\_at}; transactional relay via \texttt{NOTIFY}. \\
+\hline
+\end{longtable}
+\endgroup
+
+In Qdrant (\texttt{learning\_chunks}, 1024-dimensional \texttt{BAAI/bge-m3} dense
+vectors), every point stores indexed payload keys \texttt{chunk\_id},
+\texttt{document\_id}, \texttt{course\_id}, \texttt{page\_number}, and
+\texttt{heading\_path} to guarantee course-scoped retrieval during outline,
+script, and \texttt{micro\_quiz} synthesis.
+
+\section{Live Phase-2 API, Worker, and MCP Endpoints}
+\label{sec:app-b-endpoints}
+
+Table~\ref{tab:app-b-endpoints} summarizes the primary inter-service contracts
+spanning the Next.js Studio/Player frontend, NestJS \texttt{core-api}, Python
+workers, gRPC \texttt{embedding-service}, and Go \texttt{video-mcp}.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{6.4cm}|}
+\caption{Live Phase-2 endpoints and worker interfaces}
+\label{tab:app-b-endpoints}\\
+\hline
+\textbf{Service / Transport} & \textbf{Route / Method / Queue} & \textbf{Purpose} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Service / Transport} & \textbf{Route / Method / Queue} & \textbf{Purpose} \\
+\hline
+\endhead
+\texttt{core-api} (REST) & \texttt{POST /api/\allowbreak micro-content/\allowbreak [id]/render} & Persists \texttt{ai\_render\_id} and emits \texttt{MICRO\_CONTENT\_RENDER\_REQUESTED}. \\
+\hline
+\texttt{core-api} (REST) & \texttt{GET /api/\allowbreak micro-content/\allowbreak [id]/video} \& \texttt{/subtitles} & Issues byte-range MP4 and WebVTT streams for authorized learners/staff. \\
+\hline
+\texttt{core-api} (REST) & \texttt{POST /api/\allowbreak micro-content/\allowbreak [id]/progress} \& \texttt{/checkpoint} & Updates \texttt{watched\_ms} (capped at \texttt{2.2x} elapsed wall time) and checkpoint answers. \\
+\hline
+\texttt{video-worker} (HTTP) & \texttt{POST /manim-preview} & Renders or serves two-tier cached MP4 preview clips via shared generators. \\
+\hline
+\texttt{video-worker} (HTTP) & \texttt{POST /suggest-checkpoint} & Returns exact invariant MCQs for Tier-1 templates or LLM candidates. \\
+\hline
+\texttt{embedding-\allowbreak service} (gRPC) & \texttt{EmbedTexts} (port 50051) & Computes batched 1024-dim \texttt{BAAI/bge-m3} embeddings for PDF chunks/queries. \\
+\hline
+\texttt{video-mcp} (MCP) & \texttt{search\_youtube}, \texttt{get\_youtube\_transcript} & Searches YouTube and paginates caption cues for \texttt{[startSec, endSec]} filtering. \\
+\hline
+\texttt{BullMQ} Queues & \texttt{document}, \texttt{content\_generation}, \texttt{micro\_content\_video} & Asynchronous decoupled execution queues fed by transactional \texttt{outbox\_events}. \\
+\hline
+\end{longtable}
+\endgroup

@@ -1,827 +1,102 @@
 % !TeX root = ../main.tex
-\chapter{Supplementary Specifications}
-\label{appendix:supplementary-specifications}
+\chapter{Gallery of Rendered Tier-1 Pedagogical Manim Templates}
+\label{app:manim-gallery}
 
-This appendix contains compact reference material that supports the
-analysis and design chapters. Detailed diagrams are separated into
-dedicated appendices by diagram type so that Chapter~\ref{chap:phan-tich-thiet-ke}
-can focus on the main architectural narrative.
+This appendix provides the visual catalog of all seven deterministic Tier-1
+Manim templates implemented inside \texttt{worker/worker/services/manim\_generator.py}
+and verified in Chapter~\ref{chap:hien-thuc-trien-khai} and
+Chapter~\ref{chap:system-evaluation}. Every template shares the warm
+high-contrast cream palette (\texttt{\#FAF6EE} canvas, semantic fills from
+\texttt{visual\_style.py}), mobile-legible Unicode \texttt{Text} labels,
+step-synchronized \texttt{Edge-TTS} alignment, and exact algorithmic checkpoint
+invariants. Table~\ref{tab:app-a-templates} indexes the visual frames shown in
+Figures~\ref{fig:app-a-pair1}--\ref{fig:app-a-mapreduce}.
 
-\section{Appendix Organization}
-\label{appendix:organization}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{1.8cm}|>{\centering\arraybackslash}p{1.8cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\caption{Summary of all seven rendered Tier-1 templates}
+\label{tab:app-a-templates}\\
+\hline
+\textbf{Template ID} & \textbf{Domain} & \textbf{Steps} & \textbf{TTS Dur.} & \textbf{Max Drift} & \textbf{Verified Checkpoint Key} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Template ID} & \textbf{Domain} & \textbf{Steps} & \textbf{TTS Dur.} & \textbf{Max Drift} & \textbf{Verified Checkpoint Key} \\
+\hline
+\endhead
+\texttt{bubble\_\allowbreak sort} & DSA & 6 & 46.49\,s & 68.0\,ms & \texttt{52} (bubbled value) \\
+\hline
+\texttt{insertion\_\allowbreak sort} & DSA & 7 & 44.78\,s & 54.0\,ms & \texttt{Vị trí [0]} (target slot) \\
+\hline
+\texttt{selection\_\allowbreak sort} & DSA & 7 & 53.64\,s & 70.0\,ms & \texttt{8} (selected minimum) \\
+\hline
+\texttt{merge\_\allowbreak sort} & DSA & 11 & 74.95\,s & 52.0\,ms & \texttt{3} (next merged element) \\
+\hline
+\texttt{quicksort} & DSA & 6 & 45.84\,s & 60.0\,ms & \texttt{Vị trí [2]} (final pivot slot) \\
+\hline
+\texttt{reservoir\_\allowbreak sampling} & Big Data & 6 & 71.45\,s & 48.0\,ms & \texttt{5/6} (tweet-6 acceptance) \\
+\hline
+\texttt{mapreduce\_\allowbreak flow} & Big Data & 5 & 43.49\,s & 48.0\,ms & \texttt{spark: [1, 1]} (shuffle group) \\
+\hline
+\end{longtable}
+\endgroup
 
-\begin{table}[H]
+\begin{figure}[H]
     \centering
-    \caption{Appendix organization.}
-    \label{tab:appendix-organization}
-    \begin{tabular}{|p{2.5cm}|p{4.2cm}|p{6.7cm}|}
-        \hline
-        \textbf{Appendix} & \textbf{Content} & \textbf{Purpose} \\
-        \hline
-        Appendix~\ref{appendix:supplementary-specifications}
-            & Supplementary specifications
-            & Detailed specs for secondary use cases plus database schema summary. \\
-        \hline
-        Appendix~\ref{appendix:sequence-diagrams}
-            & Detailed sequence diagrams
-            & Step-by-step interaction flows that are too detailed for Chapter 4. \\
-        \hline
-        Appendix~\ref{appendix:activity-diagrams}
-            & Detailed activity diagrams
-            & Decision points and parallel branches of major workflows. \\
-        \hline
-        Appendix~\ref{appendix:class-diagrams}
-            & Detailed class diagrams
-            & Additional bounded-context diagrams supporting the domain model. \\
-        \hline
-        Appendix~\ref{appendix:state-machines}
-            & Detailed state machines
-            & Operational and review lifecycle states separated from the main design flow. \\
-        \hline
-        Appendix~\ref{appendix:security-details}
-            & Detailed security controls
-            & Full OWASP LLM risk analysis and mitigation notes. \\
-        \hline
-        Appendix~\ref{appendix:ui-details}
-            & Detailed interface design
-            & Sitemap and screen-level UI descriptions. \\
-        \hline
-        Appendix~\ref{appendix:operational-details}
-            & Operational and integration details
-            & Proto contracts, observability fields, and deployment topology details. \\
-        \hline
-    \end{tabular}
-\end{table}
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_bubble_sort.jpg}
+        \caption*{(a) \texttt{bubble\_sort} (Adjacent compare \& swap)}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_insertion_sort.jpg}
+        \caption*{(b) \texttt{insertion\_sort} (Key extraction \& shift)}
+    \end{minipage}
+    \caption{Rendered frames for \texttt{bubble\_sort} and \texttt{insertion\_sort}.}
+    \label{fig:app-a-pair1}
+\end{figure}
 
-\section{Detailed Specifications of Main Use Cases}
-\label{appendix:main-use-case-reference}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_selection_sort.jpg}
+        \caption*{(a) \texttt{selection\_sort} (Minimum scan pointer)}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_merge_sort.jpg}
+        \caption*{(b) \texttt{merge\_sort} (Split tree \& sorted merge)}
+    \end{minipage}
+    \caption{Rendered frames for \texttt{selection\_sort} and \texttt{merge\_sort}.}
+    \label{fig:app-a-pair2}
+\end{figure}
 
-The seven main use cases below specify the load-bearing flows referenced
-from Section~\ref{sec:use-case-diagram} of
-Chapter~\ref{chap:khao-sat-phan-tich-he-thong}: LTI integration, the
-document/AI pipeline, the human-in-the-loop review gate, the publish
-gate, and the RAG-grounded learner experience. The remaining secondary
-use cases are listed under
-Section~\ref{appendix:use-case-reference}.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_quicksort.jpg}
+        \caption*{(a) \texttt{quicksort} (Pivot partition \& cursors)}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/frame_reservoir_sampling.jpg}
+        \caption*{(b) \texttt{reservoir\_sampling} (Stream \& $k$-slot box)}
+    \end{minipage}
+    \caption{Rendered frames for \texttt{quicksort} and \texttt{reservoir\_sampling}.}
+    \label{fig:app-a-pair3}
+\end{figure}
 
-\subsection*{UC-IN-01 -- Upload Learning Resources}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Secondary actors & Canvas LMS (LTI launch context), AI Pipeline (triggered) \\
-\hline
-Preconditions & Instructor launched the tool from Canvas with role
-    \texttt{Instructor}; an internal session exists; the target course
-    is bound via \texttt{lms\_course\_ref}. \\
-\hline
-Main flow &
-    1.\ Instructor selects PDF/DOCX/PPTX (or video) on the upload page.
-    2.\ \texttt{web-bff} requests an upload session from \texttt{core-api}.
-    3.\ \texttt{core-api} creates a \texttt{documents} row in status
-    \texttt{UPLOADING} and returns a MinIO presigned URL.
-    4.\ Browser uploads the file directly to MinIO.
-    5.\ \texttt{web-bff} confirms the upload; \texttt{core-api} flips
-    status to \texttt{QUEUED} and publishes
-    \texttt{DocumentUploaded}/\texttt{VideoUploaded} on BullMQ. \\
-\hline
-Postconditions & A row exists in PostgreSQL, the file lives in MinIO,
-    and the document/video processing pipeline is triggered
-    asynchronously (its progress is observable through UC-IN-02
-    Monitor Processing). \\
-\hline
-Alternate flows &
-    \emph{A1} - Invalid file type or size: \texttt{core-api} returns
-    HTTP 422; status set to \texttt{ERROR}; instructor sees an inline
-    error.
-    \emph{A2} - Upload aborted by browser: the presigned URL expires;
-    the row remains in \texttt{UPLOADING} and is garbage-collected by a
-    scheduled job after 24h.
-    \emph{A3} - Syllabus upload: the curriculum extractor creates a
-    draft Course/Chapter/LO structure for instructor confirmation.
-    \emph{A4} - Video upload: \texttt{VideoUploaded} starts transcript
-    extraction and timestamp-based segment processing. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-IN-03 -- Review AI Content}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Secondary actor & LLM Provider (AC-04) -- invoked for selective
-    regeneration of a card, section, or quiz set (alternate flow A1). \\
-\hline
-Preconditions & At least one card or quiz item exists with status
-    \texttt{GENERATED\_DRAFT} or \texttt{CHANGES\_REQUESTED} for a
-    course owned by the instructor. \\
-\hline
-Main flow &
-    1.\ Instructor opens \texttt{/manage/review}; \texttt{web-bff}
-    fetches the review inbox grouped by lesson.
-    2.\ Instructor opens a draft item; the system shows content plus
-    citations (source chunks / video timestamps).
-    3.\ Instructor edits inline; \texttt{core-api} persists the change
-    and writes a \texttt{review\_audit\_logs} row.
-    4.\ Instructor can add a manual quiz item or request selective
-    regeneration for one card, section, or quiz set.
-    5.\ Instructor chooses Approve, Request Changes, or Reject.
-    6.\ \texttt{core-api} transitions the status accordingly and
-    records the actor and diff in audit log. \\
-\hline
-Postconditions & Item is in \texttt{APPROVED} (eligible to publish),
-    \texttt{CHANGES\_REQUESTED} (returned for regeneration), or
-    \texttt{REVIEWING} (still in progress). Audit log captures all
-    transitions. \\
-\hline
-Alternate flows &
-    \emph{A1} - Instructor requests regeneration: a new
-    \texttt{ContentGenerationRequested} event is enqueued; the old
-    draft is archived.
-    \emph{A2} - Bulk approve: instructor selects multiple items; the
-    same flow runs in a single transaction. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-IN-04 -- Publish Learning Resources}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Secondary actor & Canvas LMS (receives published resource via LTI Deep
-    Linking when applicable). \\
-\hline
-Preconditions & All required cards/quiz items in the target Lesson are
-    in status \texttt{APPROVED}. \\
-\hline
-Main flow &
-    1.\ Instructor clicks Publish on a Lesson.
-    2.\ \texttt{core-api} runs one PostgreSQL transaction:
-    update status \texttt{APPROVED} $\to$ \texttt{PUBLISHED}, insert
-    \texttt{outbox\_events} (\texttt{CardPublishedEvent} /
-    \texttt{QuizPublishedEvent}).
-    3.\ Outbox Poller dispatches a graph-sync job; worker MERGEs
-    \texttt{Card}/\texttt{QuizItem} nodes into Neo4j with
-    \texttt{EXPLAINS}/\texttt{ASSESSES} edges.
-    4.\ Updates chunk Qdrant payload visibility to
-    \texttt{all} so learners can retrieve them. \\
-\hline
-Postconditions & Learners can access the published content; the
-    Knowledge Graph is eventually consistent with PostgreSQL. \\
-\hline
-Alternate flows &
-    \emph{A1} - Not all items approved: Publish button is disabled
-    with explanation.
-    \emph{A2} - Unpublish: a reverse transition is recorded; visibility
-    rolls back to \texttt{instructor} only. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-LE-01 -- Learn Micro-content and Videos}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Preconditions & Learner launched the tool from Canvas with role
-    \texttt{Learner}; at least one Lesson or video segment in the course
-    is \texttt{PUBLISHED}. \\
-\hline
-Main flow &
-    1.\ Learner opens \texttt{/learn/lessons/\{id\}}; \texttt{web-bff}
-    fetches published cards and optional video segment metadata.
-    2.\ System displays cards in order; if the lesson has video
-    timestamps, the player shows markers linked to the corresponding
-    cards.
-    3.\ \texttt{web-bff} reports view events to
-    \texttt{learning\_events} for progress tracking.
-    4.\ Learner can flip a card into flashcard mode and persist
-    mastered / review-again state, or jump from a card to the matching
-    video timestamp. \\
-\hline
-Postconditions & \texttt{learning\_events} and
-    \texttt{flashcard\_reviews} updated; learner sees an updated
-    progress indicator. \\
-\hline
-Alternate flows &
-    \emph{A1} - Learner leaves mid-way: last position is autosaved;
-    next launch resumes from there. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-LE-03 -- Take Quizzes}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Secondary actor & Canvas LMS (receives score via LTI AGS when the
-    activity is gradable). \\
-\hline
-Preconditions & Quiz items in \texttt{PUBLISHED} status exist for the
-    selected Lesson; a corresponding \texttt{lti\_line\_items} row
-    exists if AGS passback is enabled. \\
-\hline
-Main flow &
-    1.\ Learner opens \texttt{/learn/lessons/\{id\}/quiz}.
-    2.\ Quiz items shown one by one; learner answers; system records
-    \texttt{quiz\_attempts} with chosen answer.
-    3.\ On submit, system grades and shows immediate feedback +
-    explanation per item.
-    4.\ If AGS-linked, \texttt{core-api} posts the score to
-    \texttt{lti\_line\_items.lms\_line\_item\_url}; status flips
-    \texttt{PENDING} $\to$ \texttt{POSTED}. \\
-\hline
-Postconditions & \texttt{quiz\_attempts} captures the score and
-    grading; Canvas Gradebook reflects the score within $\leq 5$
-    seconds. \\
-\hline
-Alternate flows &
-    \emph{A1} - AGS POST fails: status \texttt{FAILED}; a retry job is
-    scheduled.
-    \emph{A2} - Quiz not gradable: skip AGS; status
-    \texttt{NOT\_REQUIRED}. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-LE-04 -- Ask AI Tutor}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Secondary actor & LLM Provider (AC-04) -- supplies the streamed
-    answer. \\
-\hline
-Preconditions & Course has at least one \texttt{PUBLISHED} content
-    item; Qdrant has corresponding chunks with
-    \texttt{visibility=all}. \\
-\hline
-Main flow &
-    1.\ Learner types a question in the chat UI.
-    2.\ \texttt{web-bff} requests a short-lived JWT from
-    \texttt{core-api}; the JWT carries
-    \texttt{allowed\_lo\_ids}/\texttt{allowed\_document\_ids}.
-    3.\ \texttt{web-bff} opens SSE to \texttt{chat-service} with the
-    JWT and question.
-    4.\ \texttt{chat-service} runs hybrid retrieval on Qdrant (dense +
-    sparse + RRF), graph-aware rerank on Neo4j, then calls the LLM
-    streaming.
-    5.\ Tokens stream back through SSE to the browser with inline
-    citations. \\
-\hline
-Postconditions & \texttt{chat\_messages} stores question, answer,
-    \texttt{chunks\_used}, and latency. \\
-\hline
-Alternate flows &
-    \emph{A1} - Retrieval returns no relevant chunks: chat-service
-    replies ``insufficient source material'' rather than fabricating
-    an answer (refusal rule).
-    \emph{A2} - LLM rate-limit/error: client receives an SSE error
-    event and can retry. \\
-\hline
-\end{longtable}
-
-\subsection*{UC-LMS-01 -- LTI Launch}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Canvas LMS (AC-03) -- initiates the launch on behalf
-    of a Canvas user. \\
-\hline
-Secondary actors & Instructor or Learner (AC-01/AC-02) -- the human
-    triggering the launch. \\
-\hline
-Preconditions & The system is registered in Canvas as an LTI 1.3 tool
-    with a Developer Key; the user is enrolled in the course. \\
-\hline
-Main flow &
-    1.\ User clicks the LTI activity in Canvas.
-    2.\ Canvas calls \texttt{/lti/login} with
-    \texttt{iss}, \texttt{client\_id}, \texttt{login\_hint}.
-    3.\ \texttt{web-bff} stores state/nonce in Redis and redirects to
-    Canvas \texttt{authorize\_redirect}.
-    4.\ Canvas authenticates the user, POSTs \texttt{id\_token} back
-    to \texttt{/lti/launch}.
-    5.\ \texttt{web-bff} verifies the JWT (issuer, audience, signature
-    via Canvas JWKS, exp, nonce, deployment\_id).
-    6.\ Claims (\texttt{sub}, \texttt{context.id}, \texttt{roles},
-    \texttt{custom.lesson\_id}) are extracted; \texttt{core-api}
-    upserts \texttt{lms\_user\_mappings},
-    \texttt{lms\_course\_ref}, \texttt{course\_memberships}.
-    7.\ Server-side session is created in Redis; HttpOnly cookie set;
-    user is redirected to the role-appropriate route. \\
-\hline
-Postconditions & The user has a valid internal session; user/course
-    rows are kept in sync with the latest LTI claims; subsequent gRPC
-    calls carry the BFF-signed internal JWT. \\
-\hline
-Alternate flows &
-    \emph{A1} - JWT validation fails: HTTP 401; session not created;
-    incident logged.
-    \emph{A2} - State/nonce mismatch: launch rejected to prevent
-    replay attacks. \\
-\hline
-\end{longtable}
-
-\section{Detailed Specifications of Secondary Use Cases}
-\label{appendix:use-case-reference}
-
-The use case diagram and detailed specifications of the main use cases
-are in
-Section~\ref{sec:use-case-diagram} of
-Chapter~\ref{chap:khao-sat-phan-tich-he-thong} (specifically
-Section~\ref{subsec:main-use-case-specs}). This appendix collects the
-detailed specifications of the remaining eleven secondary use cases
-using the same template (Primary actor, Preconditions, Main flow,
-Postconditions, Alternate flows). They are placed here because their
-flows are operational or auxiliary rather than load-bearing for the
-main project defense.
-
-\subsection{UC-IN-02 -- Monitor Processing}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Preconditions & At least one document or video is in a non-terminal
-    pipeline state (\texttt{QUEUED} through \texttt{EMBEDDING}). \\
-\hline
-Main flow &
-    1.\ Instructor opens the upload list page in \texttt{web-bff}.
-    2.\ \texttt{web-bff} subscribes to Redis Pub/Sub and forwards
-    progress events to the browser via SSE.
-    3.\ Each row updates in place as pipeline state changes
-    (\texttt{PARSING} $\to$ \texttt{CHUNKING} $\to$ \texttt{EMBEDDING}
-    $\to$ \texttt{INDEXED}). \\
-\hline
-Postconditions & UI shows the latest pipeline state; instructor can
-    retry items in \texttt{ERROR} state. \\
-\hline
-Alternate flows &
-    \emph{A1} - SSE connection drops: browser auto-reconnects; state
-    backfilled from the next snapshot.
-    \emph{A2} - Item in \texttt{ERROR}: instructor clicks Retry; a
-    new job is enqueued. \\
-\hline
-\end{longtable}
-
-\subsection{UC-IN-05 -- View Class Analytics}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Preconditions & The course has at least one quiz attempt and one
-    learning event from a learner. \\
-\hline
-Main flow &
-    1.\ Instructor opens \texttt{/manage/analytics}.
-    2.\ \texttt{core-api} aggregates \texttt{quiz\_attempts} and
-    \texttt{learning\_events} grouped by Learning Outcome.
-    3.\ Dashboard shows: active learners, completion rate, average
-    quiz score, top 5 weakest LOs. \\
-\hline
-Postconditions & No state change. \\
-\hline
-Alternate flows &
-    \emph{A1} - No data yet: dashboard shows ``insufficient data''
-    placeholder with a guide to onboard learners. \\
-\hline
-\end{longtable}
-
-\subsection{UC-IN-06 -- Manage Learning Resources}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Preconditions & Instructor launched the tool from Canvas with role
-    \texttt{Instructor}; at least one document or video belongs to the
-    selected course. \\
-\hline
-Main flow &
-    1.\ Instructor opens the resource library in \texttt{web-bff}.
-    2.\ \texttt{core-api} returns documents/videos with processing
-    status, publish status, owner, and derived artifact counts.
-    3.\ Instructor selects a resource and chooses Rename, Rerun
-    pipeline, or Delete.
-    4.\ For Rename, \texttt{core-api} updates metadata and writes an
-    audit record.
-    5.\ For Rerun, \texttt{core-api} enqueues a new processing job
-    while preserving the old result until the new result is ready.
-    6.\ For Delete, \texttt{core-api} soft-deletes the resource and
-    publishes \texttt{DocumentDeleted}/\texttt{VideoDeleted} for
-    cleanup across storage, vector index, and graph stores. \\
-\hline
-Postconditions & Resource metadata is updated, the pipeline is rerun,
-    or derived artifacts are marked for idempotent cleanup. Audit logs
-    preserve the instructor action. \\
-\hline
-Alternate flows &
-    \emph{A1} - Resource has published content: the UI requires a
-    second confirmation before deletion.
-    \emph{A2} - Delete is repeated: \texttt{core-api} returns success
-    without creating duplicate cleanup effects. \\
-\hline
-\end{longtable}
-
-\subsection{UC-LE-02 -- Review with Flashcards}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Preconditions & At least one \texttt{PUBLISHED} card in the lesson. \\
-\hline
-Main flow &
-    1.\ Learner opens the lesson and toggles flashcard mode.
-    2.\ Cards are presented as flippable front/back (title /
-    key\_insight).
-    3.\ After flipping, learner selects ``Mastered'' or ``Review
-    again''; \texttt{flashcard\_reviews} is upserted with new
-    \texttt{state}, \texttt{last\_seen\_at},
-    \texttt{next\_due\_at}. \\
-\hline
-Postconditions & Per-learner spaced-repetition state is updated. \\
-\hline
-Alternate flows &
-    \emph{A1} - No published cards: UI shows the standard lesson view
-    instead of flashcard mode. \\
-\hline
-\end{longtable}
-
-\subsection{UC-LE-05 -- View Personal Progress}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Preconditions & Learner has interacted with at least one published
-    lesson. \\
-\hline
-Main flow &
-    1.\ Learner opens \texttt{/learn/progress}.
-    2.\ \texttt{core-api} aggregates the learner's
-    \texttt{learning\_events} and \texttt{quiz\_attempts} grouped by
-    LO.
-    3.\ Dashboard shows: percentage of cards viewed, quiz score
-    trend, top 3 weakest LOs to review. \\
-\hline
-Postconditions & No state change. \\
-\hline
-Alternate flows & None. \\
-\hline
-\end{longtable}
-
-\subsection{UC-LE-06 -- Search Course Content}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Learner (AC-02) \\
-\hline
-Preconditions & Learner launched the tool from Canvas with role
-    \texttt{Learner}; the course has at least one published card,
-    chunk, or transcript segment indexed for retrieval. \\
-\hline
-Main flow &
-    1.\ Learner types a keyword or natural-language query in the
-    course search box.
-    2.\ \texttt{web-bff} forwards the query with course and role
-    context to \texttt{chat-service} or \texttt{core-api}.
-    3.\ The retrieval layer applies metadata filters
-    (\texttt{course\_id}, publish status, role) and runs hybrid search
-    over Qdrant.
-    4.\ Results are returned as cards/chunks/transcript segments with
-    source document, page, heading, or video timestamp. \\
-\hline
-Postconditions & No learning state is changed unless the learner opens
-    a result; search logs can be stored for retrieval evaluation. \\
-\hline
-Alternate flows &
-    \emph{A1} - No result: UI shows an empty state and suggests asking
-    the AI Tutor.
-    \emph{A2} - Query is outside the course scope: only published
-    course-scoped results are returned; no external knowledge is used. \\
-\hline
-\end{longtable}
-
-\subsection{UC-LMS-02 -- Deep Linking}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & Instructor (AC-01) \\
-\hline
-Secondary actor & Canvas LMS (AC-03) \\
-\hline
-Preconditions & At least one lesson with \texttt{PUBLISHED} content;
-    Canvas tool registration has the Deep Linking message type
-    enabled. \\
-\hline
-Main flow &
-    1.\ Instructor adds an external tool in Canvas; Canvas POSTs a
-    Deep Linking request JWT to \texttt{/lti/deep-link-select}.
-    2.\ \texttt{web-bff} validates the JWT, lets the instructor pick a
-    target (lesson, card, quiz\_set, chat, or video).
-    3.\ \texttt{web-bff} constructs an
-    \texttt{LtiResourceLinkRequest} JWT pointing at the chosen target
-    and POSTs it back to Canvas \texttt{deep\_link\_return\_url}.
-    4.\ \texttt{core-api} persists an \texttt{lti\_resource\_links}
-    row mapping \texttt{lms\_resource\_link\_id} $\to$
-    \texttt{target\_kind} + \texttt{target\_id}. \\
-\hline
-Postconditions & Canvas now has an activity that, when launched,
-    routes the learner straight to the chosen target. \\
-\hline
-Alternate flows &
-    \emph{A1} - Instructor cancels: \texttt{web-bff} returns to
-    Canvas with an empty content-items array; no row is written. \\
-\hline
-\end{longtable}
-
-\subsection{UC-LMS-03 -- Score Synchronization (AGS)}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & System (triggered by UC-LE-03 quiz submission) \\
-\hline
-Secondary actor & Canvas LMS (AC-03) \\
-\hline
-Preconditions & The quiz attempt exists; an
-    \texttt{lti\_resource\_links} row references the attempt's lesson;
-    a corresponding \texttt{lti\_line\_items} row exists. \\
-\hline
-Main flow &
-    1.\ \texttt{core-api} fetches an OAuth 2.0 access token from
-    Canvas (client\_credentials with private-key JWT assertion).
-    2.\ POST to \texttt{lti\_line\_items.lms\_line\_item\_url}
-    \texttt{/scores} with \texttt{userId}, \texttt{scoreGiven},
-    \texttt{scoreMaximum}, \texttt{activityProgress},
-    \texttt{gradingProgress}.
-    3.\ On 2xx: update \texttt{quiz\_attempts.ags\_status =
-    POSTED} and \texttt{ags\_posted\_at}. \\
-\hline
-Postconditions & Canvas Gradebook reflects the new score within
-    $\leq 5$ seconds. \\
-\hline
-Alternate flows &
-    \emph{A1} - Non-2xx response: \texttt{ags\_status = FAILED} with
-    error captured; a retry job runs with exponential backoff.
-    \emph{A2} - Token cache miss/expired: refresh OAuth token then
-    retry. \\
-\hline
-\end{longtable}
-
-\subsection{UC-AD-01 -- Manage AI Limits}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & System Administrator (AC-05) \\
-\hline
-Preconditions & Administrator authenticated via admin-scope JWT. \\
-\hline
-Main flow &
-    1.\ Administrator opens \texttt{/admin/quota}.
-    2.\ \texttt{core-api} lists current entries in
-    \texttt{user\_llm\_quota} and \texttt{scope\_llm\_quota}.
-    3.\ Administrator edits limits (daily / monthly tokens, per-user
-    or per-scope) and saves.
-    4.\ \texttt{core-api} validates and persists; rate-limit layer
-    picks up new limits on the next check. \\
-\hline
-Postconditions & Updated limits take effect; previously blocked users
-    can be unblocked manually if needed. \\
-\hline
-Alternate flows &
-    \emph{A1} - Limit raised above hard cap: rejected with HTTP 422.
-    \emph{A2} - Bulk import via CSV: validated in a single
-    transaction. \\
-\hline
-\end{longtable}
-
-\subsection{UC-AD-02 -- Monitor System}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & System Administrator (AC-05) \\
-\hline
-Preconditions & Observability stack (Prometheus / Grafana / Loki /
-    Tempo) running and scraping all runtimes. \\
-\hline
-Main flow &
-    1.\ Administrator opens the Grafana subdomain.
-    2.\ Dashboards display: active jobs, error rate (24h), latency
-    p95, queue depth, accumulated LLM cost.
-    3.\ Administrator can open Bull-board to inspect failed jobs and
-    requeue. \\
-\hline
-Postconditions & No state change in business data; failed jobs may
-    be requeued. \\
-\hline
-Alternate flows &
-    \emph{A1} - Threshold-based alert fired: alert delivered to
-    Discord/Email; administrator follows the on-call runbook. \\
-\hline
-\end{longtable}
-
-\subsection{UC-AD-03 -- Configure LMS Integration}
-
-\begin{longtable}{|p{3.2cm}|p{10.3cm}|}
-\hline
-\textbf{Field} & \textbf{Specification} \\
-\hline
-\endhead
-Primary actor & System Administrator (AC-05) \\
-\hline
-Secondary actor & Canvas LMS (AC-03) \\
-\hline
-Preconditions & Administrator has access to the AI admin interface and
-    Canvas Developer Key settings. \\
-\hline
-Main flow &
-    1.\ Administrator opens \texttt{/admin/lti-settings}.
-    2.\ The system shows the required Canvas configuration values:
-    issuer, client ID, deployment ID, JWKS URL, login URL, launch URL,
-    redirect URLs, Deep Linking URL, and AGS scopes.
-    3.\ Administrator enters or updates the values obtained from
-    Canvas Developer Key configuration.
-    4.\ \texttt{core-api} validates required fields, stores encrypted
-    secrets, and tests JWKS retrieval.
-    5.\ Administrator runs a test launch from Canvas; the system
-    verifies issuer, audience, nonce, deployment ID, and role claims. \\
-\hline
-Postconditions & Canvas and the AI system are mutually configured for
-    LTI launch, Deep Linking, and AGS passback. \\
-\hline
-Alternate flows &
-    \emph{A1} - JWKS or deployment validation fails: configuration is
-    saved as inactive and the UI shows the failed check.
-    \emph{A2} - AGS scope missing: launch can still work, but grade
-    synchronization is disabled until the scope is granted. \\
-\hline
-\end{longtable}
-
-\section{Database Schema Reference}
-\label{appendix:db-schema}
-
-The complete PostgreSQL initialization DDL is separated into
-\texttt{report/lvtn\_en/appendix/db\_schema.sql} to keep the report
-readable while preserving an implementation-ready schema artifact. The
-file includes:
-
-\begin{itemize}
-    \item \textbf{31 core tables for Phase 1:} identity and LMS integration
-          (lms\_user\_mappings, courses, lms\_course\_ref,
-          lti\_resource\_links, lti\_line\_items, course\_memberships),
-          curriculum (chapters, learning\_outcomes with academic-year
-          versioning, assessments, lo\_assessments), document
-          ingestion (documents, chunks, chunk\_lo\_mappings), video
-          pipeline (videos, video\_segments, transcript\_segments),
-          generated content (lessons, lesson\_cards,
-          card\_video\_attachments, quiz\_items, flashcard\_reviews),
-          analytics and audit (quiz\_attempts, chat\_messages,
-          learning\_events, review\_audit\_logs, llm\_usage\_logs,
-          user\_llm\_quota, scope\_llm\_quota), asynchronous outbox,
-          content generation requests, and engine cache.
-    \item \textbf{2 implementation extension tables:}
-          \texttt{concepts} and \texttt{chunk\_concepts} persist
-          deterministic concept tags attached to chunks by the Python
-          pipeline. They are documented separately because the concept
-          graph is an implementation extension, not part of the core DDL
-          table count.
-          (content\_generation\_requests, outbox\_events,
-          youtube\_search\_cache).
-    \item \textbf{Three Phase-2 extension tables for adaptive learning:}
-          \texttt{lo\_mastery\_states} stores the four BKT parameters
-          ($p_{\text{known}}, p_{\text{learn}}, p_{\text{guess}},
-          p_{\text{slip}}$) per user and LO;
-          \texttt{recommendation\_logs} records bandit-generated
-          recommendations (Thompson sampling or LinUCB) together with the
-          posterior distribution; \texttt{learning\_paths} persists the LO
-          sequence selected by beam search as the personalized path.
-    \item \textbf{CHECK constraints for state enums:} the content-review
-          states follow the lifecycle in
-          Appendix~\ref{appendix:state-content-review}; the document/video
-          processing states follow Section~\ref{sec:state-machine-design}.
-    \item \textbf{Partial indexes:} \texttt{idx\_outbox\_pending\_poller}
-          \texttt{WHERE status = 'PENDING'} supports the outbox polling
-          daemon; \texttt{idx\_lesson\_cards\_review}
-          \texttt{WHERE status IN ('GENERATED\_DRAFT','REVIEWING',
-          'CHANGES\_REQUESTED')} supports the instructor review inbox.
-    \item \textbf{Views:} \texttt{v\_current\_learning\_outcomes} filters the
-          current LO version; \texttt{v\_lo\_mastery\_summary} aggregates
-          mastery data for the instructor dashboard in Phase 2.
-\end{itemize}
-
-\subsection*{Schema Design Notes}
-
-\textbf{Versioning Learning Outcomes.} The table
-\texttt{learning\_outcomes} includes \texttt{academic\_year} and
-\texttt{version} to track changes to LOs by academic year. This novelty
-requirement allows the Knowledge Graph to represent curriculum evolution.
-The \texttt{is\_current} flag marks the version used in RAG retrieval,
-while old versions are kept for tracing learning history by cohort.
-
-\textbf{Denormalized \texttt{course\_id}.} Tables frequently filtered by
-course -- \texttt{chunks}, \texttt{video\_segments},
-\texttt{lesson\_cards}, \texttt{quiz\_items}, \texttt{quiz\_attempts},
-\texttt{chat\_messages} -- carry \texttt{course\_id} even when it could
-be derived by traversal. The purpose is to reduce RAG queries to one
-table and synchronize directly into Qdrant payload for hard tenant
-filtering.
-
-\textbf{Status enum consistent with State Machine.} The
-\texttt{lesson\_cards} and \texttt{quiz\_items} tables use CHECK
-constraints with seven states exactly matching the state machine in
-Section~\ref{sec:state-machine-design}
-(\texttt{GENERATED\_DRAFT} $\to$ \texttt{REVIEWING} $\to$
-\texttt{CHANGES\_REQUESTED} $\to$ \texttt{APPROVED} $\to$
-\texttt{PUBLISHED} $\to$ \texttt{UNPUBLISHED} $\to$ \texttt{ARCHIVED}).
-Partial indexes on status allow review-inbox and learner-serving queries
-to avoid full table scans.
-
-\textbf{Time-ordered primary keys (UUIDv7).} All surrogate UUID primary
-keys use UUIDv7 defaults. PostgreSQL 18+ uses the built-in
-\texttt{uuidv7()} function; older versions require the
-\texttt{pg\_uuidv7} extension. Composite and natural primary keys remain
-unchanged. The embedded timestamp makes B-Tree index inserts
-near-sequential, avoiding index-page fragmentation and improving bulk
-insert speed.
-
-\textbf{Outbox pattern.} Every change that must be synchronized to Neo4j
-or downstream services is written to \texttt{outbox\_events} in the same
-transaction as the business action. The table includes
-\texttt{aggregate\_type}, \texttt{aggregate\_id},
-\texttt{processed\_at}, and \texttt{last\_error} for synchronization
-tracking and debugging failed jobs. The Outbox Poller daemon in
-\texttt{core-api} periodically reads this table and pushes jobs to
-BullMQ; the appropriate worker (\texttt{document-worker} for indexing and
-graph sync, \texttt{enrichment-worker} for LLM tasks) consumes the job and
-projects it to Neo4j or emits downstream events, ensuring eventual
-consistency.
-
-\textbf{Auth delegation.} The system does not store user passwords. User
-authentication is delegated to Canvas through LTI 1.3. An internal user is
-only \texttt{(internal\_user\_id, display\_name, role)} mapped from
-\texttt{lms\_user\_mappings}.
-
-The Qdrant collection design (dense and sparse named vectors, payload
-indexes, hard filters by \texttt{course\_id}, \texttt{source\_type},
-\texttt{lo\_ids}, \texttt{language}, and \texttt{visibility}) is
-summarized in Section~\ref{subsec:qdrant-vector-schema}. The Neo4j
-constraints and indexes are summarized in
-Section~\ref{subsec:neo4j-knowledge-graph}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\textwidth]{figures/frame_mapreduce_flow.jpg}
+    \caption{Rendered frame for \texttt{mapreduce\_flow} (Split, Map, Hash Shuffle, and Reduce pipeline).}
+    \label{fig:app-a-mapreduce}
+\end{figure}

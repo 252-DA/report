@@ -1,0 +1,73 @@
+% !TeX root = ../main.tex
+\chapter{Hybrid Manim Prompt Rules and AST Security Guard Reference}
+\label{app:manim-prompts}
+
+This appendix documents the exact prompting rules and static security constraints
+enforced inside \texttt{worker/worker/services/manim\_generator.py} for Tier-2
+\texttt{MANIM\_AUTO} and \texttt{MANIM\_CUSTOM} code execution.
+
+\section{Pedagogical and Visual Constraints in \texttt{MANIM\_SYSTEM\_PROMPT}}
+\label{sec:app-c-prompts}
+
+When generating a Python Manim scene for general STEM topics,
+\texttt{MANIM\_SYSTEM\_PROMPT} enforces five mandatory invariants:
+\begin{enumerate}
+    \item \textbf{Import Discipline:} Permits only top-level \texttt{from manim
+          import *}, \texttt{import numpy as np}, and \texttt{import math};
+          forbids system, filesystem, network, and internal \texttt{manim.*}
+          submodules.
+    \item \textbf{LaTeX-Free Unicode Text:} Strictly prohibits \texttt{MathTex},
+          \texttt{Tex}, \texttt{TexTemplate}, and \texttt{BulletedList} because
+          the worker container omits TeX Live; mathematical notation must use
+          clean Unicode \texttt{Text(...)} primitives (e.g., \texttt{$\le$},
+          \texttt{$\ge$}, \texttt{$\rightarrow$}, \texttt{$\times$},
+          \texttt{O(n log n)}).
+    \item \textbf{Warm High-Contrast Palette:} Mandates the warm cream canvas
+          (\texttt{\#FAF6EE}) paired with semantic fills defined in
+          \texttt{visual\_style.py} (default \texttt{\#FFF7ED}, active/pivot
+          \texttt{\#FEF3C7}, compare \texttt{\#E0F2FE}, sorted/done
+          \texttt{\#DCFCE7}).
+    \item \textbf{VGroup Transform Safety:} Prohibits simultaneous fill and
+          position mutations inside single \texttt{play()} calls that cause
+          label/box misalignment, and emphasizes mobile-readable font sizes.
+    \item \textbf{Bounded Self-Repair Feedback:} Upon syntax, AST, or Manim
+          runtime errors, sanitized tracebacks are fed back to the LLM for up to
+          three attempts before falling back to \texttt{slide\_generator.py} and
+          marking \texttt{FLAGGED}.
+\end{enumerate}
+
+\section{Static Python \texttt{AST} Guard Policy}
+\label{sec:app-c-ast}
+
+Before spawning a stripped-environment temporary subprocess (60\,s hard timeout),
+\texttt{validate\_manim\_source\_code(code)} parses the script via
+\texttt{ast.parse} and rejects any AST node matching Table~\ref{tab:app-c-ast}.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{8.3cm}|}
+\caption{Exact static AST Guard policy constants in \texttt{manim\_generator.py}}
+\label{tab:app-c-ast}\\
+\hline
+\textbf{Guard Constant} & \textbf{Policy} & \textbf{Exact Enforced Symbols} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Guard Constant} & \textbf{Policy} & \textbf{Exact Enforced Symbols} \\
+\hline
+\endhead
+\texttt{ALLOWED\_IMPORTS} & Strict Whitelist & \texttt{manim}, \texttt{numpy}, \texttt{math}, \texttt{random}, \texttt{typing}, \texttt{itertools}, \texttt{collections}, \texttt{dataclasses}, \texttt{functools} \\
+\hline
+\texttt{FORBIDDEN\_CALLS} & Blacklist & \texttt{eval}, \texttt{exec}, \texttt{compile}, \texttt{\_\_import\_\_}, \texttt{open}, \texttt{input}, \texttt{globals}, \texttt{locals}, \texttt{vars}, \texttt{getattr}, \texttt{setattr}, \texttt{delattr} \\
+\hline
+\texttt{FORBIDDEN\_ATTR\_\allowbreak MODULES} & Blacklist & \texttt{os}, \texttt{sys}, \texttt{subprocess}, \texttt{shutil}, \texttt{pathlib}, \texttt{socket}, \texttt{urllib}, \texttt{http}, \texttt{builtins} \\
+\hline
+\texttt{FORBIDDEN\_TEX\_\allowbreak NAMES} & Blacklist & \texttt{MathTex}, \texttt{Tex}, \texttt{SingleStringMathTex}, \texttt{TexTemplate} \\
+\hline
+Reflective Dunders & Blacklist & \texttt{\_\_globals\_\_}, \texttt{\_\_subclasses\_\_}, \texttt{\_\_builtins\_\_}, \texttt{\_\_code\_\_}, \texttt{\_\_class\_\_}, \texttt{\_\_bases\_\_}, \texttt{\_\_mro\_\_} \\
+\hline
+Subprocess Boundary & Runtime Cap & Empty \texttt{PATH}/minimal stripped environment variables, isolated \texttt{tempfile.TemporaryDirectory}, and hard \texttt{60\,s} timeout. \\
+\hline
+\end{longtable}
+\endgroup
