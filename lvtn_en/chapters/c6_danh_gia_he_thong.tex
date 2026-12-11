@@ -273,6 +273,31 @@ script (\texttt{BEFORE\_SCRIPT}) against the upgraded hybrid script
 (\texttt{AFTER\_SCRIPT}) using the deterministic analyzer in
 \texttt{pedagogical\_and\_af\_metrics.py}.
 
+Specifically, \texttt{compute\_pedagogical\_code\_metrics} parses the
+structured scene JSON without LLM-based subjective grading and computes a
+100-point composite score across five deterministic components:
+\begin{equation}
+\label{eq:c6-pedagogical-score}
+S_{\text{ped}} = 25\,\mathbb{I}_{\text{predict}} + 25\,\mathbb{I}_{\text{ckpt}} + 20\,(1 - r_{\text{text}}) + S_{\text{concise}}(w_{\max}) + 15\,r_{\text{conv}},
+\end{equation}
+where $\mathbb{I}_{\text{predict}}, \mathbb{I}_{\text{ckpt}} \in \{0,1\}$
+indicate whether the script contains a \texttt{predict} scene and at least
+one structurally valid checkpoint (non-empty question, at least two options,
+and a valid \texttt{correct\_index}), $r_{\text{text}} \in [0,1]$ is the
+ratio of text-only static slides, $r_{\text{conv}} \in [0,1]$ is the fraction
+of scenes whose narration includes Vietnamese second-person conversational
+pronouns (\textit{mình}/\textit{bạn}), and the on-screen conciseness term
+$S_{\text{concise}}(w_{\max})$ evaluates the maximum per-scene title-plus-bullet
+word count $w_{\max}$:
+\begin{equation}
+\label{eq:c6-concise-score}
+S_{\text{concise}}(w_{\max}) =
+\begin{cases}
+15.0, & w_{\max} \le 35, \\
+15.0 \cdot \max\!\left(0,\, \dfrac{75 - w_{\max}}{40}\right), & w_{\max} > 35.
+\end{cases}
+\end{equation}
+
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -310,7 +335,13 @@ As Table~\ref{tab:c6-before-after} demonstrates, introducing explicit POE scene
 sequencing, second-person conversational phrasing, an interactive prediction
 checkpoint, and a step-synced Manim reveal animation raised the composite
 \texttt{pedagogical\_code\_score} from \textbf{15.0} to \textbf{81.0}
-(\textbf{+66.0 points}).
+(\textbf{+66.0 points}). Applying
+Equations~\eqref{eq:c6-pedagogical-score}--\eqref{eq:c6-concise-score} directly
+to the observed inputs confirms the arithmetic: the baseline
+\texttt{BEFORE\_SCRIPT} scores $0 + 0 + 20(1 - 1.00) + 15.0 + 15(0.00) =
+\mathbf{15.0}$ (earning only the conciseness term because $w_{\max} = 27 \le
+35$), whereas the upgraded \texttt{AFTER\_SCRIPT} achieves $25 + 25 + 20(1 -
+0.80) + 15.0 + 15(0.80) = 25 + 25 + 4 + 15 + 12 = \mathbf{81.0}$.
 
 \section{Exploratory Pilot Within-Subjects User Evaluation ($n = 10$)}
 \label{sec:c6-pilot-study}
