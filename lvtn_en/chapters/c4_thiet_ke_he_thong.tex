@@ -45,8 +45,8 @@ while gRPC \cite{grpc2024} is reserved specifically for the dedicated
         \node[font=\small\bfseries, anchor=south] at (-0.15,5.55) {Core Micro-Content Runtime Stack (Docker Compose)};
 
         % External Services Box
-        \draw[rounded corners=6pt, thick, dashed, fill=orange!3, draw=orange!65!black] (9.05,-1.95) rectangle (12.95,5.45);
-        \node[font=\small\bfseries, anchor=south] at (11.0,5.55) {External Services};
+        \draw[rounded corners=6pt, thick, dashed, fill=orange!3, draw=orange!65!black] (9.05,-1.95) rectangle (13.45,5.45);
+        \node[font=\small\bfseries, anchor=south] at (11.25,5.55) {External Services};
 
         % Row 1: Client, Core API, Go MCP (y = 4.3)
         \node[svc] (web)  at (-5.8, 4.3) {\textbf{web} (Next.js)\\Studio \& Player UI};
@@ -56,7 +56,7 @@ while gRPC \cite{grpc2024} is reserved specifically for the dedicated
         % Row 2: Outbox Relay, Redis Broker, Content Gen Worker (y = 1.7)
         \node[worker] (outw)  at (-5.8, 1.7) {\textbf{outbox\_worker}\\Outbox Event Relay};
         \node[store]  (redis) at ( 0.0, 1.7) {\textbf{Redis}\\BullMQ \& Cache};
-        \node[worker] (genw)  at ( 5.8, 1.7) {\textbf{content\_gen\_worker}\\Script \& Micro-Quiz};
+        \node[worker] (genw)  at ( 5.8, 1.7) {{\scriptsize\textbf{content\_gen\_worker}}\\Script \& Micro-Quiz};
 
         % Row 3: Embedding gRPC, Document Worker, Video Worker (y = -0.9)
         \node[svc]    (emb)  at (-5.8,-0.9) {\textbf{embedding-service}\\gRPC (\texttt{BAAI/bge-m3})};
@@ -68,10 +68,10 @@ while gRPC \cite{grpc2024} is reserved specifically for the dedicated
         \node[store] (qd)    at ( 0.0,-3.5) {\textbf{Qdrant}\\Vector Index};
         \node[store] (minio) at ( 5.8,-3.5) {\textbf{MinIO}\\PDF, MP4, WebVTT};
 
-        % External Providers (x = 11.0, aligned with Rows 1-3)
-        \node[ext] (yt)  at (11.0, 4.3) {\textbf{YouTube API}\\Clips \& Captions};
-        \node[ext] (llm) at (11.0, 1.7) {\textbf{LLM Provider}\\Gemini via \texttt{ai-sdk}};
-        \node[ext] (tts) at (11.0,-0.9) {\textbf{Edge-TTS}\\Neural Voice};
+        % External Providers (x = 11.25, aligned with Rows 1-3)
+        \node[ext] (yt)  at (11.25, 4.3) {\textbf{YouTube API}\\Clips \& Captions};
+        \node[ext] (llm) at (11.25, 1.7) {\textbf{LLM Provider}\\Gemini via \texttt{ai-sdk}};
+        \node[ext] (tts) at (11.25,-0.9) {\textbf{Edge-TTS}\\Neural Voice};
 
         % --- Row 1 Horizontal Links ---
         \draw[darrow] (web.east)  -- node[lbl, above, yshift=1pt] {REST} (api.west);
@@ -118,8 +118,8 @@ while gRPC \cite{grpc2024} is reserved specifically for the dedicated
         \draw[darrow] ([yshift=-0.22cm]vidw.east) -- ([yshift=-0.22cm]tts.west);
 
         % --- Legend (bottom right) ---
-        \draw[rounded corners=5pt, thin, fill=gray!3, draw=black!45] (9.05,-4.55) rectangle (12.95,-2.25);
-        \node[font=\scriptsize\bfseries] at (11.0,-2.52) {Component Legend};
+        \draw[rounded corners=5pt, thin, fill=gray!3, draw=black!45] (9.05,-4.55) rectangle (13.45,-2.25);
+        \node[font=\scriptsize\bfseries] at (11.25,-2.52) {Component Legend};
 
         \draw[fill=blue!6,   draw=black!80, rounded corners=1.5pt] (9.30,-3.03) rectangle (9.72,-2.81);
         \node[lbl, anchor=west] at (9.85,-2.92) {Core / App Services};
@@ -744,14 +744,14 @@ handling, and publication.
         \node[state] (gen) at (4.6, 0) {GENERATING};
         \node[ready] (ready) at (9.2, 0) {READY};
         \node[ready] (pub) at (13.8, 0) {PUBLISHED};
-        \node[err] (fail) at (4.6, -2.6) {FAILED};
-        \node[warn] (flag) at (9.2, -2.6) {READY\\(FLAGGED)};
+        \node[err] (fail) at (4.6, -3.1) {FAILED};
+        \node[warn] (flag) at (9.2, -3.1) {READY\\(FLAGGED)};
 
         \draw[arrow] (draft) -- node[above, font=\scriptsize] {Trigger} (gen);
         \draw[arrow] (gen) -- node[above, font=\scriptsize] {Pass} (ready);
         \draw[arrow] (ready) -- node[above, font=\scriptsize] {Approve} (pub);
-        \draw[arrow] (gen.south) -- node[left, font=\scriptsize] {Fatal I/O} (fail.north);
-        \draw[arrow] (gen.south east) -- node[fill=white, inner sep=1pt, font=\scriptsize] {3/3 Fail $\rightarrow$ Slide} (flag.north west);
+        \draw[arrow] (gen.south) -- node[left, xshift=-2pt, font=\scriptsize] {Fatal I/O} (fail.north);
+        \draw[arrow] (gen.south east) -- node[fill=white, inner sep=2pt, font=\scriptsize] {3/3 Fail $\rightarrow$ Slide} (flag.north west);
         \draw[arrow] (flag.north) -- node[right, font=\scriptsize] {Approve} (ready.south);
         \draw[arrow] (fail.west) -| node[below, font=\scriptsize, pos=0.25] {Retry} (draft.south);
         \draw[arrow] (pub.north) -- (13.8, 1.35) -- node[above, font=\scriptsize] {Unpublish / Edit} (0, 1.35) -- (draft.north);

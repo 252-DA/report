@@ -747,7 +747,7 @@ FR-YTQ-05 & Safe Degradation & Fall back cleanly to document chunks without job 
 
 \subsection{Algorithmic Fidelity, A/V Synchronization, and Fault Tolerance}
 \begin{itemize}
-    \item \textbf{NFR-FID-01 (Canonical Algorithmic Fidelity):} Built-in deterministic templates must achieve 100\% code-verified state correctness (\texttt{AF\_code = 1.0}) and exact checkpoint answers.
+    \item \textbf{NFR-FID-01 (Canonical Algorithmic Fidelity):} Built-in deterministic templates must achieve 100\% code-verified state correctness ($\text{AF}_{\text{code}} = 1.0$) and exact checkpoint answers.
     \item \textbf{NFR-FID-02 (Step-Level A/V Drift):} Step-synced narration and Manim visual pacing should maintain mean maximum step-level A/V drift under 100\,ms.
     \item \textbf{NFR-FID-03 (Self-Repair Resilience):} Iterative LLM self-repair (up to 3 attempts) plus deterministic fallback must keep worker crash rate at 0\% across syntax, AST, API, LaTeX, and timeout faults.
 \end{itemize}
