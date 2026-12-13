@@ -107,8 +107,9 @@ parameterized, deterministic Manim scene templates covering five canonical
 Data Structures and Algorithms sorting topics and two Big Data processing
 topics, detailed in Table~\ref{tab:c5-templates}. Each template validates
 parameters extracted from source slides or user inputs, renders exact visual
-state mutations, enforces warm pedagogical coloring from
-\texttt{visual\_style.py}, and computes exact ground-truth checkpoint answers
+state mutations, enforces high-contrast semantic coloring from
+\texttt{visual\_style.py} (\texttt{DARK\_PALETTE} for DSA sorting and
+\texttt{WARM\_PALETTE} for Big Data), and computes exact ground-truth checkpoint answers
 from algorithmic invariants.
 
 \begingroup
@@ -135,7 +136,7 @@ from algorithmic invariants.
 \hline
 \texttt{quicksort} & DSA & 6 & Pivot elevation, left/right partition cursors, pivot placement & Final pivot index (\texttt{Vị trí [2]}) \\
 \hline
-\texttt{reservoir\_\allowbreak sampling} & Big Data & 6 & Streaming items ($i=1\dots6$), fixed $k=3$ reservoir, replacement probability $k/i$ & Acceptance odds at $i=6$ (\texttt{5/6}) \\
+\texttt{reservoir\_\allowbreak sampling} & Big Data & 6 & Streaming items ($i=1\dots6$), fixed $k=5$ ($s=5$) reservoir, replacement probability $k/i$ & Acceptance odds at $i=6$ (\texttt{5/6}) \\
 \hline
 \texttt{mapreduce\_\allowbreak flow} & Big Data & 5 & Split $\rightarrow$ Map pairs $\rightarrow$ Hash Shuffle partitions $\rightarrow$ Reduce aggregate & Grouped shuffle list (\texttt{spark: [1, 1]}) \\
 \hline
@@ -205,12 +206,15 @@ Seven concrete pedagogical enhancements span scripting, rendering, and muxing:
           backed by deterministic role assignment if an LLM omits tags.
     \item \textbf{Conversational Prompting:} Script prompts enforce concise
           second-person explanations and strict on-screen word limits.
-    \item \textbf{Warm High-Contrast Palette (\texttt{visual\_style.py}):}
-          Applies a warm cream background (\texttt{\#FAF6EE}) with distinct
-          semantic fills for default (\texttt{\#FFF7ED}), active/pivot
-          (\texttt{\#FEF3C7}, stroke \texttt{\#D97706}), comparison
-          (\texttt{\#E0F2FE}, stroke \texttt{\#0284C7}), and completed/sorted
-          elements (\texttt{\#DCFCE7}, stroke \texttt{\#15803D}).
+    \item \textbf{Dual High-Contrast Semantic Palettes (\texttt{visual\_style.py}):}
+          Provides two high-contrast semantic themes sharing identical state
+          highlighting: \texttt{WARM\_PALETTE} (warm cream canvas
+          \texttt{\#FAF6EE} with default \texttt{\#FFF7ED}, active/pivot
+          \texttt{\#FEF3C7}/stroke \texttt{\#D97706}, comparison
+          \texttt{\#E0F2FE}/stroke \texttt{\#0284C7}, and completed
+          \texttt{\#DCFCE7}/stroke \texttt{\#15803D}, used by the two Vietnamese
+          Big Data templates) and \texttt{DARK\_PALETTE} (dark slate canvas
+          \texttt{\#0F172A}, used by the five English DSA sorting templates).
     \item \textbf{VGroup Transform Safety \& Fast-Forward Pacing:} Avoids
           simultaneous fill-and-move transforms inside single \texttt{play()}
           calls (preventing misaligned text boxes) while holding focus longer

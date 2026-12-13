@@ -336,32 +336,32 @@ pipeline from retrieved Qdrant chunks to a published interactive micro-video.
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        stepbox/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=3.3cm, minimum height=1.1cm, fill=blue!5},
-        branch/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=3.5cm, minimum height=1.1cm, fill=cyan!7},
-        outbox/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=3.3cm, minimum height=1.1cm, fill=green!7},
+        stepbox/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=3.8cm, minimum height=1.15cm, fill=blue!5},
+        branch/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=4.0cm, minimum height=1.15cm, fill=cyan!7},
+        outbox/.style={draw=black!80, rounded corners=4pt, align=center, font=\footnotesize, text width=3.8cm, minimum height=1.15cm, fill=green!7},
         arrow/.style={->, >=stealth, thick, draw=black!80}
     ]
         % Row 1
         \node[stepbox] (chunks) at (0, 0) {\textbf{1. Qdrant Chunks}\\\& Topic Input};
-        \node[stepbox] (outline) at (4.5, 0) {\textbf{2. Outline \& Script}\\(\texttt{pedagogical\_role})};
-        \node[stepbox] (mode) at (9.0, 0) {\textbf{3. Hybrid Router}\\(Template / Auto / Custom)};
+        \node[stepbox] (outline) at (5.0, 0) {\textbf{2. Outline \& Script}\\(\texttt{pedagogical\_role})};
+        \node[stepbox] (mode) at (10.0, 0) {\textbf{3. Hybrid Router}\\(Template / Auto / Custom)};
 
         % Row 2 (explicit wide spacing)
-        \node[branch] (tier1) at (6.5, -2.35) {\textbf{Tier 1: 7 Templates}\\(100\% Deterministic)};
-        \node[branch] (tier2) at (11.5, -2.35) {\textbf{Tier 2: \texttt{MANIM\_AUTO}}\\AST Guard + Self-Repair};
+        \node[branch] (tier1) at (7.2, -2.4) {\textbf{Tier 1: 7 Templates}\\(100\% Deterministic)};
+        \node[branch] (tier2) at (12.8, -2.4) {\textbf{Tier 2: \texttt{MANIM\_AUTO}}\\AST Guard + Self-Repair};
 
         % Row 3
-        \node[stepbox] (tts) at (9.0, -4.7) {\textbf{4. Step-Synced \texttt{Edge-TTS}}\\(or Fallback Audio)};
-        \node[stepbox] (ffmpeg) at (4.5, -4.7) {\textbf{5. FFmpeg Muxing}\\MP4 + WebVTT + Timeline};
-        \node[outbox] (chk) at (0, -4.7) {\textbf{6. Checkpoint Sync}\\\& MinIO Publish};
+        \node[stepbox] (tts) at (10.0, -4.8) {\textbf{4. Step-Synced \texttt{Edge-TTS}}\\(or Fallback Audio)};
+        \node[stepbox] (ffmpeg) at (5.0, -4.8) {\textbf{5. FFmpeg Muxing}\\MP4, WebVTT \& Timeline};
+        \node[outbox] (chk) at (0, -4.8) {\textbf{6. Checkpoint Sync}\\\& MinIO Publish};
 
         % Clean orthogonal arrows
         \draw[arrow] (chunks) -- (outline);
         \draw[arrow] (outline) -- (mode);
-        \draw[arrow] (mode.south) -- (9.0, -1.15) -| (tier1.north);
-        \draw[arrow] (mode.south) -- (9.0, -1.15) -| (tier2.north);
-        \draw[arrow] (tier1.south) -- (6.5, -3.55) -| (tts.north);
-        \draw[arrow] (tier2.south) -- (11.5, -3.55) -| (tts.north);
+        \draw[arrow] (mode.south) -- (10.0, -1.2) -| (tier1.north);
+        \draw[arrow] (mode.south) -- (10.0, -1.2) -| (tier2.north);
+        \draw[arrow] (tier1.south) -- (7.2, -3.6) -| (tts.north);
+        \draw[arrow] (tier2.south) -- (12.8, -3.6) -| (tts.north);
         \draw[arrow] (tts) -- (ffmpeg);
         \draw[arrow] (ffmpeg) -- (chk);
     \end{tikzpicture}%
@@ -582,7 +582,7 @@ lists the enforced whitelist and rejection rules.
         \toprule
         \textbf{AST Inspection Target} & \textbf{Policy} & \textbf{Concrete Scope / Rationale} \\
         \midrule
-        Module Imports & Strict Whitelist & Allow \texttt{manim}, \texttt{math}, \texttt{random}, \texttt{typing}; reject \texttt{os}, \texttt{sys}, \texttt{subprocess}, \texttt{socket}, \texttt{shutil}, \texttt{pathlib}, \texttt{importlib}. \\
+        Module Imports & Strict Whitelist & Allow \texttt{manim}, \texttt{numpy}, \texttt{math}, \texttt{random}, \texttt{typing}, \texttt{itertools}, \texttt{collections}, \texttt{dataclasses}, \texttt{functools}; reject \texttt{os}, \texttt{sys}, \texttt{subprocess}, \texttt{socket}, \texttt{shutil}, \texttt{pathlib}, \texttt{importlib}. \\
         Builtin Calls & Blacklist High-Risk Builtins & Block \texttt{eval}, \texttt{exec}, \texttt{compile}, \texttt{open}, \texttt{\_\_import\_\_}, \texttt{getattr}, \texttt{setattr}, \texttt{globals}, \texttt{locals}. \\
         Attribute Access & Block Reflective Dunders & Reject \texttt{\_\_globals\_\_}, \texttt{\_\_subclasses\_\_}, \texttt{\_\_builtins\_\_}, \texttt{\_\_code\_\_}, \texttt{\_\_class\_\_}. \\
         Headless LaTeX Calls & Block External TeX Spawns & Reject \texttt{Tex}, \texttt{MathTex}; guide self-repair toward safe \texttt{Text} primitives. \\
@@ -626,6 +626,25 @@ The Instructor Studio spans four core routes in Next.js:
           \texttt{micro\_quiz} generation, and toggle publication status.
 \end{itemize}
 
+Figures~\ref{fig:c4-ui-studio-editor} and~\ref{fig:c4-ui-studio-preview}
+illustrate the live Authoring Studio workflow on the \textit{Reservoir Sampling}
+lesson, showing both the role-based script/checkpoint editor and the embedded
+preview player with 5-scene WebVTT synchronization and checkpoint jump controls.
+
+\begin{figure}[H]
+    \centering
+    {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.95\textwidth]{figures/ui_studio_editor.jpg}}}
+    \caption{Instructor Authoring Studio script and checkpoint editor (\texttt{/manage/micro-content/[id]/edit}) displaying scene \texttt{pedagogical\_role} selection (\textit{Hook}), Hybrid Composition mode, TTS narration preview, and inline In-Video Checkpoint authoring (\texttt{/suggest-checkpoint}).}
+    \label{fig:c4-ui-studio-editor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=0.90\textwidth]{figures/ui_studio_preview.png}}}
+    \caption{Integrated Studio video preview displaying the rendered warm-palette \textit{Reservoir Sampling} unit, HTTP Range streaming, 5-scene WebVTT captions, and quick checkpoint jump controls.}
+    \label{fig:c4-ui-studio-preview}
+\end{figure}
+
 \subsection{Learner Workspace: Interactive Micro-Content Checkpoint Player}
 
 At \texttt{/learn/micro-content/[id]}, learners interact with a streamlined,
@@ -633,6 +652,25 @@ distraction-free player featuring synchronized WebVTT subtitles, visual scene
 timeline indicators, automatic checkpoint pausing with instant explanatory
 feedback, summary badges for watch completion and checkpoint accuracy, and an
 integrated post-video \texttt{micro\_quiz} flow.
+Figure~\ref{fig:c4-ui-checkpoint-flow} captures the live in-video prediction
+pause overlay and immediate correctness explanation on \textit{Reservoir Sampling}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[b]{0.55\textwidth}
+        \centering
+        {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\textwidth]{figures/ui_checkpoint_pause.png}}}
+        \caption*{(a) Auto-paused prediction checkpoint overlay at Scene~3 (\texttt{0:38})}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.41\textwidth}
+        \centering
+        {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\textwidth]{figures/ui_checkpoint_feedback.png}}}
+        \caption*{(b) Instant explanatory feedback and resume control after answering}
+    \end{minipage}
+    \caption{Live In-Video Prediction Checkpoint interaction on \textit{Reservoir Sampling}: (a)~automatic pause prompting the learner how to handle the 6th streaming tweet once the 5-slot reservoir is full, and (b)~immediate correctness feedback (\textit{Chính xác!}) with explanation and resume button.}
+    \label{fig:c4-ui-checkpoint-flow}
+\end{figure}
 
 \section{Behavioral, State, and Deployment Diagrams}
 

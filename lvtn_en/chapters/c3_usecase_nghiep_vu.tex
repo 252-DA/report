@@ -299,11 +299,13 @@ Syntax Tree (\texttt{ast.parse}) and traverses every node against strict
 whitelist policies:
 
 \begin{itemize}
-    \item \textbf{Import whitelist:} permits only safe animation and math
-          modules (e.g., \texttt{manim}, \texttt{math}, \texttt{random},
-          \texttt{typing}); explicitly rejects \texttt{os}, \texttt{sys},
-          \texttt{subprocess}, \texttt{socket}, \texttt{pathlib},
-          \texttt{shutil}, and \texttt{importlib}.
+    \item \textbf{Import whitelist:} permits only the nine safe animation, math,
+          and utility modules (\texttt{manim}, \texttt{numpy}, \texttt{math},
+          \texttt{random}, \texttt{typing}, \texttt{itertools},
+          \texttt{collections}, \texttt{dataclasses}, \texttt{functools});
+          explicitly rejects \texttt{os}, \texttt{sys}, \texttt{subprocess},
+          \texttt{socket}, \texttt{pathlib}, \texttt{shutil}, and
+          \texttt{importlib}.
     \item \textbf{Builtin and dunder blocking:} forbids dynamic execution
           (\texttt{eval}, \texttt{exec}, \texttt{compile}, \texttt{open},
           \texttt{\_\_import\_\_}) and reflective dunder attribute traversal

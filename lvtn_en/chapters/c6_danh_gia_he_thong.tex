@@ -191,10 +191,10 @@ Insertion Sort 5-Pass handcrafted pilot (20.56\,s, 1,311.5\,KB), Merge Sort
 Tier-1 template (12.76\,s, 633.4\,KB), and parameterized Insertion Sort Tier-1
 template (11.72\,s, 541.6\,KB, render wall time 45.25\,s).
 
-\section{Code-Verified Algorithmic Fidelity and Audio--Video Sync (Experiment 3)}
+\section{Code-Verified Algorithmic Fidelity and Audio--Video Sync (Experiment 2)}
 \label{sec:c6-exp3-af-sync}
 
-To eliminate subjective scoring bias on canonical algorithms, Experiment~3 ran
+To eliminate subjective scoring bias on canonical algorithms, Experiment~2 ran
 deterministic AST, state-invariant, and audio-boundary probes
 (\texttt{pedagogical\_and\_af\_metrics.py}) across all seven Tier-1 templates
 covering both sorting and Big Data topics. Five assertions were checked per
@@ -243,30 +243,33 @@ As shown in Table~\ref{tab:c6-af-sync}, all seven templates achieved
 \textbf{$\text{AF}_{\text{code}} = 1.00$}. Audio--visual drift stayed tightly
 bounded between 48.0\,ms and 70.0\,ms (mean \textbf{57.14\,ms}, yielding
 $\text{Sync\_AV}_{\text{code}} = 0.9943$), well below typical human perceptual
-desynchronization thresholds. Figure~\ref{fig:c6-manim-frames} illustrates
-two representative warm-palette frames produced by these templates.
+desynchronization thresholds. Figure~\ref{fig:c6-manim-frames} illustrates two representative frames across
+the two visual themes: (a)~\texttt{reservoir\_sampling} rendered with
+\texttt{WARM\_PALETTE} (\texttt{\#FAF6EE} cream background, Vietnamese labels)
+and (b)~\texttt{quicksort} rendered with \texttt{DARK\_PALETTE}
+(\texttt{\#0F172A} dark slate background, English labels).
 
 \begin{figure}[H]
     \centering
     \begin{minipage}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/frame_reservoir_sampling.jpg}
-        \caption*{(a) \texttt{reservoir\_sampling} (Stream \& $k$-slot box)}
+        \caption*{(a) \texttt{reservoir\_sampling} (\texttt{WARM\_PALETTE}, $s = 5$ slot box)}
     \end{minipage}
     \hfill
     \begin{minipage}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/frame_quicksort.jpg}
-        \caption*{(b) \texttt{quicksort} (Pivot partition \& cursors)}
+        \caption*{(b) \texttt{quicksort} (\texttt{DARK\_PALETTE}, pivot partition)}
     \end{minipage}
-    \caption{Representative rendered frames from Tier-1 warm-palette pedagogical Manim templates.}
+    \caption{Representative rendered frames from Tier-1 pedagogical Manim templates across both visual themes.}
     \label{fig:c6-manim-frames}
 \end{figure}
 
-\section{Pedagogical Before-vs.-After Ablation (Experiment 4)}
+\section{Pedagogical Before-vs.-After Ablation \mbox{(Experiment 3)}}
 \label{sec:c6-exp4-before-after}
 
-Experiment~4 quantitatively assessed the impact of the seven pedagogical
+Experiment~3 quantitatively assessed the impact of the seven pedagogical
 scripting and visual upgrades \cite{mayer2020multimedia,white1992poe} on the
 \textit{Reservoir Sampling} lesson by comparing the baseline Phase-2 static
 script (\texttt{BEFORE\_SCRIPT}) against the upgraded hybrid script
@@ -274,8 +277,10 @@ script (\texttt{BEFORE\_SCRIPT}) against the upgraded hybrid script
 \texttt{pedagogical\_and\_af\_metrics.py}.
 
 Specifically, \texttt{compute\_pedagogical\_code\_metrics} parses the
-structured scene JSON without LLM-based subjective grading and computes a
-100-point composite score across five deterministic components:
+structured scene JSON without LLM-based subjective grading and acts as an
+automated \textbf{structural compliance metric} checking whether Mayer's
+multimedia principles and POE elements are actually encoded into the artifact;
+it computes a 100-point composite score across five deterministic components:
 \begin{equation}
 \label{eq:c6-pedagogical-score}
 S_{\text{ped}} = 25\,\mathbb{I}_{\text{predict}} + 25\,\mathbb{I}_{\text{ckpt}} + 20\,(1 - r_{\text{text}}) + S_{\text{concise}}(w_{\max}) + 15\,r_{\text{conv}},
@@ -341,9 +346,13 @@ to the observed inputs confirms the arithmetic: the baseline
 \texttt{BEFORE\_SCRIPT} scores $0 + 0 + 20(1 - 1.00) + 15.0 + 15(0.00) =
 \mathbf{15.0}$ (earning only the conciseness term because $w_{\max} = 27 \le
 35$), whereas the upgraded \texttt{AFTER\_SCRIPT} achieves $25 + 25 + 20(1 -
-0.80) + 15.0 + 15(0.80) = 25 + 25 + 4 + 15 + 12 = \mathbf{81.0}$.
+0.80) + 15.0 + 15(0.80) = 25 + 25 + 4 + 15 + 12 = \mathbf{81.0}$. Importantly, this
+score verifies deterministic feature and structure compliance in the generated
+script rather than substituting for learner outcomes; independent
+learner-perceived instructional effectiveness is evaluated empirically in
+Section~\ref{sec:c6-pilot-study}.
 
-\section{Exploratory Pilot Within-Subjects User Evaluation ($n = 10$)}
+\section{Exploratory Pilot Within-Subjects User Evaluation ($n = 10$, Experiment 4)}
 \label{sec:c6-pilot-study}
 
 \subsection{Experimental Protocol and Participant Profile}
@@ -362,12 +371,15 @@ sequentially experienced three published versions rendered with real
     \item \textbf{Version~B (Hybrid Manim Only):} Five warm-palette scenes
           with conversational narration and step-synced
           \texttt{reservoir\_sampling} Manim animation, without an interactive
-          checkpoint (duration 101.68\,s, 2.94\,MB, max A/V drift 52\,ms).
+          checkpoint (duration 101.68\,s, 2.94\,MB; max A/V drift 52\,ms in the
+          full 5-scene unit render vs.\ 48.0\,ms in the standalone 71.45\,s
+          6-step template benchmark of Table~\ref{tab:c6-af-sync}).
     \item \textbf{Version~C (Hybrid Manim + Checkpoint):} Full upgraded unit
           matching Version~B plus an automatic Web Player prediction checkpoint
           pausing at \texttt{37.60\,s} to ask the tweet-6 acceptance probability
           (\texttt{5/6}) before revealing the animated simulation (duration
-          105.98\,s, 3.06\,MB, max A/V drift 52\,ms).
+          105.98\,s, 3.06\,MB; max A/V drift 52\,ms across the full 5-scene
+          render, illustrated in Figure~\ref{fig:c4-ui-checkpoint-flow}).
 \end{itemize}
 
 The $n = 10$ respondents comprised two Year~1--2 IT/CS undergraduates, two
@@ -506,13 +518,19 @@ limitations and non-measured components identified during evaluation:
 
 \begin{enumerate}
     \item \textbf{Illustrative Calibration vs.\ Measured LLM-as-a-Judge Scores:}
-          While the three-dimensional Composite Fidelity Score ($\text{CFS}$)
-          framework in \texttt{evaluate\_content\_fidelity\_v2.py} defines
-          weighted content, visual ($\text{VP}$, $\text{Sync\_AV}$,
-          $\text{AF}$), and pedagogical ($\text{PQCS}$, $\text{LO\_align}$,
-          $\text{Pacing}$) formulas, the A/B/C summary table
+          While the three-dimensional Composite Fidelity Score
+          ($\text{CFS} = 0.40\,S_{\text{content}} + 0.30\,S_{\text{visual}} +
+          0.30\,S_{\text{pedagogy}}$, with dual publish gate $\text{CFS} \ge
+          85.0$ and $\min(S_{\text{content}}, S_{\text{visual}},
+          S_{\text{pedagogy}}) \ge 75.0$) in
+          \texttt{evaluate\_content\_fidelity\_v2.py} defines weighted
+          content ($\text{KCC}$, $\text{HR}$, $\text{FDP}$), visual
+          ($\text{VP}$, $\text{Sync\_AV}$, $\text{AF}$), and pedagogical
+          ($\text{PQCS}$, $\text{LO\_align}$, $\text{Pacing}$) formulas, the
+          preliminary A/B/C JSON fixture
           (\texttt{experiment\_2\_abc\_comparison} inside
-          \texttt{step3\_benchmark\_results.json}) is explicitly tagged as
+          \texttt{step3\_benchmark\_results.json}, excluded from the four
+          measured experiments above) is explicitly tagged as
           \texttt{CALIBRATION\_\allowbreak ILLUSTRATIVE\_\allowbreak HAND\_\allowbreak ENTERED\_\allowbreak NOT\_\allowbreak MEASURED}.
           Automated cross-family multimodal VLM judging reported status
           \texttt{BLOCKED\_\allowbreak MISSING\_\allowbreak SECOND\_\allowbreak PROVIDER\_\allowbreak KEY}
@@ -594,8 +612,9 @@ manually triggers \texttt{PUBLISHED} only after direct inspection.
 For formal departmental deployment across multiple lecturers and teaching
 assistants, this gate extends naturally into an institutional
 \textbf{Department-Appointed Faculty Review Workflow} built on top of the
-existing PostgreSQL schema (\texttt{micro\_contents} and
-\texttt{review\_audit\_logs}):
+existing 54-model PostgreSQL Prisma schema (\texttt{micro\_contents}, together
+with the inherited \texttt{review\_audit\_logs} audit table outside the 11 core
+micro-content models in Table~\ref{tab:c4-prisma-models} and Appendix~B):
 \begin{itemize}
     \item \textbf{Staged Approval Lifecycle:} Extend
           \texttt{micro\_contents.status} from two states

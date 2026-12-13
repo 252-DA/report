@@ -5,12 +5,14 @@
 This appendix provides the visual catalog of all seven deterministic Tier-1
 Manim templates implemented inside \texttt{worker/worker/services/manim\_generator.py}
 and verified in Chapter~\ref{chap:hien-thuc-trien-khai} and
-Chapter~\ref{chap:system-evaluation}. Every template shares the warm
-high-contrast cream palette (\texttt{\#FAF6EE} canvas, semantic fills from
-\texttt{visual\_style.py}), mobile-legible Unicode \texttt{Text} labels,
-step-synchronized \texttt{Edge-TTS} alignment, and exact algorithmic checkpoint
-invariants. Table~\ref{tab:app-a-templates} indexes the visual frames shown in
-Figures~\ref{fig:app-a-pair1}--\ref{fig:app-a-mapreduce}.
+Chapter~\ref{chap:system-evaluation}. The templates pair semantic state
+highlighting from \texttt{visual\_style.py} across two complementary themes---%
+\texttt{DARK\_PALETTE} (\texttt{\#0F172A} canvas for the five English DSA
+sorting templates) and \texttt{WARM\_PALETTE} (\texttt{\#FAF6EE} cream canvas
+for the two Vietnamese Big Data templates)---with mobile-legible Unicode
+\texttt{Text} labels, step-synchronized \texttt{Edge-TTS} alignment, and exact
+algorithmic checkpoint invariants. Table~\ref{tab:app-a-templates} indexes the
+visual frames shown in Figures~\ref{fig:app-a-pair1}--\ref{fig:app-a-mapreduce}.
 
 \begingroup
 \footnotesize
@@ -88,7 +90,7 @@ Figures~\ref{fig:app-a-pair1}--\ref{fig:app-a-mapreduce}.
     \begin{minipage}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/frame_reservoir_sampling.jpg}
-        \caption*{(b) \texttt{reservoir\_sampling} (Stream \& $k$-slot box)}
+        \caption*{(b) \texttt{reservoir\_sampling} (Stream \& $s = 5$ slot box)}
     \end{minipage}
     \caption{Rendered frames for \texttt{quicksort} and \texttt{reservoir\_sampling}.}
     \label{fig:app-a-pair3}

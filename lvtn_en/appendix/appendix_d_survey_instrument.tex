@@ -15,7 +15,7 @@ All three units shared identical Vietnamese speech synthesis (\texttt{Edge-TTS}
 with deterministic retry) and were rendered through the live Phase-2 worker:
 \begin{itemize}
     \item \textbf{Unit~A (Slide-Only Baseline):} ID \texttt{61fc253a-3db6-49fe-8f73-\allowbreak 816a483a54cd}, duration 49.45\,s (1,196,468\,bytes MP4), 6 dark text slides, no Manim animation, no checkpoint.
-    \item \textbf{Unit~B (Hybrid Manim Only):} ID \texttt{814c490f-80f1-4130-a894-\allowbreak 027ae5b48430}, duration 101.68\,s (3,079,537\,bytes MP4), 5 warm-palette POE scenes with step-synced \texttt{reservoir\_sampling} Manim animation (max drift 52\,ms), no checkpoint.
+    \item \textbf{Unit~B (Hybrid Manim Only):} ID \texttt{814c490f-80f1-4130-a894-\allowbreak 027ae5b48430}, duration 101.68\,s (3,079,537\,bytes MP4), 5 warm-palette POE scenes with step-synced \texttt{reservoir\_sampling} Manim animation (max drift 52\,ms in the full 5-scene unit render vs.\ 48.0\,ms in the standalone 71.45\,s template benchmark), no checkpoint.
     \item \textbf{Unit~C (Hybrid Manim + Checkpoint):} ID \texttt{f2170818-3049-4316-8984-\allowbreak 0c64df163163}, duration 105.98\,s (3,211,043\,bytes MP4), identical visual style and step-synced Manim animation plus an automatic pause at \texttt{37.60\,s} prompting the tweet-6 acceptance prediction (\texttt{5/6}).
 \end{itemize}
 
