@@ -676,12 +676,17 @@ pause overlay and immediate correctness explanation on \textit{Reservoir Samplin
 
 \subsection{Key Sequence Diagrams}
 
-Figure~\ref{fig:c4-seq-hybrid-manim} presents the flagship sequence flow for
-generating, guarding, syncing, and previewing a Hybrid Manim micro-video.
-Similarly, PDF ingestion follows \texttt{Studio} $\rightarrow$
-\texttt{core-api} (MinIO + Outbox) $\rightarrow$ \texttt{document\_worker}
-(\texttt{RapidOcrPdfParser} fallback) $\rightarrow$ gRPC
-\texttt{embedding-service} $\rightarrow$ Qdrant, while YouTube-grounded
+To keep UML~2.5 lifeline spacing and message text crisp on A4 pages without
+visual compression, the flagship Hybrid Manim workflow is decomposed into two
+complementary sequence diagrams: Figure~\ref{fig:c4-seq-dispatch} models the
+control plane separating asynchronous Outbox--BullMQ render dispatch from
+synchronous cached \texttt{/manim-preview} requests, while
+Figure~\ref{fig:c4-seq-hybrid-manim} details the Tier-1/Tier-2 synthesis,
+\texttt{AST} self-repair loop, step-synced \texttt{Edge-TTS}/FFmpeg muxing,
+and artifact persistence. Similarly, PDF ingestion follows \texttt{Studio}
+$\rightarrow$ \texttt{core-api} (MinIO + Outbox) $\rightarrow$
+\texttt{document\_worker} (\texttt{RapidOcrPdfParser} fallback) $\rightarrow$
+gRPC \texttt{embedding-service} $\rightarrow$ Qdrant, while YouTube-grounded
 \texttt{micro\_quiz} flows from \texttt{Studio} $\rightarrow$ \texttt{core-api}
 $\rightarrow$ \texttt{video-mcp} (\texttt{get\_youtube\_transcript} filtered to
 \texttt{[startSec, endSec]}) $\rightarrow$ \texttt{content\_generation\_worker}
@@ -691,35 +696,141 @@ $\rightarrow$ \texttt{video-mcp} (\texttt{get\_youtube\_transcript} filtered to
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
-        participant/.style={draw=black!80, rounded corners=3pt, fill=blue!6, font=\scriptsize\bfseries, align=center, minimum width=2.1cm, minimum height=0.75cm},
-        msg/.style={->, >=stealth, thick, draw=black!85},
-        ret/.style={->, >=stealth, dashed, thick, draw=black!65},
-        lbl/.style={font=\scriptsize, fill=white, inner sep=1pt}
+        participant/.style={draw=black!80, rectangle, fill=blue!6, font=\footnotesize\bfseries, align=center, minimum width=2.9cm, minimum height=0.85cm},
+        sync/.style={->, >=latex, thick, draw=black!85},
+        async/.style={->, >=angle 45, thick, draw=black!85},
+        reply/.style={->, >=angle 45, dashed, thick, draw=black!65},
+        act/.style={fill=white, draw=black!80, thin},
+        fragbox/.style={draw=black!75, thick},
+        fraglbl/.style={font=\scriptsize\bfseries, anchor=west},
+        msglbl/.style={font=\scriptsize, above, yshift=2pt}
     ]
-        \node[participant] (st) at (0,0) {Studio UI};
-        \node[participant] (api) at (2.8,0) {core-api};
-        \node[participant] (vw) at (5.7,0) {Video Worker};
-        \node[participant] (llm) at (8.7,0) {LLM + AST};
-        \node[participant] (tts) at (11.6,0) {Edge-TTS/FFmpeg};
-        \node[participant] (mio) at (14.4,0) {MinIO/DB};
-
         % Lifelines
-        \foreach \x in {0,2.8,5.7,8.7,11.6,14.4} {
-            \draw[dashed, gray!65] (\x,-0.4) -- (\x,-7.6);
+        \node[participant] (st)  at ( 0.0, 0) {:Studio UI};
+        \node[participant] (api) at ( 3.8, 0) {:core-api};
+        \node[participant] (pg)  at ( 7.6, 0) {:PostgreSQL};
+        \node[participant] (ob)  at (11.4, 0) {:outbox\_worker};
+        \node[participant] (vw)  at (15.2, 0) {:BullMQ / video};
+
+        \foreach \x in {0.0, 3.8, 7.6, 11.4, 15.2} {
+            \draw[dashed, gray!65] (\x,-0.45) -- (\x,-10.75);
         }
 
-        % Sequence messages
-        \draw[msg] (0,-1.0) -- node[above, font=\scriptsize] {1. Generate / Preview} (2.8,-1.0);
-        \draw[msg] (2.8,-1.8) -- node[above, font=\scriptsize] {2. BullMQ / HTTP Job} (5.7,-1.8);
-        \draw[msg] (5.7,-2.6) -- node[above, font=\scriptsize] {3. Gen \& AST Check ($\le 3$x)} (8.7,-2.6);
-        \draw[ret] (8.7,-3.4) -- node[above, font=\scriptsize] {4. Valid Scene Code / Fallback} (5.7,-3.4);
-        \draw[msg] (5.7,-4.3) -- node[above, font=\scriptsize] {5. Synthesize Audio \& Sync} (11.6,-4.3);
-        \draw[ret] (11.6,-5.1) -- node[above, font=\scriptsize] {6. Muxed MP4 + WebVTT} (5.7,-5.1);
-        \draw[msg] (5.7,-6.0) -- node[above, font=\scriptsize] {7. Store MP4, VTT, Timeline} (14.4,-6.0);
-        \draw[ret] (2.8,-6.9) -- node[above, font=\scriptsize] {8. Ready / Preview URL} (0,-6.9);
+        % Combined Fragment: alt (drawn behind activations)
+        \draw[fragbox] (-1.0,-0.95) rectangle (16.2,-10.40);
+        \draw[fragbox, fill=gray!12] (-1.0,-0.95) -- (-1.0,-1.40) -- (0.10,-1.40) -- (0.35,-1.15) -- (0.35,-0.95) -- cycle;
+        \node[font=\scriptsize\bfseries] at (-0.35,-1.18) {alt};
+        \node[fraglbl] at (0.50,-1.18) {[Full Render: Asynchronous Transactional Outbox $\rightarrow$ BullMQ]};
+
+        % Operand separator
+        \draw[dashed, black!70] (-1.0,-6.30) -- (16.2,-6.30);
+        \node[fraglbl] at (-0.75,-6.62) {[Cached Preview: Synchronous \texttt{POST /manim-preview}]};
+
+        % Activation bars - Operand 1
+        \draw[act] (-0.11,-1.95) rectangle ( 0.11,-3.75);
+        \draw[act] ( 3.69,-2.05) rectangle ( 3.91,-3.65);
+        \draw[act] ( 7.49,-2.75) rectangle ( 7.71,-3.15);
+        \draw[act] (11.29,-4.30) rectangle (11.51,-6.05);
+        \draw[act] ( 7.49,-4.35) rectangle ( 7.71,-4.70);
+        \draw[act] ( 7.49,-5.65) rectangle ( 7.71,-6.00);
+        \draw[act] (15.09,-5.05) rectangle (15.31,-5.45);
+
+        % Messages - Operand 1
+        \draw[sync]  ( 0.11,-2.10) -- node[msglbl] {1. POST /generate-video} ( 3.69,-2.10);
+        \draw[sync]  ( 3.91,-2.85) -- node[msglbl] {2. TX: INSERT unit + outbox} ( 7.49,-2.85);
+        \draw[reply] ( 3.69,-3.60) -- node[msglbl] {3. 202 (GENERATING)} ( 0.11,-3.60);
+        \draw[sync]  (11.29,-4.45) -- node[msglbl] {4. Poll outbox\_events} ( 7.71,-4.45);
+        \draw[async] (11.51,-5.20) -- node[msglbl] {5. Enqueue job} (15.09,-5.20);
+        \draw[sync]  (11.29,-5.90) -- node[msglbl] {6. Mark DISPATCHED} ( 7.71,-5.90);
+
+        % Activation bars - Operand 2
+        \draw[act] (-0.11,-7.35) rectangle ( 0.11,-10.05);
+        \draw[act] ( 3.69,-7.45) rectangle ( 3.91,-9.95);
+        \draw[act] (15.09,-8.15) rectangle (15.31,-9.20);
+
+        % Messages - Operand 2
+        \draw[sync]  ( 0.11,-7.50) -- node[msglbl] {7. POST /preview} ( 3.69,-7.50);
+        \draw[sync]  ( 3.91,-8.25) -- node[msglbl] {8. HTTP POST /manim-preview} (15.09,-8.25);
+        \draw[reply] (15.09,-9.05) -- node[msglbl] {9. Cached/Rendered MP4 (<50\,ms hit)} ( 3.91,-9.05);
+        \draw[reply] ( 3.69,-9.85) -- node[msglbl] {10. Preview clip URL} ( 0.11,-9.85);
     \end{tikzpicture}%
     }
-    \caption{Sequence diagram for Hybrid Manim generation, AST Guard verification, and step-synced rendering.}
+    \caption{UML~2.5 sequence diagram for asynchronous Outbox--BullMQ render dispatch versus synchronous cached \texttt{/manim-preview}.}
+    \label{fig:c4-seq-dispatch}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        participant/.style={draw=black!80, rectangle, fill=blue!6, font=\footnotesize\bfseries, align=center, minimum width=2.9cm, minimum height=0.85cm},
+        sync/.style={->, >=latex, thick, draw=black!85},
+        reply/.style={->, >=angle 45, dashed, thick, draw=black!65},
+        act/.style={fill=white, draw=black!80, thin},
+        fragbox/.style={draw=black!75, thick},
+        fraglbl/.style={font=\scriptsize\bfseries, anchor=west},
+        msglbl/.style={font=\scriptsize, above, yshift=2pt}
+    ]
+        % Lifelines
+        \node[participant] (vw)  at ( 0.0, 0) {:video\_worker};
+        \node[participant] (llm) at ( 3.8, 0) {:LLM (ai-sdk)};
+        \node[participant] (ast) at ( 7.6, 0) {:AST \& Manim};
+        \node[participant] (tts) at (11.4, 0) {:Edge-TTS/FFmpeg};
+        \node[participant] (mio) at (15.2, 0) {:MinIO \& PG};
+
+        \foreach \x in {0.0, 3.8, 7.6, 11.4, 15.2} {
+            \draw[dashed, gray!65] (\x,-0.45) -- (\x,-11.90);
+        }
+
+        % Combined Fragments drawn FIRST; pentagons stay left of x=-0.11, guards start right of x=+0.11
+        \draw[fragbox] (-1.75,-0.95) rectangle (16.2,-8.35);
+        \draw[fragbox, fill=gray!12] (-1.75,-0.95) -- (-1.75,-1.40) -- (-0.85,-1.40) -- (-0.65,-1.15) -- (-0.65,-0.95) -- cycle;
+        \node[font=\scriptsize\bfseries] at (-1.22,-1.18) {alt};
+        \node[fraglbl] at (0.25,-1.18) {[Tier 1: \texttt{MANIM\_TEMPLATE} (Deterministic Built-In Scenes)]};
+
+        \draw[dashed, black!70] (-1.75,-3.25) -- (16.2,-3.25);
+        \node[fraglbl] at (0.25,-3.55) {[Tier 2: \texttt{MANIM\_AUTO} (Self-Repair + AST Security Guard)]};
+
+        \draw[fragbox, fill=gray!4] (-1.45,-3.90) rectangle (9.35,-6.85);
+        \draw[fragbox, fill=gray!14] (-1.45,-3.90) -- (-1.45,-4.32) -- (-0.55,-4.32) -- (-0.35,-4.10) -- (-0.35,-3.90) -- cycle;
+        \node[font=\scriptsize\bfseries] at (-0.92,-4.11) {loop};
+        \node[fraglbl] at (0.25,-4.11) {[attempt = 1..3 until valid]};
+
+        \draw[fragbox, fill=yellow!8] (-1.45,-7.05) rectangle (9.35,-8.15);
+        \draw[fragbox, fill=yellow!20] (-1.45,-7.05) -- (-1.45,-7.45) -- (-0.65,-7.45) -- (-0.45,-7.25) -- (-0.45,-7.05) -- cycle;
+        \node[font=\scriptsize\bfseries] at (-0.98,-7.25) {opt};
+        \node[fraglbl] at (0.25,-7.25) {[3/3 attempts failed]};
+
+        % Activation bars (foreground)
+        \draw[act] (-0.11,-0.80) rectangle ( 0.11,-11.50);
+        \draw[act] ( 7.49,-2.00) rectangle ( 7.71,-2.90);
+        \draw[act] ( 3.69,-4.90) rectangle ( 3.91,-5.68);
+        \draw[act] ( 7.49,-6.05) rectangle ( 7.71,-6.75);
+        \draw[act] (11.29,-8.95) rectangle (11.51,-10.65);
+        \draw[act] (15.09,-11.15) rectangle (15.31,-11.60);
+
+        % Tier 1 messages
+        \draw[sync]  ( 0.11,-2.10) -- node[msglbl] {1. Render 1 of 7 parameterized templates} ( 7.49,-2.10);
+        \draw[reply] ( 7.49,-2.80) -- node[msglbl] {2. Silent MP4 + exact state invariants} ( 0.11,-2.80);
+
+        % Tier 2 loop messages
+        \draw[sync]  ( 0.11,-5.00) -- node[msglbl] {3. Prompt / self-repair code} ( 3.69,-5.00);
+        \draw[reply] ( 3.69,-5.58) -- node[msglbl] {4. Python scene script} ( 0.11,-5.58);
+        \draw[sync]  ( 0.11,-6.16) -- node[msglbl] {5. AST verify + 60\,s isolated render} ( 7.49,-6.16);
+        \draw[reply] ( 7.49,-6.68) -- node[msglbl] {6. Silent MP4 or error traceback} ( 0.11,-6.68);
+
+        % Tier 2 fallback self-call
+        \draw[sync] ( 0.11,-7.65) -- ( 1.45,-7.65) -- ( 1.45,-7.98) -- ( 0.11,-7.98);
+        \node[font=\scriptsize, anchor=west] at (1.60,-7.82) {7. \texttt{render\_fallback\_slides()} \& mark \texttt{FLAGGED}};
+
+        % Post-alt Audio Sync, Muxing & Persistence
+        \draw[sync]  ( 0.11,-9.05) -- node[msglbl] {8. Synthesize step audio $\rightarrow$ \texttt{manim\_step\_sync()}} (11.29,-9.05);
+        \draw[sync]  ( 0.11,-9.80) -- node[msglbl] {9. Mux H.264/AAC MP4 + emit WebVTT} (11.29,-9.80);
+        \draw[reply] (11.29,-10.55) -- node[msglbl] {10. Synchronized MP4, \texttt{.vtt}, \texttt{scene\_timeline}} ( 0.11,-10.55);
+        \draw[sync]  ( 0.11,-11.30) -- node[msglbl] {11. PUT MinIO objects \& UPDATE \texttt{READY} (\texttt{render\_id})} (15.09,-11.30);
+    \end{tikzpicture}%
+    }
+    \caption{UML~2.5 sequence diagram for detailed Hybrid Manim synthesis (Tier~1 / Tier~2 with \texttt{loop}/\texttt{opt} repair), step-synced \texttt{Edge-TTS}/FFmpeg, and persistence.}
     \label{fig:c4-seq-hybrid-manim}
 \end{figure}
 

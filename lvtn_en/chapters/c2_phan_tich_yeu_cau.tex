@@ -325,10 +325,12 @@ US-LE-04 & As a Learner, I want to answer transcript-grounded micro-quizzes afte
 \subsection{System-level Use Case Overview}
 \label{subsec:use-case-tong-quan}
 
-Figure~\ref{fig:c2-usecase-diagram} illustrates the scoped system-level Use Case
+Figure~\ref{fig:c2-usecase-diagram} illustrates the scoped UML~2.5 Use Case
 diagram containing four actors and nine core use cases across instructor
-authoring, learner interaction, and external AI/media services.
-Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
+authoring, learner interaction, and external \texttt{<<system>>} actors.
+Table~\ref{tab:use-case-system-overview} summarizes the use case groups, and
+Table~\ref{tab:uc-brief-specs} provides a concise per-use-case specification
+sheet immediately following the diagram.
 
 \begin{figure}[H]
     \centering
@@ -339,8 +341,8 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
             ellipse,
             align=center,
             font=\footnotesize,
-            minimum width=6.2cm,
-            minimum height=1.05cm,
+            minimum width=6.1cm,
+            minimum height=0.98cm,
             inner xsep=1pt,
             inner ysep=1pt,
             fill=blue!5
@@ -348,39 +350,42 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
         ext/.style={
             draw=black!80,
             rectangle,
-            rounded corners=4pt,
             fill=orange!10,
             align=center,
             font=\footnotesize\bfseries,
-            minimum width=2.5cm,
-            minimum height=1.15cm
+            minimum width=2.8cm,
+            minimum height=1.25cm
         },
         actorlabel/.style={font=\footnotesize\bfseries, align=center},
-        rel/.style={->, >=stealth, thin, draw=black!85},
-        extrel/.style={->, >=stealth, dashed, thin, draw=black!85}
+        assoc/.style={-, thin, draw=black!85},
+        extendrel/.style={->, >=angle 45, dashed, thin, draw=black!85}
     ]
-        % System boundary box
-        \draw[rounded corners=6pt, thick, fill=gray!4, draw=black!80] (-4.2,-7.95) rectangle (4.2,4.65);
-        \node[font=\small\bfseries, anchor=south] at (0,4.85) {Phase-2 Micro-Content Video \& Quiz Subsystem};
+        % UML Subject Boundary Box
+        \draw[thick, fill=gray!4, draw=black!80] (-4.95,-9.20) rectangle (4.95,5.75);
+        \node[font=\footnotesize\bfseries] at (0,5.28) {Phase-2 Micro-Content Video \& Quiz Subsystem};
 
         % Instructor Use Cases (top 6)
-        \node[uc] (uc1) at (0, 3.85) {\textbf{UC-IN-01:} Upload \& Ingest\\PDF (RapidOCR)};
-        \node[uc] (uc2) at (0, 2.55) {\textbf{UC-IN-02:} Generate Script\\(\texttt{pedagogical\_role})};
-        \node[uc] (uc3) at (0, 1.25) {\textbf{UC-IN-03:} Render \& Preview\\Hybrid Manim};
-        \node[uc] (uc4) at (0,-0.05) {\textbf{UC-IN-04:} Suggest \& Edit\\Checkpoints};
-        \node[uc] (uc5) at (0,-1.35) {\textbf{UC-IN-05:} Attach YouTube\\\& Gen Micro-Quiz};
-        \node[uc] (uc6) at (0,-2.65) {\textbf{UC-IN-06:}\\Review \& Publish Unit};
+        \node[uc] (uc1) at (0,  4.25) {\textbf{UC-IN-01:} Upload \& Ingest\\PDF (RapidOCR)};
+        \node[uc] (uc2) at (0,  2.70) {\textbf{UC-IN-02:} Generate Script\\(\texttt{pedagogical\_role})};
+        \node[uc] (uc3) at (0,  1.15) {\textbf{UC-IN-03:} Render \& Preview\\Hybrid Manim};
+        \node[uc] (uc4) at (0, -0.40) {\textbf{UC-IN-04:} Suggest \& Edit\\Checkpoints};
+        \node[uc] (uc5) at (0, -1.95) {\textbf{UC-IN-05:} Attach YouTube\\\& Gen Micro-Quiz};
+        \node[uc] (uc6) at (0, -3.50) {\textbf{UC-IN-06:}\\Review \& Publish Unit};
 
-        % Subtle divider between Instructor and Learner groups
-        \draw[dashed, gray!55] (-3.7,-3.5) -- (3.7,-3.5);
+        % Visual divider between Instructor and Learner groups
+        \draw[dashed, gray!55] (-4.1,-4.35) -- (4.1,-4.35);
 
         % Learner Use Cases (bottom 3)
-        \node[uc, fill=green!7] (ul1) at (0,-4.35) {\textbf{UC-LE-01:} Watch\\Video \& WebVTT};
-        \node[uc, fill=green!7] (ul2) at (0,-5.65) {\textbf{UC-LE-02:} Answer\\Checkpoints \& View Stats};
-        \node[uc, fill=green!7] (ul3) at (0,-6.95) {\textbf{UC-LE-03:} Take Grounded\\Micro-Quiz};
+        \node[uc, fill=green!7] (ul1) at (0,-5.20) {\textbf{UC-LE-01:} Watch\\Video \& WebVTT};
+        \node[uc, fill=green!7] (ul2) at (0,-6.75) {\textbf{UC-LE-02:} Answer\\Checkpoints \& View Stats};
+        \node[uc, fill=green!7] (ul3) at (0,-8.30) {\textbf{UC-LE-03:} Take Grounded\\Micro-Quiz};
 
-        % Stick figure: Instructor (top left)
-        \begin{scope}[shift={(-6.0, 0.60)}]
+        % UML <<extend>> dependencies
+        \draw[extendrel] (uc4.north) -- node[right, xshift=2pt, font=\scriptsize] {$\ll$extend$\gg$} (uc3.south);
+        \draw[extendrel] (ul2.north) -- node[right, xshift=2pt, font=\scriptsize] {$\ll$extend$\gg$} (ul1.south);
+
+        % Primary Actor: Instructor (top left)
+        \begin{scope}[shift={(-6.35, 0.38)}]
             \draw[thick] (0,0.65) circle (0.22);
             \draw[thick] (0,0.43) -- (0,-0.15);
             \draw[thick] (-0.32,0.20) -- (0.32,0.20);
@@ -389,8 +394,8 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
             \node[actorlabel] at (0,-1.0) {Instructor\\(AC-01)};
         \end{scope}
 
-        % Stick figure: Learner (bottom left)
-        \begin{scope}[shift={(-6.0,-5.65)}]
+        % Primary Actor: Learner (bottom left)
+        \begin{scope}[shift={(-6.35,-6.75)}]
             \draw[thick] (0,0.65) circle (0.22);
             \draw[thick] (0,0.43) -- (0,-0.15);
             \draw[thick] (-0.32,0.20) -- (0.32,0.20);
@@ -399,29 +404,32 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
             \node[actorlabel] at (0,-1.0) {Learner\\(AC-02)};
         \end{scope}
 
-        % External Actors (right)
-        \node[ext] (llm)  at (6.3, 1.25) {LLM Provider\\(AC-03)};
-        \node[ext] (ymcp) at (6.3,-1.35) {YouTube MCP\\(AC-04)};
+        % Secondary <<system>> Actors (right)
+        \node[ext] (llm)  at (6.75, 1.15) {{\scriptsize\normalfont $\ll$system$\gg$}\\LLM Provider\\(AC-03)};
+        \node[ext] (ymcp) at (6.75,-1.95) {{\scriptsize\normalfont $\ll$system$\gg$}\\YouTube MCP\\(AC-04)};
 
-        % Links from Instructor
+        % Undirected UML Associations from Instructor
         \foreach \u in {uc1,uc2,uc3,uc4,uc5,uc6} {
-            \draw[rel] (-5.45, 0.78) -- (\u.west);
+            \draw[assoc] (-5.80, 0.56) -- (\u.west);
         }
 
-        % Links from Learner
+        % Undirected UML Associations from Learner
         \foreach \u in {ul1,ul2,ul3} {
-            \draw[rel] (-5.45,-5.47) -- (\u.west);
+            \draw[assoc] (-5.80,-6.57) -- (\u.west);
         }
 
-        % Links to External Systems
-        \draw[extrel] (uc2.east) -- (llm.west);
-        \draw[extrel] (uc3.east) -- (llm.west);
-        \draw[extrel] (uc4.east) -- (llm.west);
-        \draw[extrel] (uc5.east) -- (llm.west);
-        \draw[extrel] (uc5.east) -- (ymcp.west);
+        % Undirected UML Associations to Secondary Actors
+        \draw[assoc] (uc2.east) -- (llm.west);
+        \draw[assoc] (uc3.east) -- (llm.west);
+        \draw[assoc] (uc4.east) -- (llm.west);
+        \draw[assoc] (uc5.east) -- (llm.west);
+        \draw[assoc] (uc5.east) -- (ymcp.west);
+
+        % Compact UML Legend
+        \node[font=\scriptsize, text=black!80] at (0,-9.65) {UML Notation: Solid line = Actor--Use Case Association \quad|\quad Dashed open arrow = $\ll$extend$\gg$ Dependency};
     \end{tikzpicture}%
     }
-    \caption{Scoped Phase-2 Use Case diagram for Micro-Content Video and Interactive Quiz.}
+    \caption{Scoped UML~2.5 Use Case diagram for the Phase-2 Micro-Content Video and Interactive Quiz subsystem.}
     \label{fig:c2-usecase-diagram}
 \end{figure}
 
@@ -441,6 +449,41 @@ Table~\ref{tab:use-case-system-overview} summarizes the use case groups.
 Instructor Authoring \& Preview & UC-IN-01--UC-IN-06 & Document upload with RapidOCR, pedagogical scripting, Two-Tier Hybrid Manim rendering \& preview, checkpoint suggestion, YouTube clip attachment \& micro-quiz generation, HITL publish. \\
 \hline
 Learner Interactive Study & UC-LE-01--UC-LE-03 & Synchronized micro-video playback with WebVTT captions, in-video prediction checkpoint interaction \& accuracy tracking, and transcript-grounded micro-quiz completion. \\
+\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.2cm}|}
+\caption{Concise specification summary across all nine Phase-2 use cases}
+\label{tab:uc-brief-specs}\\
+\hline
+\textbf{Use Case \& Primary Actor} & \textbf{Preconditions} & \textbf{Main Flow} & \textbf{Exception / Fallback} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Use Case \& Primary Actor} & \textbf{Preconditions} & \textbf{Main Flow} & \textbf{Exception / Fallback} \\
+\hline
+\endhead
+\textbf{UC-IN-01:} Upload \& Ingest PDF (\texttt{AC-01}) & Instructor signed in; MinIO, Qdrant, and gRPC embedder online. & Upload PDF to MinIO $\rightarrow$ PyMuPDF extract $\rightarrow$ BGE-M3 embed $\rightarrow$ index Qdrant (\texttt{INDEXED}). & Sparse/scanned page triggers \texttt{RapidOcrPdfParser}; on fatal parse error mark failed without OOM crash. \\
+\hline
+\textbf{UC-IN-02:} Generate Script (\texttt{AC-01}) & At least one course PDF is \texttt{INDEXED}; topic input provided. & Retrieve Qdrant chunks $\rightarrow$ draft \texttt{micro\_outline} \& role-tagged scenes (\texttt{hook..recap}). & Omitted LLM role tags trigger deterministic role assignment; keep unit in \texttt{DRAFT}. \\
+\hline
+\textbf{UC-IN-03:} Render \& Preview Manim (\texttt{AC-01}) & Scene script with target mode (\texttt{TEMPLATE}, \texttt{AUTO}, \texttt{CUSTOM}). & Build 7 Tier-1 templates or run \texttt{AUTO} (AST + 60s render) $\rightarrow$ \texttt{manim\_step\_sync} + FFmpeg $\rightarrow$ MinIO. & Unsafe AST or 3/3 errors fall back to slide render (\texttt{FLAGGED}); failed TTS uses silent clip fallback. \\
+\hline
+\textbf{UC-IN-04:} Suggest \& Edit Checkpoints (\texttt{AC-01}) & Rendered video with resolved \texttt{scene\_timeline}. & Call \texttt{/suggest-checkpoint} at \texttt{predict} transitions; edit options, answer, timestamp. & Template uses exact invariants; non-template LLM failure keeps manual editor inputs. \\
+\hline
+\textbf{UC-IN-05:} Attach YouTube \& Gen Quiz (\texttt{AC-01}) & Micro-content unit open; \texttt{video-mcp} healthy (optional). & Save \texttt{[startSec, endSec]} in \texttt{video\_assets} $\rightarrow$ fetch captions $\rightarrow$ CoVe/Reflexion \texttt{micro\_quiz}. & Missing YouTube captions log warning and fall back cleanly to Qdrant PDF chunks. \\
+\hline
+\textbf{UC-IN-06:} Review \& Publish Unit (\texttt{AC-01}) & Unit status is \texttt{READY} or \texttt{READY (FLAGGED)}. & Inspect cached \texttt{/manim-preview}, subtitles, checkpoints, and quiz $\rightarrow$ set \texttt{PUBLISHED}. & Instructor edits return unit to \texttt{DRAFT} (never auto-published). \\
+\hline
+\textbf{UC-LE-01:} Watch Video \& WebVTT (\texttt{AC-02}) & Micro-content unit is \texttt{PUBLISHED} in course. & Open player $\rightarrow$ stream MP4 (HTTP Range) with synchronized WebVTT and scene markers. & Missing \texttt{.vtt} track hides caption toggle while playback continues smoothly. \\
+\hline
+\textbf{UC-LE-02:} Answer Checkpoints (\texttt{AC-02}) & Video active at checkpoint timestamp. & Player auto-pauses $\rightarrow$ learner picks MCQ $\rightarrow$ instant feedback $\rightarrow$ persist \texttt{playedMs} \& accuracy. & Seeking/scrubbing capped at \texttt{playedMs <= 2.2x} elapsed time; optional skip records attempt. \\
+\hline
+\textbf{UC-LE-03:} Take Grounded Quiz (\texttt{AC-02}) & Unit has published \texttt{micro\_quiz} items. & Submit answers for clip/slide MCQs $\rightarrow$ view score and grounded explanations in PostgreSQL. & Network retry preserves client answers until server acknowledges submission. \\
 \hline
 \end{longtable}
 \endgroup
