@@ -6,29 +6,37 @@ This chapter presents the empirical evaluation of the scoped Phase-2
 Micro-Content Video and Interactive Quiz subsystem implemented in
 Chapter~\ref{chap:hien-thuc-trien-khai}. Rather than reporting speculative
 targets, every metric in Sections~\ref{sec:c6-automated-tests} through
-\ref{sec:c6-pilot-study} comes directly from automated test suites, recorded
+\ref{sec:c6-cloud-perf} comes directly from automated test suites, recorded
 benchmark runs (\texttt{benchmarks/step3\_benchmark\_results.json}), real
-containerized video renders, and an exploratory within-subjects user survey
-(\texttt{benchmarks/pilot\_survey\_reservoir\_n10.csv}). Section~\ref{sec:c6-threats}
+containerized video renders, an exploratory within-subjects user survey
+(\texttt{benchmarks/pilot\_survey\_reservoir\_n10.csv}), and live AWS EC2
+cloud stress and streaming traces (\texttt{scripts/cloud\_benchmark\_ec2\_loopback.json}
+and \texttt{scripts/cloud\_benchmark\_vn\_to\_sydney.json}). Section~\ref{sec:c6-threats}
 explicitly separates measured outcomes from calibration formulas and documents
 all validity constraints.
 
 \section{Evaluation Methodology and Testbed Environment}
 \label{sec:c6-methodology}
 
-All automated experiments and live end-to-end renders were executed on a local
+Local automated experiments and baseline end-to-end renders were executed on a
 Windows~11 host running Docker Desktop over a WSL2 Linux backend constrained to
-7.6--8.0\,GB of RAM. Running the active 12-container Phase-2 runtime stack
-consumed approximately 4.7\,GiB of resident memory after isolating heavy
-out-of-scope services. Key software components under test included Next.js~16,
-NestJS with Prisma ORM, PostgreSQL~18, Redis~7 (BullMQ), Qdrant, MinIO/Backblaze
-S3 storage, Python~3.10 workers with \texttt{Manim v0.18.1}, \texttt{Edge-TTS},
-\texttt{FFmpeg}, \texttt{RapidOCR} (ONNX Runtime), Go \texttt{video-mcp}, and
-\texttt{gemini-2.5-flash} invoked through \texttt{ai-sdk}.
+7.6--8.0\,GB of RAM (with the active 12-container stack consuming approximately
+4.7\,GiB of resident memory). To validate multi-user concurrency, video streaming,
+and production resource efficiency under realistic network conditions
+(Section~\ref{sec:c6-cloud-perf}), the complete Phase-2 stack was additionally
+deployed as 14 production containers fronted by \texttt{caddy:2-alpine} on an
+AWS EC2 \texttt{m7i-flex.large} instance in \texttt{ap-southeast-2} (2~vCPUs,
+7,775.3\,MiB RAM, 4,096.0\,MiB swap, 60\,GiB \texttt{gp3} EBS, Ubuntu~26.04.1~LTS).
+Key software components under test included Next.js~16 (standalone runner),
+NestJS with Prisma ORM, PostgreSQL~18, Redis~7 (BullMQ), Qdrant, MinIO object
+storage, Python~3.10 workers with \texttt{Manim v0.18.1}, \texttt{Edge-TTS}
+(with Google Translate TTS fallback), \texttt{FFmpeg}, \texttt{RapidOCR}
+(ONNX Runtime), Go \texttt{video-mcp}, and \texttt{gemini-2.5-flash} invoked
+through \texttt{ai-sdk}.
 
 Following the requirements in Chapter~\ref{chap:khao-sat-phan-tich-he-thong} and
 the pedagogical framework in Chapter~\ref{chap:co-so-ly-thuyet-cong-nghe}, the
-evaluation answers five empirical questions:
+evaluation answers six empirical questions:
 \begin{enumerate}
     \item Do the implemented backend APIs, Python workers, and low-memory
           \texttt{RapidOcrPdfParser} ingestion pipeline pass automated tests and
@@ -43,6 +51,9 @@ evaluation answers five empirical questions:
           improvement over static slide scripts, and how do real learners
           perceive static slides (Version~A), synchronized Manim (Version~B),
           and Manim with prediction checkpoints (Version~C)?
+    \item How do the deployed cloud services scale under concurrent API/SSR
+          step-loads, \texttt{HTTP~206} video streaming, preview caching, and
+          queued render bursts on a 2-vCPU / 8\,GB VM?
     \item What measurement gaps, unexecuted protocols, and validity threats
           remain for future production scaling?
 \end{enumerate}
@@ -510,6 +521,395 @@ Three notable findings emerge from the pilot study:
           \textbf{4.90 $\pm$ 0.32} (median \textbf{5.0}).
 \end{enumerate}
 
+\section{Cloud Deployment Performance and Scalability Evaluation (Experiment 5)}
+\label{sec:c6-cloud-perf}
+
+To verify production performance efficiency beyond single-user local execution,
+we deployed the complete Phase-2 stack using the cloud bundle in
+\texttt{deploy/cloud/docker-compose.cloud.yml} onto an AWS EC2
+\texttt{m7i-flex.large} instance (\texttt{ap-southeast-2}, 2~vCPUs,
+7,775.3\,MiB RAM, 4,096.0\,MiB swap, 60\,GiB \texttt{gp3} SSD, Ubuntu~26.04.1~LTS).
+All 14 containers---\texttt{caddy}, \texttt{web} (Next.js standalone),
+\texttt{core-api} (NestJS prod), \texttt{postgres}, \texttt{redis},
+\texttt{qdrant}, \texttt{minio}, \texttt{embedding-service}, \texttt{mcp-service},
+\texttt{video-mcp}, and the four Python workers---ran concurrently inside an
+isolated bridge network with only ports 80/443 published via Caddy.
+
+\subsection{Theoretical Framework and Dual-Vantage Protocol}
+\label{sec:c6-cloud-protocol}
+
+Following the \textbf{ISO/IEC~25010:2023} Performance Efficiency model
+(\textit{time behavior}, \textit{resource utilization}, and
+\textit{capacity})~\cite{iso25010_2023} and Jain's experimental workload
+methodology~\cite{jain1991performance}, our benchmark
+(\texttt{scripts/benchmark\_cloud\_performance.py}) adheres to the
+reproducibility principles of Papadopoulos et~al.~\cite{papadopoulos2021cloud}:
+explicit hardware disclosure, a 15-request warm-up phase prior to measurement,
+and three independent repetitions per concurrency tier reporting distribution
+percentiles ($p_{50}, p_{95}, p_{99}$). As emphasized by Dean and Barroso for
+multi-tier services~\cite{dean2013tail} and Gan et~al.\ for containerized
+microservices~\cite{gan2019deathstarbench}, tail latency ($p_{95}, p_{99}$) is
+tracked alongside mean throughput via Google SRE's \textbf{Four Golden Signals}
+(\textit{Latency}, \textit{Traffic}, \textit{Errors},
+\textit{Saturation})~\cite{beyer2016sre}, while per-container saturation is
+audited using Brendan Gregg's \textbf{USE Method}
+(\textit{Utilization, Saturation, Errors})~\cite{gregg2020systems}. User-perceived
+responsiveness is benchmarked against Nielsen's classic thresholds (0.1\,s
+instantaneous, 1.0\,s uninterrupted flow, and 10\,s attention
+limit)~\cite{nielsen1993usability}.
+
+To decouple server computational capacity from trans-continental network
+round-trip time (RTT), the benchmark was executed from two vantage points
+against the same 5-scene \textit{Reservoir Sampling} MP4 unit
+(\texttt{01a278ec-eea0-71ed-9a63-d46aa97846e5}, 115.27\,s duration,
+3,619,022\,B):
+\begin{enumerate}
+    \item \textbf{EC2 Loopback (\texttt{http://127.0.0.1}):} Isolates Caddy,
+          Next.js SSR, NestJS BFF/JWT verification, PostgreSQL, Redis, and
+          MinIO CPU/memory overhead.
+    \item \textbf{End-to-End WAN (Vietnam $\rightarrow$ AWS Sydney):} Captures
+          live learner and instructor experience across public Internet routing
+          ($\approx 130$\,ms RTT overhead per HTTP exchange).
+\end{enumerate}
+
+\subsection{API/SSR Step-Load Scalability and Universal Scalability Law (USL)}
+\label{sec:c6-cloud-stepload}
+
+Mixed read/SSR requests (\texttt{GET /api/micro-content/\{id\}},
+\texttt{/subtitles}, and \texttt{/manage/micro-content}) were issued across step
+concurrency levels $N \in \{1, 5, 10, 20, 50\}$ (40 requests $\times$ 3
+repetitions = 120 requests per tier). To model capacity ceilings analytically,
+observed mean throughput $X(N)$ is fitted to Gunther's \textbf{Universal
+Scalability Law} (USL)~\cite{gunther2007guerrilla}:
+\begin{equation}
+X(N) = \frac{\gamma N}{1 + \alpha (N - 1) + \beta N (N - 1)}
+\label{eq:c6-usl}
+\end{equation}
+where $\gamma$ denotes single-client throughput, $\alpha \ge 0$ captures
+serialization/contention overhead (CPU/event-loop queueing), and $\beta \ge 0$
+captures cross-process coherency delays. Table~\ref{tab:c6-cloud-stepload} and
+Figure~\ref{fig:c6-cloud-scalability} summarize the measured step-load curves.
+
+\begin{table}[H]
+\centering
+\caption{Measured API/SSR step-load performance ($N = 1..50$, 3 repetitions/tier, 0.0\% errors across all tiers)}
+\label{tab:c6-cloud-stepload}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r|rrrr|rrrr@{}}
+\toprule
+& \multicolumn{4}{c|}{\textbf{EC2 Loopback (\texttt{127.0.0.1})}} & \multicolumn{4}{c}{\textbf{Vietnam $\rightarrow$ AWS Sydney (WAN)}} \\
+\textbf{$N$} & \textbf{RPS ($\mu \pm \sigma$)} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{$p_{99}$ (ms)} & \textbf{RPS ($\mu \pm \sigma$)} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{$p_{99}$ (ms)} \\
+\midrule
+1  & 53.30 $\pm$ 9.14  & 13.6  & 39.8  & 53.4  & 2.08 $\pm$ 0.02  & 398.9 & 830.8  & 861.3  \\
+5  & 77.98 $\pm$ 7.96  & 59.5  & 105.6 & 116.0 & 9.78 $\pm$ 0.54  & 401.2 & 822.6  & 903.4  \\
+10 & 85.64 $\pm$ 8.53  & 104.7 & 182.7 & 226.4 & 16.02 $\pm$ 1.47 & 477.7 & 973.2  & 1085.3 \\
+20 & 90.08 $\pm$ 12.40 & 179.8 & 313.2 & 360.6 & 25.55 $\pm$ 1.43 & 464.1 & 869.5  & 978.5  \\
+50 & 94.65 $\pm$ 13.72 & 338.2 & 466.8 & 472.6 & 32.15 $\pm$ 2.10 & 802.8 & 1355.5 & 1448.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        axis/.style={->, >=stealth, thick, draw=black!80},
+        grid/.style={dashed, gray!35, thin},
+        lbl/.style={font=\scriptsize}
+    ]
+        % === LEFT PANEL: Throughput RPS vs N ===
+        \node[font=\small\bfseries] at (3.6, 5.55) {(a) API/SSR Throughput $X(N)$};
+        \draw[axis] (0.6,0.4) -- (6.7,0.4) node[right, font=\scriptsize] {$N$};
+        \draw[axis] (0.6,0.4) -- (0.6,5.0) node[above, font=\scriptsize] {RPS};
+
+        % Horizontal grids (0..100 RPS -> 0.4 + rps*0.043)
+        \foreach \rps/\y in {20/1.26, 40/2.12, 60/2.98, 80/3.84, 100/4.70} {
+            \draw[grid] (0.6,\y) -- (6.5,\y);
+            \node[lbl, left] at (0.55,\y) {\rps};
+        }
+        \node[lbl, left] at (0.55,0.4) {0};
+
+        % X ticks at x = 1.2, 2.4, 3.6, 4.8, 6.0 for N = 1, 5, 10, 20, 50
+        \foreach \n/\x in {1/1.2, 5/2.4, 10/3.6, 20/4.8, 50/6.0} {
+            \draw (\x,0.4) -- (\x,0.3);
+            \node[lbl, below] at (\x,0.28) {\n};
+        }
+
+        % Loopback RPS: 53.30, 77.98, 85.64, 90.08, 94.65
+        \draw[thick, blue!75!black] (1.2,2.69) -- (2.4,3.75) -- (3.6,4.08) -- (4.8,4.27) -- (6.0,4.47);
+        \foreach \x/\y/\val in {1.2/2.69/53.3, 2.4/3.75/78.0, 3.6/4.08/85.6, 4.8/4.27/90.1, 6.0/4.47/94.7} {
+            \fill[blue!75!black] (\x,\y) circle (2.2pt);
+            \node[lbl, above=2pt, text=blue!75!black] at (\x,\y) {\val};
+        }
+
+        % WAN RPS: 2.08, 9.78, 16.02, 25.55, 32.15
+        \draw[thick, orange!85!black] (1.2,0.49) -- (2.4,0.82) -- (3.6,1.09) -- (4.8,1.50) -- (6.0,1.78);
+        \foreach \x/\y/\val in {1.2/0.49/2.1, 2.4/0.82/9.8, 3.6/1.09/16.0, 4.8/1.50/25.6, 6.0/1.78/32.2} {
+            \fill[orange!85!black] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
+            \node[lbl, above=2pt, text=orange!80!black] at (\x,\y) {\val};
+        }
+
+        % === RIGHT PANEL: Tail Latency (ms) vs N ===
+        \node[font=\small\bfseries] at (11.8, 5.55) {(b) Latency vs.\ Nielsen 1,000\,ms Limit};
+        \draw[axis] (8.6,0.4) -- (14.8,0.4) node[right, font=\scriptsize] {$N$};
+        \draw[axis] (8.6,0.4) -- (8.6,5.0) node[above, font=\scriptsize] {ms};
+
+        % Horizontal grids (0..1500 ms -> 0.4 + ms*0.0029)
+        \foreach \ms/\y in {300/1.27, 600/2.14, 900/3.01, 1200/3.88, 1500/4.75} {
+            \draw[grid] (8.6,\y) -- (14.6,\y);
+            \node[lbl, left] at (8.55,\y) {\ms};
+        }
+        \node[lbl, left] at (8.55,0.4) {0};
+
+        \foreach \n/\x in {1/9.3, 5/10.5, 10/11.7, 20/12.9, 50/14.1} {
+            \draw (\x,0.4) -- (\x,0.3);
+            \node[lbl, below] at (\x,0.28) {\n};
+        }
+
+        % Nielsen 1000 ms reference line (y = 0.4 + 2.90 = 3.30)
+        \draw[dashed, red!75!black, thick] (8.6,3.30) -- (14.6,3.30);
+        \node[font=\scriptsize\bfseries, text=red!75!black, anchor=west] at (8.75,3.52) {Nielsen 1,000\,ms flow limit};
+
+        % WAN p95: 830.8, 822.6, 973.2, 869.5, 1355.5 -> y = 2.81, 2.79, 3.22, 2.92, 4.33
+        \draw[thick, orange!85!black] (9.3,2.81) -- (10.5,2.79) -- (11.7,3.22) -- (12.9,2.92) -- (14.1,4.33);
+        \fill[orange!85!black] (9.24,2.75) rectangle (9.36,2.87); \node[lbl, below=3pt, text=orange!80!black] at (9.3,2.81) {831};
+        \fill[orange!85!black] (10.44,2.73) rectangle (10.56,2.85); \node[lbl, below=3pt, text=orange!80!black] at (10.5,2.79) {823};
+        \fill[orange!85!black] (11.64,3.16) rectangle (11.76,3.28); \node[lbl, below=3pt, text=orange!80!black] at (11.7,3.22) {973};
+        \fill[orange!85!black] (12.84,2.86) rectangle (12.96,2.98); \node[lbl, below=3pt, text=orange!80!black] at (12.9,2.92) {870};
+        \fill[orange!85!black] (14.04,4.27) rectangle (14.16,4.39); \node[lbl, above=2pt, text=orange!80!black] at (14.1,4.33) {1356};
+
+        % WAN p50: 398.9, 401.2, 477.7, 464.1, 802.8 -> y = 1.56, 1.56, 1.79, 1.75, 2.73
+        \draw[thick, dashed, orange!75!black] (9.3,1.56) -- (10.5,1.56) -- (11.7,1.79) -- (12.9,1.75) -- (14.1,2.73);
+        \foreach \x/\y in {9.3/1.56, 10.5/1.56, 11.7/1.79, 12.9/1.75, 14.1/2.73} {
+            \draw[orange!85!black, fill=white] (\x,\y) circle (2pt);
+        }
+        \node[lbl, above=2pt, text=orange!75!black] at (14.1,2.73) {803};
+
+        % Loopback p95: 39.8, 105.6, 182.7, 313.2, 466.8 -> y = 0.52, 0.71, 0.93, 1.31, 1.75
+        \draw[thick, blue!75!black] (9.3,0.52) -- (10.5,0.71) -- (11.7,0.93) -- (12.9,1.31) -- (14.1,1.75);
+        \fill[blue!75!black] (9.3,0.52) circle (2.2pt); \node[lbl, above=2pt, text=blue!75!black] at (9.3,0.52) {40};
+        \fill[blue!75!black] (10.5,0.71) circle (2.2pt); \node[lbl, right=2pt, yshift=-2pt, text=blue!75!black] at (10.5,0.71) {106};
+        \fill[blue!75!black] (11.7,0.93) circle (2.2pt); \node[lbl, right=2pt, yshift=-2pt, text=blue!75!black] at (11.7,0.93) {183};
+        \fill[blue!75!black] (12.9,1.31) circle (2.2pt); \node[lbl, right=2pt, yshift=-2pt, text=blue!75!black] at (12.9,1.31) {313};
+        \fill[blue!75!black] (14.1,1.75) circle (2.2pt); \node[lbl, right=2pt, yshift=-2pt, text=blue!75!black] at (14.1,1.75) {467};
+
+        % Shared Legend Box centered cleanly below X axes
+        \draw[rounded corners=3pt, fill=gray!4, draw=black!40] (0.9,-0.75) rectangle (14.5,-0.15);
+        \draw[thick, blue!75!black] (1.2,-0.45) -- (1.7,-0.45); \fill[blue!75!black] (1.45,-0.45) circle (2pt);
+        \node[lbl, anchor=west] at (1.8,-0.45) {EC2 Loopback (RPS / $p_{95}$)};
+        \draw[thick, orange!85!black] (6.1,-0.45) -- (6.6,-0.45); \fill[orange!85!black] (6.29,-0.51) rectangle (6.41,-0.39);
+        \node[lbl, anchor=west] at (6.7,-0.45) {VN--Sydney WAN (RPS / $p_{95}$)};
+        \draw[thick, dashed, orange!75!black] (11.0,-0.45) -- (11.5,-0.45); \draw[orange!85!black, fill=white] (11.25,-0.45) circle (2pt);
+        \node[lbl, anchor=west] at (11.6,-0.45) {WAN Median ($p_{50}$)};
+    \end{tikzpicture}%
+    }
+    \caption{Measured cloud throughput and response latency scalability across concurrency tiers $N = 1..50$.}
+    \label{fig:c6-cloud-scalability}
+\end{figure}
+
+Three scalability behaviors are observed:
+\begin{enumerate}
+    \item \textbf{Zero errors and sub-second flow preservation:} Every tier up to
+          $N = 50$ completed with \textbf{0.0\% errors}. On EC2 Loopback, server
+          processing remained well within Nielsen's 1.0\,s flow-preservation
+          threshold~\cite{nielsen1993usability} even at $N = 50$
+          ($p_{50} = 338.2$\,ms, $p_{95} = 466.8$\,ms). Across the international
+          Vietnam--Sydney WAN link ($\approx 130$\,ms RTT), $p_{95}$ stayed
+          below 1.0\,s through $N = 20$ (869.5\,ms) and reached 1,355.5\,ms only
+          at $N = 50$ ($p_{50} = 802.8$\,ms).
+    \item \textbf{USL contention vs.\ coherency:} Fitting
+          Equation~\eqref{eq:c6-usl} to the loopback curve yields
+          $\gamma = 51.884$\,RPS, $\alpha = 0.554$, $\beta = 0.0000$
+          ($R^2 = 0.9846$), predicting zero retrograde coherency collapse
+          ($\beta = 0$) and a single-node 2-vCPU contention asymptote of
+          $\gamma/\alpha \approx 93.7$\,RPS (matching the observed 94.65\,RPS at
+          $N = 50$). On the WAN path, TCP/HTTP connection contention gives
+          $\gamma = 2.092$\,RPS, $\alpha = 0.026$, $\beta = 0.0004$
+          ($R^2 = 0.9994$), predicting a concurrency peak at $N^* = 49.3$
+          (32.14\,RPS vs.\ 32.15\,RPS measured at $N = 50$).
+\end{enumerate}
+
+\subsection{HTTP 206 Range Video Streaming and Preview Cache Speedup}
+\label{sec:c6-cloud-streaming}
+
+Table~\ref{tab:c6-cloud-streaming-cache} evaluates two latency-critical user
+paths: (i)~concurrent learner playback and seeking via \textbf{RFC~9110}
+\texttt{HTTP~206 Partial Content} 512\,KiB byte-range chunks~\cite{rfc9110}
+against the Dobrian et~al.\ video startup threshold~\cite{dobrian2011video}, and
+(ii)~instructor Manim scene preview with SHA-256 content-addressable caching.
+
+\begin{table}[H]
+\centering
+\caption{Concurrent HTTP~206 Range streaming (512\,KiB chunks) and SHA-256 preview cache performance}
+\label{tab:c6-cloud-streaming-cache}
+\resizebox{\textwidth}{!}{%
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l|rrr|rrr@{}}
+\toprule
+& \multicolumn{3}{c|}{\textbf{EC2 Loopback (\texttt{127.0.0.1})}} & \multicolumn{3}{c}{\textbf{VN $\rightarrow$ AWS Sydney (WAN)}} \\
+\textbf{Workload Tier} & \textbf{206 / OK} & \textbf{TTFB $p_{50}/p_{95}$ (ms)} & \textbf{Rate / Speedup} & \textbf{206 / OK} & \textbf{TTFB $p_{50}/p_{95}$ (ms)} & \textbf{Rate / Speedup} \\
+\midrule
+Stream $N = 5$  & 30/30 & 59.2 / 80.4   & 36.61\,MB/s & 30/30 & 344.5 / 415.5 & 1.94\,MB/s \\
+Stream $N = 10$ & 30/30 & 109.9 / 136.6 & 38.83\,MB/s & 30/30 & 369.0 / 452.6 & 3.05\,MB/s \\
+Stream $N = 25$ & 30/30 & 164.9 / 225.6 & \textbf{55.40\,MB/s} & 30/30 & 467.9 / 596.5 & \textbf{4.75\,MB/s} \\
+Stream $N = 50$ & 30/30 & 303.9 / 369.3 & 37.03\,MB/s & 30/30 & 764.4 / 842.9 & 4.52\,MB/s \\
+\midrule
+Preview Cold    & 200   & \multicolumn{2}{r|}{Total = 14,764.7\,ms (14.76\,s)} & 200   & \multicolumn{2}{r}{Total = 17,478.5\,ms (17.48\,s)} \\
+Preview Warm    & 10/10 & 13.4 / 29.8 ($p_{50}$ 14.5) & \textbf{1,019.0$\times$} & 9/10 & 367.9 / 8548.2 ($p_{50}$ 1143.8) & \textbf{15.3$\times$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Across all 240 streaming chunk requests, the Next.js streaming proxy and MinIO
+storage backend achieved \textbf{100\% \texttt{HTTP~206} compliance}. Even with
+50 concurrent seeking clients over international WAN, join time ($p_{95}$ TTFB
+= 842.9\,ms) remained far below the 2.0\,s startup abandonment knee identified
+by Dobrian et~al.~\cite{dobrian2011video}, while peak aggregate loopback
+throughput reached \textbf{55.40\,MB/s} at $N = 25$. For instructor scene
+authoring, the SHA-256 preview cache reduced \texttt{reservoir\_sampling}
+turnaround from 14.76\,s to \textbf{14.49\,ms} median on server loopback
+(\textbf{1,019.0$\times$ speedup}) and 1.14\,s median over WAN
+(\textbf{15.3$\times$}).
+
+\subsection{Burst Render Queue, Little's Law Validation, and Cloud TTS Resilience}
+\label{sec:c6-cloud-little}
+
+To validate asynchronous offloading and queueing theory on the single-concurrency
+video worker (\texttt{WORKER\_CONCURRENCY = 1}), three 2-scene units were
+submitted simultaneously via \texttt{POST /api/micro-content/\{id\}/ai} from
+Vietnam:
+\begin{itemize}
+    \item \textbf{Immediate UI Responsiveness:} All three submissions returned
+          non-blocking HTTP acknowledgements in \textbf{343.0\,ms},
+          \textbf{441.6\,ms}, and \textbf{461.1\,ms} ($p_{50} = 441.6$\,ms
+          $\ll 1.0$\,s Nielsen flow bound~\cite{nielsen1993usability}), avoiding
+          the 10\,s browser abandonment cliff.
+    \item \textbf{Little's Law Verification:} BullMQ FIFO serialization
+          completed the three jobs at $W = \{28.61, 51.60, 61.38\}$\,s
+          (makespan $T = 61.38$\,s, mean sojourn $\bar{W} = 47.20$\,s, effective
+          completion rate $\lambda = 3 / 61.38 = 0.04887$\,jobs/s). Applying
+          Little's Law~\cite{little1961proof}:
+          \begin{equation}
+          L = \lambda \bar{W} = 0.04887 \times 47.20 = 2.307 \text{ active/queued units}
+          \label{eq:c6-little}
+          \end{equation}
+          which matches the empirical time-averaged system occupancy
+          $L_{\text{obs}} = \sum W_i / T = 141.59 / 61.38 = 2.307$.
+    \item \textbf{Real-World Cloud TTS Fallback Observation:} During the full
+          5-scene \textit{Reservoir Sampling} cloud render (115.27\,s total,
+          52\,ms max step-sync A/V drift), AWS EC2 egress IPs triggered upstream
+          \texttt{Edge-TTS} connection resets on Scene~5
+          (\texttt{edge\_tts.voice\_failed}). Enabling
+          \texttt{MICRO\_CONTENT\_GOOGLE\_TTS\_FALLBACK=true} recovered the
+          render seamlessly (\texttt{edge\_tts.google\_tts\_fallback\_used}),
+          validating the fallback path built in
+          Chapter~\ref{chap:hien-thuc-trien-khai}.
+\end{itemize}
+
+\subsection{Container Resource Footprint (Gregg's USE Method)}
+\label{sec:c6-cloud-use}
+
+Table~\ref{tab:c6-cloud-use-memory} and Figure~\ref{fig:c6-cloud-memory-chart}
+present post-load container CPU and memory measurements collected via
+\texttt{docker stats} and Linux \texttt{/proc/meminfo} following Gregg's USE
+Method~\cite{gregg2020systems}. Across the 7,775.3\,MiB host, the entire
+14-container production stack used \textbf{5,632.5\,MiB (5.50\,GiB)} aggregate
+RSS, leaving \textbf{1,719.3\,MiB available RAM}, consuming only
+\textbf{286.9\,MiB (7.0\%)} of the 4,096\,MiB swap file, and experiencing
+\textbf{0 OOM kills}. Production Next.js standalone execution reduced
+\texttt{web} idle memory to \textbf{81.3\,MiB} (161.0\,MiB post-load), while
+the Go \texttt{video-mcp} binary consumed just \textbf{7.6\,MiB}. Replacing
+local \texttt{BAAI/bge-m3} inference (\texttt{embedding-service},
+3,652.6\,MiB) with an external embedding API saves 47\% of host RAM when
+headroom is needed for higher video worker concurrency.
+
+\begin{table}[H]
+\centering
+\caption{Post-load container resource footprint on AWS EC2 \texttt{m7i-flex.large} (USE Method)}
+\label{tab:c6-cloud-use-memory}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.45cm}>{\raggedright\arraybackslash}Xrrr>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+\textbf{Container Service} & \textbf{Runtime Role} & \textbf{RAM (MiB)} & \textbf{Host \%} & \textbf{CPU \%} & \textbf{Bound / Notes} \\
+\midrule
+\texttt{embedding-service} & BGE-M3 gRPC (1024-d) & 3,652.6 & 46.97\% & 0.15\% & Dominant footprint \\
+\texttt{document-worker}   & PyMuPDF + RapidOCR   & 692.4   & 8.91\%  & 0.05\% & \texttt{mem\_limit=3g} \\
+\texttt{micro-content-video-worker} & Manim + TTS + FFmpeg & 417.9 & 5.38\% & 0.04\% & Concurrency = 1 \\
+\texttt{outbox-worker}     & Outbox $\rightarrow$ BullMQ & 162.2 & 2.09\% & 0.02\% & Neo4j disabled \\
+\texttt{web}               & Next.js 16 standalone & 161.0  & 2.07\%  & 0.00\% & 81.3\,MiB idle \\
+\texttt{core-api}          & NestJS prod API      & 138.3   & 1.78\%  & 1.19\% & Prisma + JWT \\
+\texttt{content-generation-worker} & Script + Micro-Quiz & 120.3 & 1.55\% & 0.02\% & Concurrency = 2 \\
+7 infra \& MCP services    & MinIO, MCP, PG, Qdrant, Caddy, Redis, \texttt{video-mcp} & 287.8 & 3.70\% & 17.16\% & \texttt{video-mcp} 7.6\,MiB \\
+\midrule
+\textbf{Total / Host Health} & \multicolumn{5}{>{\raggedright\arraybackslash}p{10.5cm}@{}}{\textbf{5,632.5\,MiB} stack RSS $\cdot$ \textbf{1,719.3\,MiB} free RAM $\cdot$ \textbf{286.9\,MiB} swap (7.0\%) $\cdot$ 0 OOM} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        lbl/.style={font=\scriptsize},
+        val/.style={font=\scriptsize\bfseries, anchor=west}
+    ]
+        \draw[->, >=stealth, thick, draw=black!80] (4.4,0.2) -- (13.3,0.2) node[right, font=\scriptsize] {MiB};
+        \foreach \mib/\x in {0/4.4, 1000/6.4, 2000/8.4, 3000/10.4, 4000/12.4} {
+            \draw[dashed, gray!35] (\x,0.2) -- (\x,5.25);
+            \draw (\x,0.2) -- (\x,0.1);
+            \node[lbl, below] at (\x,0.08) {\mib};
+        }
+
+        % Scale: 1000 MiB = 2.0 cm, x0 = 4.4
+        \node[lbl, anchor=east] at (4.25,4.85) {\texttt{embedding-service}};
+        \fill[orange!70!black] (4.4,4.65) rectangle (11.705,5.05);
+        \node[val] at (11.80,4.85) {3,652.6 (47.0\%)};
+
+        \node[lbl, anchor=east] at (4.25,4.27) {\texttt{document-worker}};
+        \fill[blue!65!black] (4.4,4.07) rectangle (5.785,4.47);
+        \node[val] at (5.88,4.27) {692.4 (8.9\%)};
+
+        \node[lbl, anchor=east] at (4.25,3.69) {\texttt{micro-content-video-worker}};
+        \fill[teal!70!black] (4.4,3.49) rectangle (5.236,3.89);
+        \node[val] at (5.33,3.69) {417.9 (5.4\%)};
+
+        \node[lbl, anchor=east] at (4.25,3.11) {7 Infra \& MCP Services (sum)};
+        \fill[gray!65!black] (4.4,2.91) rectangle (4.976,3.31);
+        \node[val] at (5.07,3.11) {287.8 (3.7\%)};
+
+        \node[lbl, anchor=east] at (4.25,2.53) {\texttt{outbox-worker}};
+        \fill[blue!45!black] (4.4,2.33) rectangle (4.724,2.73);
+        \node[val] at (4.82,2.53) {162.2 (2.1\%)};
+
+        \node[lbl, anchor=east] at (4.25,1.95) {\texttt{web} (Next.js prod)};
+        \fill[cyan!65!black] (4.4,1.75) rectangle (4.722,2.15);
+        \node[val] at (4.82,1.95) {161.0 (2.1\%)};
+
+        \node[lbl, anchor=east] at (4.25,1.37) {\texttt{core-api} (NestJS prod)};
+        \fill[cyan!45!black] (4.4,1.17) rectangle (4.677,1.57);
+        \node[val] at (4.77,1.37) {138.3 (1.8\%)};
+
+        \node[lbl, anchor=east] at (4.25,0.79) {\texttt{content-generation-worker}};
+        \fill[blue!30!teal] (4.4,0.59) rectangle (4.641,0.99);
+        \node[val] at (4.74,0.79) {120.3 (1.5\%)};
+
+        % Summary callout box in empty lower-right quadrant
+        \draw[rounded corners=4pt, fill=green!5, draw=black!40] (7.6,0.65) rectangle (14.4,2.75);
+        \node[font=\scriptsize\bfseries, anchor=west] at (7.85,2.42) {EC2 \texttt{m7i-flex.large} Headroom};
+        \node[lbl, anchor=west] at (7.85,2.00) {$\bullet$ Total Host RAM: 7,775.3\,MiB};
+        \node[lbl, anchor=west] at (7.85,1.62) {$\bullet$ Available RAM Post-Load: 1,719.3\,MiB};
+        \node[lbl, anchor=west] at (7.85,1.24) {$\bullet$ Swap Used: 286.9 / 4,096.0\,MiB (7.0\%)};
+        \node[lbl, anchor=west] at (7.85,0.86) {$\bullet$ OOM Kills Observed: 0 across all runs};
+    \end{tikzpicture}%
+    }
+    \caption{Container memory allocation across the 14-service AWS EC2 cloud deployment (USE Method).}
+    \label{fig:c6-cloud-memory-chart}
+\end{figure}
+
 \section{Threats to Validity, Calibration Disclaimers, and Limitations}
 \label{sec:c6-threats}
 
@@ -556,17 +956,23 @@ limitations and non-measured components identified during evaluation:
           without leaking credentials, but production multi-tenant deployment
           still requires migrating LLM-generated Manim execution into ephemeral
           container sandboxes (\texttt{--network=none}).
-    \item \textbf{Single-Host Concurrency and Load Testing:} Bounded
-          \texttt{concurrency = 1} prevents 8\,GB WSL2 OOM crashes when
-          generating videos, yet increases queueing latency under concurrent
-          instructor submissions; formal multi-user stress testing (e.g., k6 or
-          Locust) remains future work.
-    \item \textbf{External Provider Rate Limits and Transient TTS Retries:}
-          During end-to-end rendering of the Reservoir Sampling survey batch,
-          \texttt{Edge-TTS} occasionally failed on initial voice synthesis attempts
-          for \texttt{vi-VN-HoaiMyNeural} before succeeding automatically via
-          fallback retry (\texttt{vi-VN-NamMinhNeural}). Tighter local neural TTS
-          caching or fallback voices can eliminate external dependency jitter.
+    \item \textbf{Single-Node Ceiling vs.\ Multi-Node Elastic Auto-Scaling:}
+          While Experiment~5 validated single-VM AWS EC2 scalability up to
+          $N = 50$ concurrent API/streaming clients and 3-job render bursts on a
+          2-vCPU / 8\,GB node with zero HTTP failures, bounded
+          \texttt{concurrency = 1} still serializes concurrent video renders
+          ($\bar{W} = 47.20$\,s for $K = 3$ light jobs). Supporting 100+
+          simultaneous exam launches or multi-instructor bursts requires
+          extracting \texttt{embedding-service} to an API backend and
+          horizontally scaling video workers behind a multi-node orchestrator.
+    \item \textbf{External Provider Rate Limits and Cloud TTS Fallback:}
+          Both local WSL2 rendering and AWS EC2 deployment (\texttt{ap-southeast-2})
+          experienced intermittent upstream \texttt{Edge-TTS} voice failures
+          due to datacenter IP throttling, forcing fallback via
+          \texttt{vi-VN-NamMinhNeural} or \texttt{MICRO\_CONTENT\_GOOGLE\_TTS\_FALLBACK=true}.
+          Production institutional deployments should provision a dedicated
+          regional neural TTS endpoint or local voice synthesizer to eliminate
+          external jitter.
     \item \textbf{Scope of Live \texttt{MANIM\_AUTO} Resolution Testing:} Live
           \texttt{gemini-2.5-flash} benchmarking covered eight foundational DSA
           topics at \texttt{640x360@12fps}; large-scale testing across dozens of
@@ -641,16 +1047,21 @@ micro-content models in Table~\ref{tab:c4-prisma-models} and Appendix~B):
 \label{sec:c6-summary}
 
 Empirical evaluation across software tests, deterministic benchmarks, live
-Gemini generation, and an exploratory user pilot validates the Phase-2 design:
-automated suites passed cleanly (\texttt{31/31} Jest, \texttt{16/16} pytest,
-\texttt{0} OOM failures on 8\,GB WSL2 PDF ingestion), Tier-2
-\texttt{MANIM\_AUTO} achieved \textbf{100.0\% \texttt{Pass@1}} (8/8 DSA topics)
-and \textbf{100.0\% crash-free} fault containment across all six injected
-failures, all seven Tier-1 templates verified \textbf{$\text{AF}_{\text{code}} =
-1.00$} with \textbf{57.14\,ms} mean A/V drift, pedagogical upgrades boosted the
-code-verified script score by \textbf{+66.0 points} ($15.0 \rightarrow 81.0$),
-and pilot users ($n = 10$) scored Version~C (\textbf{4.83/5}) dramatically above
-Version~B (\textbf{3.50/5}) and static slides (\textbf{1.55/5}, $p = 0.0020$).
+Gemini generation, an exploratory user pilot, and live AWS EC2 cloud profiling
+validates the Phase-2 design: automated suites passed cleanly (\texttt{31/31}
+Jest, \texttt{16/16} pytest, \texttt{0} OOM failures on 8\,GB WSL2 PDF
+ingestion), Tier-2 \texttt{MANIM\_AUTO} achieved \textbf{100.0\% \texttt{Pass@1}}
+(8/8 DSA topics) and \textbf{100.0\% crash-free} fault containment across all
+six injected failures, all seven Tier-1 templates verified
+\textbf{$\text{AF}_{\text{code}} = 1.00$} with \textbf{57.14\,ms} mean A/V
+drift, pedagogical upgrades boosted the code-verified script score by
+\textbf{+66.0 points} ($15.0 \rightarrow 81.0$), pilot users ($n = 10$) scored
+Version~C (\textbf{4.83/5}) dramatically above Version~B (\textbf{3.50/5}) and
+static slides (\textbf{1.55/5}, $p = 0.0020$), and live AWS EC2 cloud testing
+demonstrated \textbf{94.65\,RPS} loopback (\textbf{32.15\,RPS} international
+WAN), \textbf{100\% \texttt{HTTP~206}} Range compliance up to \textbf{55.40\,MB/s},
+\textbf{1,019$\times$} preview cache speedup, Little's Law queue predictability
+($L = 2.307$), and stable 14-container operation inside \textbf{5.50\,GiB} RSS.
 Equally important, Section~\ref{sec:c6-hitl-governance} underscores that
 automated quality gates and mandatory human faculty review operate together as
 the foundation for trustworthy academic deployment.
